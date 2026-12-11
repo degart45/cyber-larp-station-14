@@ -25,6 +25,7 @@ using Content.Client.Replay;
 using Content.Client.Screenshot;
 using Content.Client.Singularity;
 using Content.Client.Stylesheets;
+using Content.Client.Stylesheets.Stylesheets;
 using Content.Client.UserInterface;
 using Content.Client.Viewport;
 using Content.Client.Voting;
@@ -156,6 +157,11 @@ namespace Content.Client.Entry
         public override void PostInit()
         {
             base.PostInit();
+
+            // Fresh installs start on the fork's own HUD theme. A theme already picked in the
+            // options is kept as is.
+            if (string.IsNullOrEmpty(_configManager.GetCVar(CVars.InterfaceTheme)))
+                _configManager.SetCVar(CVars.InterfaceTheme, CyberLarpStylesheet.Name);
 
             _stylesheetManager.Initialize();
 

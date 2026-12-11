@@ -9,7 +9,7 @@ using static Content.Client.Stylesheets.StylesheetHelpers;
 
 namespace Content.Client.MainMenu.UI;
 
-[CommonSheetlet]
+[CyberSheetlet]
 public sealed class MainMenuSheetlet : Sheetlet<NanotrasenStylesheet>
 {
     public override StyleRule[] GetRules(NanotrasenStylesheet sheet, object config)
@@ -173,6 +173,20 @@ public sealed class MainMenuSheetlet : Sheetlet<NanotrasenStylesheet>
             E<Label>()
                 .Class(CyberTheme.ClassDimText)
                 .Prop(Label.StylePropertyFont, mono10),
+
+            // ---- decorations --------------------------------------------------------
+            E<TextureRect>()
+                .Class(CyberTheme.ClassScanlines)
+                .Prop(Control.StylePropertyModulateSelf, CyberTheme.Accent.WithAlpha(0.66f)),
+            E<PanelContainer>()
+                .Class(CyberTheme.ClassAccentBarDim)
+                .Panel(CyberTheme.Flat(CyberTheme.AccentDim.WithAlpha(0.4f))),
+            E<Label>()
+                .Class(CyberTheme.ClassDangerText)
+                .FontColor(CyberTheme.Danger),
+            E<RichTextLabel>()
+                .Class(CyberTheme.ClassNewsText)
+                .Prop(Control.StylePropertyModulateSelf, CyberTheme.TextDim),
         ];
     }
 }

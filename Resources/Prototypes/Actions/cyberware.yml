@@ -1,0 +1,15 @@
+- type: entity
+  parent: BaseAction
+  id: ActionCyberwareHorn
+  name: Acoustic klaxon
+  description: Emit a deafening honk that knocks down everyone within 3 tiles.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 35
+  - type: Sprite
+    sprite: Objects/Misc/cyberware.rsi
+    layers:
+    - state: implant_horn
+  - type: InstantAction
+    event: !type:CyberwareHornActionEvent

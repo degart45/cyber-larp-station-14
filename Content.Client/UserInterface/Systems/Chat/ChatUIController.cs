@@ -10,7 +10,6 @@ using Content.Client.Chat.UI;
 using Content.Client.Examine;
 using Content.Client.Gameplay;
 using Content.Client.Ghost;
-using Content.Client.MainMenu.UI;
 using Content.Client.Mind;
 using Content.Client.UserInterface.Screens;
 using Content.Client.UserInterface.Systems.Chat.Widgets;
@@ -278,24 +277,20 @@ public sealed partial class ChatUIController : UIController
         if (panel is null)
             return;
 
-        Color color;
-        if (panel.PanelOverride is StyleBoxFlat styleBoxFlat)
-            color = styleBoxFlat.BackgroundColor;
+        StyleBoxFlat? source = null;
+        if (panel.PanelOverride is StyleBoxFlat overrideBox)
+            source = overrideBox;
         else if (panel.TryGetStyleProperty<StyleBox>(PanelContainer.StylePropertyPanel, out var style)
                  && style is StyleBoxFlat propStyleBoxFlat)
-            color = propStyleBoxFlat.BackgroundColor;
-        else
-            color = Color.FromHex("#25252ADD");
+            source = propStyleBoxFlat;
 
-        // Keep the cyberpunk frame: the opacity setting only changes the fill.
-        var box = new StyleBoxFlat
-        {
-            BackgroundColor = color.WithAlpha(opacity),
-            BorderColor = CyberTheme.Accent,
-            BorderThickness = new Thickness(1),
-        };
-        box.SetContentMarginOverride(StyleBox.Margin.Horizontal, 6);
-        box.SetContentMarginOverride(StyleBox.Margin.Vertical, 6);
+        // Only the fill alpha changes. The copy keeps the border, corners and content margins
+        // that the active stylesheet gave the chat panel, so every HUD theme keeps its frame.
+        var box = source != null
+            ? new StyleBoxFlat(source)
+            : new StyleBoxFlat(Color.FromHex("#25252ADD"));
+
+        box.BackgroundColor = box.BackgroundColor.WithAlpha(opacity);
         panel.PanelOverride = box;
     }
 

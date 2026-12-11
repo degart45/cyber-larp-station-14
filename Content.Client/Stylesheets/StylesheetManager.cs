@@ -3,6 +3,8 @@ using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using Content.Client.Stylesheets.Stylesheets;
 using Robust.Client.UserInterface;
+using Robust.Shared;
+using Robust.Shared.Configuration;
 using Robust.Shared.Reflection;
 
 namespace Content.Client.Stylesheets
@@ -12,9 +14,11 @@ namespace Content.Client.Stylesheets
         [Dependency] private ILogManager _logManager = default!;
         [Dependency] private IUserInterfaceManager _userInterfaceManager = default!;
         [Dependency] private IReflectionManager _reflection = default!;
+        [Dependency] private IConfigurationManager _configManager = default!;
 
         public Stylesheet SheetNanotrasen { get; private set; } = default!;
         public Stylesheet SheetSystem { get; private set; } = default!;
+        public Stylesheet SheetCyberLarp { get; private set; } = default!;
 
         private Dictionary<string, Stylesheet> Stylesheets { get; set; } = default!;
 
@@ -38,8 +42,10 @@ namespace Content.Client.Stylesheets
             Stylesheets = new Dictionary<string, Stylesheet>();
             SheetNanotrasen = Init(new NanotrasenStylesheet(new BaseStylesheet.NoConfig(), this));
             SheetSystem = Init(new SystemStylesheet(new BaseStylesheet.NoConfig(), this));
+            SheetCyberLarp = Init(new CyberLarpStylesheet(new BaseStylesheet.NoConfig(), this));
 
-            _userInterfaceManager.Stylesheet = SheetNanotrasen;
+            ApplyTheme(_configManager.GetCVar(CVars.InterfaceTheme));
+            _configManager.OnValueChanged(CVars.InterfaceTheme, ApplyTheme);
 
             // warn about unused sheetlets
             if (UnusedSheetlets.Count > 0)
@@ -55,6 +61,24 @@ namespace Content.Client.Stylesheets
         }
 
         private int _styleRuleCount;
+
+        /// <summary>
+        ///     Swaps the active stylesheet when the player picks another HUD theme in the options.
+        ///     Every stock theme (Default, Minimalist, Plasmafire, Slimecore, Clockwork) uses the
+        ///     plain Nanotrasen stylesheet. Only the CyberLarp theme loads the fork's sheetlets,
+        ///     so the Tektur font, neon palette and cyber 9-patch textures never leak into them.
+        /// </summary>
+        private void ApplyTheme(string theme)
+        {
+            // Assigning the stylesheet restyles every UI root, so the switch is instant and
+            // needs no restart. Controls that set their own stylesheet keep it, as intended.
+            _userInterfaceManager.Stylesheet =
+                string.Equals(theme, CyberLarpStylesheet.Name, StringComparison.OrdinalIgnoreCase)
+                    ? SheetCyberLarp
+                    : SheetNanotrasen;
+
+            _logManager.GetSawmill("style").Debug($"Applied HUD theme '{theme}'");
+        }
 
         private Stylesheet Init(BaseStylesheet baseSheet)
         {

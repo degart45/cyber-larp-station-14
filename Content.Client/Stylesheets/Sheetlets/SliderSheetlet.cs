@@ -16,29 +16,30 @@ public sealed class SliderSheetlet<T> : Sheetlet<T> where T: PalettedStylesheet,
 
         var sliderFillTex = sheet.GetTextureOr(sliderCfg.SliderFillPath, NanotrasenStylesheet.TextureRoot);
 
-        // Cyberpunk sliders: emerald fill on a graphite track.
+        // Sliders take their colours from the active stylesheet palette, so every stock HUD
+        // theme keeps its own look. The CyberLarp theme overrides these rules in its own sheetlet.
         var sliderFillBox = new StyleBoxTexture
         {
             Texture = sliderFillTex,
-            Modulate = Color.FromHex("#00FF9D"),
+            Modulate = sheet.PositivePalette.Element,
         };
 
         var sliderBackBox = new StyleBoxTexture
         {
             Texture = sliderFillTex,
-            Modulate = Color.FromHex("#121619"),
+            Modulate = sheet.SecondaryPalette.Background,
         };
 
         var sliderForeBox = new StyleBoxTexture
         {
             Texture = sheet.GetTextureOr(sliderCfg.SliderOutlinePath, NanotrasenStylesheet.TextureRoot),
-            Modulate = Color.FromHex("#2A3439")
+            Modulate = sheet.SecondaryPalette.Element,
         };
 
         var sliderGrabBox = new StyleBoxTexture
         {
             Texture = sheet.GetTextureOr(sliderCfg.SliderGrabber, NanotrasenStylesheet.TextureRoot),
-            Modulate = Color.FromHex("#00FF9D"),
+            Modulate = sheet.PrimaryPalette.Element,
         };
 
         sliderFillBox.SetPatchMargin(StyleBox.Margin.All, 12);

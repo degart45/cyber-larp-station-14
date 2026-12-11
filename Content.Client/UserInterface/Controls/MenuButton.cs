@@ -1,6 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
-using Content.Client.MainMenu.UI;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.UserInterface.Controls;
@@ -14,6 +13,11 @@ public sealed partial class MenuButton : ContainerButton
 {
     [Dependency] private IInputManager _inputManager = default!;
     public const string StyleClassLabelTopButton = "topButtonLabel";
+
+    // Optional icon tints, set by a stylesheet that wants its own menu bar colours.
+    public const string StylePropertyIconNormal = "cyber-icon-normal";
+    public const string StylePropertyIconHovered = "cyber-icon-hovered";
+    public const string StylePropertyIconPressed = "cyber-icon-pressed";
     // public const string StyleClassRedTopButton = "topButtonLabel";
 
     // TODO: KIIIIIILLLLLLLLLLLLLLLLLLLLLLLLLLL --kaylie.
@@ -139,18 +143,18 @@ public sealed partial class MenuButton : ContainerButton
     }
 
     /// <summary>
-    ///     Icon and key-hint colours. The cyberpunk theme tints normal buttons emerald and
-    ///     admin / ahelp buttons red; every other button keeps the stock grey.
+    ///     Icon and key-hint colours. A stylesheet can supply its own tint through the
+    ///     <c>cyber-icon-*</c> properties (the CyberLarp theme does this); every other theme
+    ///     keeps the stock grey, so no palette is hardcoded here.
     /// </summary>
     private (Color Normal, Color Hovered, Color Pressed) GetColors()
     {
-        if (HasStyleClass(CyberTheme.ClassTopButtonDanger))
-            return (CyberTheme.Danger, Color.FromHex("#FFE3E1"), CyberTheme.Backdrop);
+        if (!TryGetStyleProperty<Color>(StylePropertyIconNormal, out var normal))
+            return (ColorNormal, ColorHovered, ColorPressed);
 
-        if (HasStyleClass(CyberTheme.ClassTopButton))
-            return (CyberTheme.Accent, Color.FromHex("#5CFFC4"), CyberTheme.Backdrop);
-
-        return (ColorNormal, ColorHovered, ColorPressed);
+        var hovered = TryGetStyleProperty<Color>(StylePropertyIconHovered, out var h) ? h : normal;
+        var pressed = TryGetStyleProperty<Color>(StylePropertyIconPressed, out var p) ? p : normal;
+        return (normal, hovered, pressed);
     }
 
 

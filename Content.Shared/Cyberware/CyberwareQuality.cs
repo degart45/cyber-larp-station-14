@@ -41,6 +41,19 @@ public static class CyberwareQualityExtensions
         };
     }
 
+    /// <summary>
+    ///     Cooldown modifier for active implants: a poor install is slower to reuse, a high one faster.
+    /// </summary>
+    public static float CooldownMultiplier(this CyberwareQuality quality)
+    {
+        return quality switch
+        {
+            CyberwareQuality.Poor => 1.3f,   // 35 s -> 45.5 s
+            CyberwareQuality.High => 0.7f,   // 35 s -> 24.5 s
+            _ => 1f,
+        };
+    }
+
     public static string LocKey(this CyberwareQuality quality)
     {
         return $"cyberware-quality-{quality.ToString().ToLowerInvariant()}";

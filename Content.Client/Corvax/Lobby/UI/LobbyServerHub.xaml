@@ -16,7 +16,7 @@
                        ToolTip="{Loc 'corvax-lobby-server-hub-expand'}"
                        HorizontalAlignment="Center"
                        VerticalAlignment="Center"
-                       ModulateSelfOverride="#00FF9D"
+                       StyleClasses="cyberAccentIcon"
                        Scale="0.5 0.5" />
     </corvaxLobby:TranslucentPanelContainer>
     <corvaxLobby:TranslucentPanelContainer Name="ExpandedPanel"
@@ -59,7 +59,7 @@
                        HorizontalAlignment="Right"
                        VerticalAlignment="Top"
                        Margin="0 2 2 0"
-                       ModulateSelfOverride="#00FF9D"
+                       StyleClasses="cyberAccentIcon"
                        Scale="0.5 0.5" />
     </corvaxLobby:TranslucentPanelContainer>
 </corvaxLobby:LobbyServerHub>

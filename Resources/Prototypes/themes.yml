@@ -1,4 +1,22 @@
 - type: uiTheme
+  id: CyberLarp
+  path: /Textures/Interface/Default/
+  colors:
+    whiteText: "#E2ECE9"
+    slotSelectedGold: "#00FF9D"
+    slotColor: "#0f1215"
+    slotOutline: "#2A3439"
+    slotText: "#46534F"
+    nanoGold: "#10B981"
+    goodGreenFore: "#00FF9D"
+    concerningOrangeFore: "#FCEE09"
+    dangerousRedFore: "#FF3B30"
+    disabledFore: "#46534F"
+    _itemstatus_content_margin_right: "#06060404"
+    _itemstatus_content_margin_left: "#04060604"
+    _itemstatus_patch_margin: "#07060404"
+
+- type: uiTheme
   id: SS14DefaultTheme
   path: /Textures/Interface/Default/
   colors:

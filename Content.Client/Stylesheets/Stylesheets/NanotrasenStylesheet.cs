@@ -35,9 +35,16 @@ public partial class NanotrasenStylesheet : CommonStylesheet
         (StyleClass.FontLarge, PrimaryFontSize + FontSizeStep),
     };
 
-    public NanotrasenStylesheet(object config, StylesheetManager man) : base(config)
+    public NanotrasenStylesheet(object config, StylesheetManager man, bool cyberLarp = false) : base(config)
     {
         BaseFont = new NotoFontFamilyStack(ResCache);
+
+        // Sheetlets of the fork's own theme. They are loaded last, so they win over the stock rules
+        // and never touch the other HUD themes.
+        var cyberRules = cyberLarp
+            ? GetAllSheetletRules<NanotrasenStylesheet, CyberSheetletAttribute>(man)
+            : [];
+
         var rules = new[]
         {
             // Set up important rules that need to go first.
@@ -55,6 +62,7 @@ public partial class NanotrasenStylesheet : CommonStylesheet
             // Finally, load all the other sheetlets.
             GetAllSheetletRules<PalettedStylesheet, CommonSheetletAttribute>(man),
             GetAllSheetletRules<NanotrasenStylesheet, CommonSheetletAttribute>(man),
+            cyberRules,
         };
 
         Stylesheet = new Stylesheet(rules.SelectMany(x => x).ToArray());

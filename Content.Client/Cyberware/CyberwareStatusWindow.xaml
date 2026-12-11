@@ -1,17 +1,32 @@
 <DefaultWindow xmlns="https://spacestation14.io"
                Title="{Loc 'cyberware-status-title'}"
                StyleClasses="cyberWindow"
-               SetSize="1200 720"
-               MinSize="1000 620">
-    <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True" Margin="10">
-        <BoxContainer Name="LeftSlots" Orientation="Vertical" MinWidth="400" Margin="0 0 10 0"/>
-        <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
-            <Label Name="LoadTitle" Text="{Loc 'cyberware-status-load'}" HorizontalAlignment="Center" FontColorOverride="#00FF9D"/>
-            <Label Name="LoadValue" Text="0 / 100%" HorizontalAlignment="Center" FontColorOverride="#E2ECE9"/>
-            <ProgressBar Name="LoadBar" StyleClasses="cyberMeter" MinValue="0" MaxValue="100" Value="0" MinHeight="10" Margin="50 8"/>
-            <TextureRect Name="BodySilhouette" TexturePath="/Textures/Interface/Cyber/cyberware/body_silhouette.png" SetSize="240 440" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-            <Label Name="HintLabel" Text="{Loc 'cyberware-status-hint'}" HorizontalAlignment="Center" FontColorOverride="#46534F" Margin="0 8 0 0"/>
+               SetSize="660 468"
+               MinSize="600 420">
+    <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True" Margin="8">
+        <BoxContainer Name="LeftSlots" Orientation="Vertical" MinWidth="170" HorizontalExpand="True" SizeFlagsStretchRatio="1" Margin="0 0 8 0"/>
+        <BoxContainer Orientation="Vertical" MinWidth="190" HorizontalExpand="True" SizeFlagsStretchRatio="1" VerticalExpand="True">
+            <Label Name="LoadTitle" Text="{Loc 'cyberware-status-load'}" HorizontalAlignment="Center" StyleClasses="cyberwareAccent"/>
+            <Label Name="LoadValue" Text="0 / 100%" HorizontalAlignment="Center" StyleClasses="cyberwareText"/>
+            <ProgressBar Name="LoadBar" StyleClasses="cyberwareLoad" MinValue="0" MaxValue="100" Value="0" MinHeight="10" Margin="8 8"/>
+            <!-- Live preview of the local player. The scanner grid sits behind it. -->
+            <Control Name="ScannerFrame" SetSize="130 240" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <PanelContainer SetSize="130 240" StyleClasses="PanelInsetDark cyberwareSlotFrame">
+                    <TextureRect Name="ScannerGrid"
+                                 TexturePath="/Textures/Interface/Cyber/grid_tile.png"
+                                 Stretch="Tile"
+                                 StyleClasses="cyberwareGrid" />
+                </PanelContainer>
+                <SpriteView Name="BodySprite"
+                            SetSize="130 240"
+                            Scale="4 4"
+                            Stretch="Fit"
+                            OverrideDirection="South"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center" />
+            </Control>
+            <Label Name="HintLabel" Text="{Loc 'cyberware-status-hint'}" HorizontalAlignment="Center" StyleClasses="cyberwareFaint" Margin="0 8 0 0"/>
         </BoxContainer>
-        <BoxContainer Name="RightSlots" Orientation="Vertical" MinWidth="400" Margin="10 0 0 0"/>
+        <BoxContainer Name="RightSlots" Orientation="Vertical" MinWidth="170" HorizontalExpand="True" SizeFlagsStretchRatio="1" Margin="8 0 0 0"/>
     </BoxContainer>
 </DefaultWindow>

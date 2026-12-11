@@ -1,0 +1,20 @@
+# Expanding emerald ring for the acoustic klaxon implant. Purely visual, no text.
+- type: entity
+  id: EffectCyberwareHornWave
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: TimedDespawn
+    lifetime: 0.4
+  - type: Sprite
+    drawdepth: Effects
+    noRot: true
+    layers:
+    - shader: unshaded
+      map: ["enum.EffectLayers.Unshaded"]
+      sprite: Effects/cyberware_horn.rsi
+      state: pulse
+  - type: EffectVisuals
+  - type: Tag
+    tags:
+    - HideContextMenu
+  - type: AnimationPlayer

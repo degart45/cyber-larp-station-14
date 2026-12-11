@@ -1,4 +1,4 @@
 <PanelContainer
     xmlns="https://spacestation14.io"
-    StyleClasses="cyberCard">
+    StyleClasses="PanelDark cyberCard">
 </PanelContainer>

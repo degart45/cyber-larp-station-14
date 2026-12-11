@@ -5,10 +5,10 @@
          xmlns:cc="clr-namespace:Content.Client.Administration.UI.CustomControls"
          VerticalExpand="True">
     <Control>
-        <PanelContainer Name="BackgroundPanel" />
+        <PanelContainer Name="BackgroundPanel" StyleClasses="cyberProfileBackground" />
         <BoxContainer Orientation="Vertical" SeparationOverride="0">
             <BoxContainer Orientation="Horizontal" MinSize="0 40">
-                <PanelContainer StyleClasses="cyberAccentBar" SetSize="3 24" Margin="10 0 8 0"
+                <PanelContainer StyleClasses="PanelDark cyberAccentBar" SetSize="3 24" Margin="10 0 8 0"
                                 VerticalAlignment="Center" />
                 <Label Text="{Loc 'character-setup-gui-character-setup-label'}"
                        Margin="0 0 0 0" VAlign="Center"
@@ -36,12 +36,12 @@
                         Text="{Loc 'character-setup-gui-character-setup-close-button'}"
                         StyleIdentifier="cyberProfileDanger"/>
             </BoxContainer>
-            <PanelContainer StyleClasses="cyberAccentBar" MinHeight="2" />
+            <PanelContainer StyleClasses="PanelDark cyberAccentBar" MinHeight="2" />
             <BoxContainer Orientation="Horizontal" VerticalExpand="True" SeparationOverride="0">
                 <ScrollContainer MinSize="325 0" Margin="5 5 0 0">
                     <BoxContainer Name="Characters" Orientation="Vertical" />
                 </ScrollContainer>
-                <PanelContainer MinSize="2 0" StyleClasses="cyberAccentBar">
+                <PanelContainer MinSize="2 0" StyleClasses="PanelDark cyberAccentBar">
                 </PanelContainer>
                 <BoxContainer Name="CharEditor" HorizontalExpand="True" />
             </BoxContainer>

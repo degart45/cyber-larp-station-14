@@ -46,11 +46,13 @@ public sealed partial class MainMenuControl : Control
         "Hike"
     ];
 
+    // Plain text: the colour comes from the cyberNews style class, so the stock HUD themes
+    // show the same lines in their own colour.
     private const string News =
-        "[color=#00FF9D]›[/color] Uplink relay armed. Enter a node address and initialize.\n" +
-        "[color=#00FF9D]›[/color] Live telemetry is read from [color=#E2ECE9]/status[/color] every 5 seconds.\n" +
-        "[color=#00FF9D]›[/color] Standby: TCP 1212 reserved for handshake.\n" +
-        "[color=#00FF9D]›[/color] Hazard protocol armed for destructive actions only.";
+        "› Uplink relay armed. Enter a node address and initialize.\n" +
+        "› Live telemetry is read from /status every 5 seconds.\n" +
+        "› Standby: TCP 1212 reserved for handshake.\n" +
+        "› Hazard protocol armed for destructive actions only.";
 
     private readonly CyberStatusPoller _status = new();
     private MainMenuStatusSystem? _statusSystem;
@@ -144,12 +146,10 @@ public sealed partial class MainMenuControl : Control
     {
         _shown = null;
 
-        HeaderState.Text = "STANDBY";
-        HeaderState.FontColorOverride = CyberTheme.AccentDim;
+        SetState(HeaderState, "STANDBY", CyberTheme.ClassDimText);
         HeaderDot.Texture = _dotOffline;
 
-        StatusState.Text = "AWAITING POLL";
-        StatusState.FontColorOverride = CyberTheme.TextDim;
+        SetState(StatusState, "AWAITING POLL", CyberTheme.ClassDimText);
         StatusDot.Texture = _dotOffline;
 
         StatusPlayers.Text = "-- / --";
@@ -167,12 +167,10 @@ public sealed partial class MainMenuControl : Control
 
         if (!status.Online)
         {
-            HeaderState.Text = "OFFLINE";
-            HeaderState.FontColorOverride = CyberTheme.Danger;
+            SetState(HeaderState, "OFFLINE", CyberTheme.ClassDangerText);
             HeaderDot.Texture = _dotOffline;
 
-            StatusState.Text = "NO RESPONSE";
-            StatusState.FontColorOverride = CyberTheme.Danger;
+            SetState(StatusState, "NO RESPONSE", CyberTheme.ClassDangerText);
             StatusDot.Texture = _dotOffline;
 
             StatusPlayers.Text = "-- / --";
@@ -185,12 +183,10 @@ public sealed partial class MainMenuControl : Control
             return;
         }
 
-        HeaderState.Text = "ONLINE";
-        HeaderState.FontColorOverride = CyberTheme.Accent;
+        SetState(HeaderState, "ONLINE", CyberTheme.ClassAccentText);
         HeaderDot.Texture = _dotOnline;
 
-        StatusState.Text = "LINK ACTIVE";
-        StatusState.FontColorOverride = CyberTheme.Accent;
+        SetState(StatusState, "LINK ACTIVE", CyberTheme.ClassAccentText);
         StatusDot.Texture = _dotOnline;
 
         StatusPlayers.Text = $"{status.Players} / {status.MaxPlayers}";
@@ -203,6 +199,18 @@ public sealed partial class MainMenuControl : Control
 
         var ratio = status.MaxPlayers > 0 ? (float) status.Players / status.MaxPlayers : 0f;
         LoadMeter.Value = Math.Clamp(ratio * 100f, 0f, 100f);
+    }
+
+    /// <summary>Sets the text of a dashboard label and swaps its state style class.</summary>
+    private static void SetState(Label label, string text, string? styleClass)
+    {
+        label.Text = text;
+        label.RemoveStyleClass(CyberTheme.ClassAccentText);
+        label.RemoveStyleClass(CyberTheme.ClassDimText);
+        label.RemoveStyleClass(CyberTheme.ClassDangerText);
+
+        if (styleClass != null)
+            label.AddStyleClass(styleClass);
     }
 
     private static string DescribeNode(string address)

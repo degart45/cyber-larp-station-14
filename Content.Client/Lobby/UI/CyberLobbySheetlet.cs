@@ -16,7 +16,7 @@ namespace Content.Client.Lobby.UI;
 ///     frame) with the cyberpunk theme. Only visuals are touched: every lobby control keeps its name
 ///     and behaviour.
 /// </summary>
-[CommonSheetlet]
+[CyberSheetlet]
 public sealed class CyberLobbySheetlet : Sheetlet<NanotrasenStylesheet>
 {
     public override StyleRule[] GetRules(NanotrasenStylesheet sheet, object config)
@@ -154,6 +154,11 @@ public sealed class CyberLobbySheetlet : Sheetlet<NanotrasenStylesheet>
                 .PseudoHovered()
                 .ParentOf(E<Label>())
                 .FontColor(Color.FromHex("#FFE3E1")),
+
+            // ---- icon buttons (collapse / expand arrows) -----------------------------
+            E<TextureButton>()
+                .Class(CyberTheme.ClassAccentIcon)
+                .Prop(Control.StylePropertyModulateSelf, CyberTheme.Accent),
         ];
     }
 }

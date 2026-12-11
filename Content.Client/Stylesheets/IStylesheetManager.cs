@@ -13,6 +13,9 @@ public interface IStylesheetManager
     ///
     Stylesheet SheetSystem { get; }
 
+    /// The fork's own HUD theme stylesheet, used while the CyberLarp theme is selected
+    Stylesheet SheetCyberLarp { get; }
+
     /// get a stylesheet by name
     public bool TryGetStylesheet(string name, [MaybeNullWhen(false)]  out Stylesheet stylesheet);
 

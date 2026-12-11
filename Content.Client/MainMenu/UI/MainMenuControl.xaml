@@ -8,11 +8,11 @@
         ScaleX="3"
         ScaleY="3" />
 
-    <PanelContainer Name="Backdrop" StyleClasses="cyberBackdrop" />
+    <PanelContainer Name="Backdrop" StyleClasses="BackgroundDark cyberBackdrop" />
 
     <TextureRect Name="Scanlines"
                  Stretch="Tile"
-                 ModulateSelfOverride="#00FF9DAA"
+                 StyleClasses="cyberScanlines"
                  TexturePath="/Textures/Interface/Cyber/scanlines.png" />
 
     <BoxContainer Name="RootLayout"
@@ -21,12 +21,12 @@
                   Margin="26 20 26 18">
 
             <!-- ============================ HEADER ============================ -->
-            <PanelContainer StyleClasses="cyberPanelFlat" MinHeight="54">
+            <PanelContainer StyleClasses="PanelDark cyberPanelFlat" MinHeight="54">
                 <BoxContainer Orientation="Horizontal"
                               SeparationOverride="14"
                               Margin="18 0"
                               VerticalAlignment="Center">
-                    <PanelContainer StyleClasses="cyberAccentBar" SetSize="3 30" />
+                    <PanelContainer StyleClasses="PanelDark cyberAccentBar" SetSize="3 30" />
                     <Label Name="HeaderTitle"
                            Text="OPERATOR CONSOLE"
                            StyleClasses="ConsoleSubHeading cyberAccent"
@@ -43,7 +43,7 @@
                             <Label Name="HeaderState" Text="STANDBY" StyleClasses="ConsoleText cyberAccent" />
                         </BoxContainer>
                     </BoxContainer>
-                    <PanelContainer StyleClasses="cyberAccentBar" SetSize="1 30" ModulateSelfOverride="#10B98166" />
+                    <PanelContainer StyleClasses="PanelDark cyberAccentBarDim" />
                     <BoxContainer Orientation="Vertical" SeparationOverride="0" VerticalAlignment="Center">
                         <Label Text="SYS.VER // 2077" StyleClasses="ConsoleText cyberDim" HorizontalAlignment="Right" />
                         <Label Text="UPLINK LAYER 07" StyleClasses="ConsoleText cyberDim" HorizontalAlignment="Right" />
@@ -55,7 +55,7 @@
             <BoxContainer Orientation="Horizontal" SeparationOverride="12" VerticalExpand="True">
 
                 <!-- LEFT: identification + actions -->
-                <PanelContainer StyleClasses="cyberPanel" MinWidth="380" MaxWidth="380">
+                <PanelContainer StyleClasses="PanelDark cyberPanel" MinWidth="380" MaxWidth="380">
                     <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="18 16">
                         <TextureRect Name="Logo"
                                      Access="Public"
@@ -63,7 +63,7 @@
                                      MinHeight="84"
                                      Margin="0 2 0 4" />
                         <Label Text="// IDENTIFICATION" StyleClasses="ConsoleSubHeading cyberAccent" />
-                        <PanelContainer StyleClasses="cyberDivider" MinHeight="8" Margin="0 2 0 6" />
+                        <PanelContainer StyleClasses="PanelDark cyberDivider" MinHeight="8" Margin="0 2 0 6" />
 
                         <Label Text="OPERATOR HANDLE" StyleClasses="ConsoleText cyberDim" Margin="0 2 0 4" />
                         <LineEdit Name="UsernameBox"
@@ -78,7 +78,7 @@
                                   Text="localhost"
                                   PlaceHolder="server address:port" />
 
-                        <PanelContainer StyleClasses="cyberDivider" MinHeight="8" Margin="0 12 0 8" />
+                        <PanelContainer StyleClasses="PanelDark cyberDivider" MinHeight="8" Margin="0 12 0 8" />
 
                         <Button Name="DirectConnectButton"
                                 Access="Public"
@@ -115,7 +115,7 @@
                 <BoxContainer Orientation="Vertical" SeparationOverride="12" HorizontalExpand="True">
 
                     <!-- Uplink status -->
-                    <PanelContainer StyleClasses="cyberPanel">
+                    <PanelContainer StyleClasses="PanelDark cyberPanel">
                         <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="18 14">
                             <BoxContainer Orientation="Horizontal" SeparationOverride="8">
                                 <Label Text="// NETWORK UPLINK" StyleClasses="ConsoleSubHeading cyberAccent" />
@@ -170,16 +170,16 @@
                                   SeparationOverride="12"
                                   HorizontalExpand="True"
                                   VerticalExpand="True">
-                        <PanelContainer StyleClasses="cyberPanel" HorizontalExpand="True">
+                        <PanelContainer StyleClasses="PanelDark cyberPanel" HorizontalExpand="True">
                             <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="18 14">
                                 <Label Text="// TRANSMISSION" StyleClasses="ConsoleSubHeading cyberAccent" />
-                                <RichTextLabel Name="NewsLabel" VerticalExpand="True" />
+                                <RichTextLabel Name="NewsLabel" StyleClasses="cyberNews" VerticalExpand="True" />
                             </BoxContainer>
                         </PanelContainer>
                     </BoxContainer>
 
                     <!-- Ticker -->
-                    <PanelContainer StyleClasses="cyberPanelFlat" MinHeight="34">
+                    <PanelContainer StyleClasses="PanelDark cyberPanelFlat" MinHeight="34">
                         <BoxContainer Orientation="Horizontal"
                                       SeparationOverride="10"
                                       Margin="16 0"

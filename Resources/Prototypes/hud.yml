@@ -1,4 +1,10 @@
 - type: hudTheme
+  id: CyberLarp
+  name: ui-options-hud-theme-cyberlarp
+  path: CyberLarp
+  order: -2
+
+- type: hudTheme
   id: SS14DefaultTheme
   name: ui-options-hud-theme-default
   path: Default

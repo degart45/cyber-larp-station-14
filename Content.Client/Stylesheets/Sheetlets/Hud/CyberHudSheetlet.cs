@@ -1,4 +1,5 @@
 using Content.Client.ContextMenu.UI;
+using Content.Client.Examine;
 using Content.Client.MainMenu.UI;
 using Content.Client.Resources;
 using Content.Client.Stylesheets.Fonts;
@@ -9,6 +10,7 @@ using Content.Client.Verbs.UI;
 using Robust.Client.Graphics;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Client.UserInterface.CustomControls;
 using static Content.Client.Stylesheets.StylesheetHelpers;
 
 namespace Content.Client.Stylesheets.Sheetlets.Hud;
@@ -17,7 +19,7 @@ namespace Content.Client.Stylesheets.Sheetlets.Hud;
 ///     Skins the in-round HUD: chat frame and channel buttons, the top-left menu bar and the
 ///     right-click context menu. Only visuals are touched.
 /// </summary>
-[CommonSheetlet]
+[CyberSheetlet]
 public sealed class CyberHudSheetlet : Sheetlet<NanotrasenStylesheet>
 {
     public override StyleRule[] GetRules(NanotrasenStylesheet sheet, object config)
@@ -55,6 +57,17 @@ public sealed class CyberHudSheetlet : Sheetlet<NanotrasenStylesheet>
 
         var topDangerPressed = CyberTheme.Flat(CyberTheme.Danger, CyberTheme.Danger, 1f);
         topDangerPressed.SetContentMarginOverride(StyleBox.Margin.All, 2);
+
+        // ---- tooltips and speech bubbles -----------------------------------------
+        // A flat plate is used instead of a 9-patch: its 14px patch margins broke the UI renderer
+        // on small speech bubbles, and its stretched centre showed the world through tooltips.
+        var tooltipBox = CyberTheme.Flat(CyberTheme.Backdrop, CyberTheme.Accent, 1f);
+        tooltipBox.SetContentMarginOverride(StyleBox.Margin.Horizontal, 7);
+        tooltipBox.SetContentMarginOverride(StyleBox.Margin.Vertical, 4);
+
+        var whisperBox = CyberTheme.Flat(CyberTheme.Backdrop, CyberTheme.Accent, 1f);
+        whisperBox.SetContentMarginOverride(StyleBox.Margin.Horizontal, 7);
+        whisperBox.SetContentMarginOverride(StyleBox.Margin.Vertical, 4);
 
         // ---- context menu -------------------------------------------------------
         var contextPanel = CyberTheme.Flat(CyberTheme.Panel, CyberTheme.Accent, 1f);
@@ -148,6 +161,19 @@ public sealed class CyberHudSheetlet : Sheetlet<NanotrasenStylesheet>
                 .PseudoPressed()
                 .Box(topDangerPressed),
 
+            // Icon and key-hint tint. The control reads these properties, so the colours live
+            // here and not inside the control.
+            E<MenuButton>()
+                .Class(CyberTheme.ClassTopButton)
+                .Prop(MenuButton.StylePropertyIconNormal, CyberTheme.Accent)
+                .Prop(MenuButton.StylePropertyIconHovered, Color.FromHex("#5CFFC4"))
+                .Prop(MenuButton.StylePropertyIconPressed, CyberTheme.Backdrop),
+            E<MenuButton>()
+                .Class(CyberTheme.ClassTopButtonDanger)
+                .Prop(MenuButton.StylePropertyIconNormal, CyberTheme.Danger)
+                .Prop(MenuButton.StylePropertyIconHovered, Color.FromHex("#FFE3E1"))
+                .Prop(MenuButton.StylePropertyIconPressed, CyberTheme.Backdrop),
+
             // ---- context menu ---------------------------------------------------
             E<PanelContainer>()
                 .Class(ContextMenuPopup.StyleClassContextMenuPopup)
@@ -186,6 +212,23 @@ public sealed class CyberHudSheetlet : Sheetlet<NanotrasenStylesheet>
                 .Class(CyberTheme.ClassContextDanger)
                 .PseudoPressed()
                 .Box(contextDangerHover),
+
+            // ---- tooltips and speech bubbles -------------------------------------
+            E<PanelContainer>()
+                .Class(StyleClass.TooltipPanel)
+                .Panel(tooltipBox),
+            E<Tooltip>()
+                // ReSharper disable once AccessToStaticMemberViaDerivedType
+                .Prop(Tooltip.StylePropertyPanel, tooltipBox),
+            E<PanelContainer>()
+                .Class(ExamineSystem.StyleClassEntityTooltip)
+                .Panel(tooltipBox),
+            E<PanelContainer>()
+                .Class("speechBox", "sayBox")
+                .Panel(tooltipBox),
+            E<PanelContainer>()
+                .Class("speechBox", "whisperBox")
+                .Panel(whisperBox),
         ];
     }
 }

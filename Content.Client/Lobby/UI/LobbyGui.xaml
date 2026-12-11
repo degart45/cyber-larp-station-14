@@ -20,7 +20,7 @@
                 <Control Name="DefaultState" VerticalExpand="True">
                     <BoxContainer Name="TopLeft" Orientation="Vertical" SeparationOverride="8">
                         <!-- Left Top Panel -->
-                        <PanelContainer StyleClasses="cyberLobbyPanel" HorizontalAlignment="Left" Name="LeftSideTop"
+                        <PanelContainer StyleClasses="PanelDark cyberLobbyPanel" HorizontalAlignment="Left" Name="LeftSideTop"
                                         VerticalAlignment="Top">
                             <BoxContainer Orientation="Vertical" HorizontalAlignment="Center" MaxWidth="800"
                                           Margin="14 12 14 12" SeparationOverride="6">
@@ -59,7 +59,7 @@
                     <!-- Left Bot Panel -->
                     <BoxContainer Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Bottom">
                         <info:DevInfoBanner Name="DevInfoBanner" VerticalExpand="false" Margin="0 0 0 6" />
-                        <PanelContainer StyleClasses="cyberLobbyPanel">
+                        <PanelContainer StyleClasses="PanelDark cyberLobbyPanel">
                             <BoxContainer Orientation="Vertical" HorizontalAlignment="Left" VerticalAlignment="Bottom"
                                           Margin="14 10 14 10" SeparationOverride="2">
                                 <RichTextLabel Name="LobbySong" Access="Public" HorizontalAlignment="Left" />
@@ -73,18 +73,18 @@
                 <Control Access="Public" Visible="False" Name="CharacterSetupState" VerticalExpand="True" />
             </BoxContainer>
             <!-- Right Panel -->
-            <PanelContainer Name="RightSide" Access="Public" StyleClasses="cyberLobbyPanel" HorizontalAlignment="Right"
+            <PanelContainer Name="RightSide" Access="Public" StyleClasses="PanelDark cyberLobbyPanel" HorizontalAlignment="Right"
                             VerticalExpand="True" VerticalAlignment="Stretch">
                 <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="16 12 16 12" SeparationOverride="6">
                     <!-- Top row -->
                     <BoxContainer Orientation="Horizontal" MinSize="0 40" Name="HeaderContainer" Access="Public"
                                   SeparationOverride="10">
-                        <PanelContainer StyleClasses="cyberAccentBar" SetSize="3 26" VerticalAlignment="Center" />
+                        <PanelContainer StyleClasses="PanelDark cyberAccentBar" SetSize="3 26" VerticalAlignment="Center" />
                         <Label Name="ServerName" Access="Public" StyleClasses="cyberValue" VAlign="Center"
                                HorizontalExpand="True" HorizontalAlignment="Left" VerticalAlignment="Center" />
                     </BoxContainer>
                     <!-- Section rule -->
-                    <controls:Separator StyleClasses="cyberLobbyDivider"/>
+                    <controls:Separator StyleClasses="highlight cyberLobbyDivider"/>
                     <!-- Voting & misc button bar -->
                     <BoxContainer Orientation="Horizontal" MinSize="0 40" HorizontalAlignment="Right" SeparationOverride="6">
                         <Button Name="AHelpButton" Access="Public" Text="{Loc 'ui-lobby-ahelp-button'}"
@@ -98,7 +98,7 @@
                     <!-- Server info -->
                     <Label Text="{Loc 'ui-lobby-server-info-block'}" StyleClasses="ConsoleSubHeading cyberAccent" StyleIdentifier="cyberHeading"
                            Margin="0 4 0 2" />
-                    <PanelContainer StyleClasses="cyberLobbyPanelRaised">
+                    <PanelContainer StyleClasses="PanelDark cyberLobbyPanelRaised">
                         <BoxContainer Orientation="Vertical" HorizontalExpand="True" Margin="12 8 12 8" SeparationOverride="2">
                             <info:ServerInfo Name="ServerInfo" Access="Public" MinSize="0 30" VerticalExpand="false"
                                              MaxWidth="400" HorizontalAlignment="Left" />
@@ -108,7 +108,7 @@
                     </PanelContainer>
                     <lobbyUi:LobbyCharacterPreviewPanel Name="CharacterPreview" Access="Public" />
                     <!-- Section rule -->
-                    <controls:Separator StyleClasses="cyberLobbyDivider" Access="Public"/>
+                    <controls:Separator StyleClasses="highlight cyberLobbyDivider" Access="Public"/>
                     <Label Text="// COMMS" StyleClasses="ConsoleSubHeading cyberAccent" StyleIdentifier="cyberHeading" Margin="0 2 0 0" />
                     <widgets:ChatBox Name="Chat" Access="Public" VerticalExpand="True" MinHeight="50" />
                 </BoxContainer>
@@ -117,12 +117,12 @@
                                 HorizontalAlignment="Right"
                                 VerticalAlignment="Top"
                                 Margin="0 2 2 0"
-                                ModulateSelfOverride="#00FF9D"
+                                StyleClasses="cyberAccentIcon"
                                 Scale="0.5 0.5"/>
             </PanelContainer>
         </SplitContainer>
         <PanelContainer Name="ExpandPanel"
-                        StyleClasses="cyberLobbyPanel"
+                        StyleClasses="PanelDark cyberLobbyPanel"
                         HorizontalAlignment="Right"
                         VerticalAlignment="Top"
                         Margin="0 2 2 0"
@@ -131,7 +131,7 @@
                         TexturePath="filled_left_arrow.svg.192dpi"
                         HorizontalAlignment="Center"
                         VerticalAlignment="Center"
-                        ModulateSelfOverride="#00FF9D"
+                        StyleClasses="cyberAccentIcon"
                         Scale="0.5 0.5"/>
         </PanelContainer>
     </BoxContainer>

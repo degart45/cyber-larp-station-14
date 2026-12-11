@@ -91,9 +91,7 @@ public sealed partial class CyberwareSystem : SharedCyberwareSystem
         if (!TryComp<CyberImplantComponent>(implant, out var implantComp))
             return info;
 
-        info.ImplantPrototype = TryComp<MetaDataComponent>(implant, out var meta)
-            ? meta.EntityPrototype?.ID
-            : null;
+        info.ImplantPrototype = MetaData(implant).EntityPrototype?.ID;
         info.Quality = implantComp.Quality;
         info.Tier = implantComp.Tier;
         info.Load = GetLoad(implantComp);

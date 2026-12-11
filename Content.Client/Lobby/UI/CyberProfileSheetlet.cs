@@ -14,7 +14,7 @@ namespace Content.Client.Lobby.UI;
 ///     Skins the character setup window: cards, tab strip, action buttons and character slots.
 ///     Only visuals are touched; every control keeps its name and behaviour.
 /// </summary>
-[CommonSheetlet]
+[CyberSheetlet]
 public sealed class CyberProfileSheetlet : Sheetlet<NanotrasenStylesheet>
 {
     public override StyleRule[] GetRules(NanotrasenStylesheet sheet, object config)
@@ -52,6 +52,11 @@ public sealed class CyberProfileSheetlet : Sheetlet<NanotrasenStylesheet>
             // ---- cards --------------------------------------------------------------
             E<PanelContainer>()
                 .Class(CyberTheme.ClassProfileCard)
+                .Panel(cardBox),
+
+            // Frame behind the whole character editor. Stock themes keep it transparent.
+            E<PanelContainer>()
+                .Class(CyberTheme.ClassProfileBackground)
                 .Panel(cardBox),
 
             // Small frames (icons, short rows) where a 18px 9-patch would not fit.

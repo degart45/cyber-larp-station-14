@@ -1,6 +1,7 @@
 using Content.Client.Resources;
 using Robust.Client.Graphics;
 using Robust.Client.ResourceManagement;
+using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Utility;
 
 namespace Content.Client.MainMenu.UI;
@@ -73,6 +74,32 @@ public static class CyberTheme
     public const string ClassBuildButton = "cyberBuildButton";
     public const string ClassOption = "cyberOption";
 
+    // Cyberware windows. These classes only have rules in the CyberLarp stylesheet, so the
+    // stock HUD themes show the same windows in their normal style.
+    public const string ClassWareCard = "cyberwareCard";
+    public const string ClassWareSlotFrame = "cyberwareSlotFrame";
+    public const string ClassWareAccent = "cyberwareAccent";
+    public const string ClassWareZone = "cyberwareZone";
+    public const string ClassWareText = "cyberwareText";
+    public const string ClassWareFaint = "cyberwareFaint";
+    public const string ClassWareName = "cyberwareName";
+    public const string ClassWareDetail = "cyberwareDetail";
+    public const string ClassWareWarn = "cyberwareWarn";
+    public const string ClassWareDanger = "cyberwareDanger";
+    public const string ClassWareLoad = "cyberwareLoad";
+    public const string ClassWareLoadOk = "cyberwareLoadOk";
+    public const string ClassWareLoadWarn = "cyberwareLoadWarn";
+    public const string ClassWareLoadDanger = "cyberwareLoadDanger";
+    public const string ClassScannerGrid = "cyberwareGrid";
+
+    // Small decorations that used to hardcode a colour in XAML.
+    public const string ClassAccentIcon = "cyberAccentIcon";
+    public const string ClassScanlines = "cyberScanlines";
+    public const string ClassAccentBarDim = "cyberAccentBarDim";
+    public const string ClassDangerText = "cyberDanger";
+    public const string ClassNewsText = "cyberNews";
+    public const string ClassProfileBackground = "cyberProfileBackground";
+
     public const string ClassAccentText = "cyberAccent";
     public const string ClassDimText = "cyberDim";
     public const string ClassFaintText = "cyberFaint";
@@ -130,6 +157,37 @@ public static class CyberTheme
     ///     Emerald, yellow or red for a neural load, matching the alert icon:
     ///     green below 50%, yellow at 50-79%, red from 80%.
     /// </summary>
+    /// <summary>
+    ///     Sets the neural load severity class on a progress bar. The CyberLarp stylesheet colours
+    ///     the bar from it; other themes keep their own bar colour.
+    /// </summary>
+    public static void SetLoadSeverity(ProgressBar bar, float current, float max)
+    {
+        bar.RemoveStyleClass(ClassWareLoadOk);
+        bar.RemoveStyleClass(ClassWareLoadWarn);
+        bar.RemoveStyleClass(ClassWareLoadDanger);
+
+        var ratio = max <= 0f ? 1f : current / max;
+        bar.AddStyleClass(ratio < 0.5f
+            ? ClassWareLoadOk
+            : ratio < 0.8f
+                ? ClassWareLoadWarn
+                : ClassWareLoadDanger);
+    }
+
+    /// <summary>
+    ///     Tint for an alert severity level: 0 green, 1 yellow, 2 red.
+    /// </summary>
+    public static Color LoadSeverityColor(short severity)
+    {
+        return severity switch
+        {
+            1 => Warning,
+            2 => Danger,
+            _ => Accent,
+        };
+    }
+
     public static Color LoadColor(float current, float max)
     {
         if (max <= 0f)

@@ -92,6 +92,12 @@ public sealed partial class AlertPrototype : IPrototype, IInheritingPrototype
     public bool ClientHandled = false;
 
     /// <summary>
+    ///     Shows the local player's own sprite in this alert slot instead of the icon.
+    ///     Used by the cyberware load indicator.
+    /// </summary>
+    public bool EntityIcon = false;
+
+    /// <summary>
     /// Event raised on the user when they click on this alert.
     /// Can be null.
     /// </summary>

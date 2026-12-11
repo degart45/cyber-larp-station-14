@@ -1,7 +1,6 @@
 using Content.Client.Info;
 using Content.Client.Info.PlaytimeStats;
 using Content.Client.MainMenu.UI;
-using Content.Client.Resources;
 using Content.Corvax.Interfaces.Client;
 using Content.Shared.CCVar;
 using Content.Shared.Preferences;
@@ -25,7 +24,6 @@ namespace Content.Client.Lobby.UI
     {
         [Dependency] private IClientPreferencesManager _preferencesManager = default!;
         [Dependency] private IPrototypeManager _protomanager = default!;
-        [Dependency] private IResourceCache _resourceCache = default!;
         [Dependency] private IConfigurationManager _cfg = default!;
         [Dependency] private ISharedPlayerManager _playerManager = default!;
 
@@ -38,8 +36,6 @@ namespace Content.Client.Lobby.UI
         {
             RobustXamlLoader.Load(this);
             IoCManager.InjectDependencies(this);
-
-            BackgroundPanel.PanelOverride = CyberTheme.Patch(_resourceCache, "panel_frame.png", 18, 18, 18, 18);
 
             _createNewCharacterButton = new Button
             {

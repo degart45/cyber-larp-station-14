@@ -269,8 +269,7 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
 
         if (hasPatient)
         {
-            if (TryComp<MetaDataComponent>(patient, out var meta))
-                patientName = meta.EntityName;
+            patientName = Name(patient);
 
             if (TryComp<CyberwareContainerComponent>(patient, out var container))
             {
@@ -327,9 +326,7 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
         if (!TryComp<CyberImplantComponent>(implant, out var implantComp))
             return info;
 
-        info.ImplantPrototype = TryComp<MetaDataComponent>(implant, out var meta)
-            ? meta.EntityPrototype?.ID
-            : null;
+        info.ImplantPrototype = MetaData(implant).EntityPrototype?.ID;
         info.Quality = implantComp.Quality;
         info.Tier = implantComp.Tier;
         info.Load = _cyberware.GetLoad(implantComp);
@@ -341,7 +338,9 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
         if (!TryComp<CyberImplantComponent>(implant, out var implantComp))
             return null;
 
-        if (!TryComp<MetaDataComponent>(implant, out var meta) || meta.EntityPrototype == null)
+        var meta = MetaData(implant);
+
+        if (meta.EntityPrototype == null)
             return null;
 
         return new CyberwareImplantInfo

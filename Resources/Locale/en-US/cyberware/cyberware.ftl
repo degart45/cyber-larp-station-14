@@ -55,3 +55,9 @@ cyberware-reason-no-implant = That is not a cyberimplant.
 cyberware-reason-zone-occupied = That body zone already has an implant.
 
 cyberware-slot-implant = cyberimplant
+
+ent-CyberImplantBikeHorn = acoustic klaxon implant (not working)
+    .desc = A civilian sound emitter for the arm slot. Honks with the sound of a bike horn and knocks down every living thing within 3 tiles - the owner too, unless the install is of high quality. WARNING: the implant does not work yet, no action is granted.
+
+ent-ActionCyberwareHorn = Acoustic klaxon
+    .desc = Emit a deafening honk that knocks down everyone within 3 tiles.

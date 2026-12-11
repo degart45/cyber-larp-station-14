@@ -1,10 +1,13 @@
 using System.Numerics;
 using Content.Client.Actions.UI;
 using Content.Client.Cooldown;
+using Content.Client.MainMenu.UI;
 using Content.Shared.Alert;
 using Robust.Client.GameObjects;
+using Robust.Client.Player;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
+using Robust.Shared.Maths;
 using Robust.Shared.Timing;
 using Robust.Shared.Utility;
 
@@ -13,6 +16,7 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
     public sealed partial class AlertControl : BaseButton
     {
         [Dependency] private IEntityManager _entityManager = default!;
+        [Dependency] private IPlayerManager _player = default!;
 
         private readonly SpriteSystem _sprite;
 
@@ -39,9 +43,11 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
         private short? _severity;
 
         private readonly SpriteView _icon;
+        private readonly SpriteView _entityIcon;
         private readonly CooldownGraphic _cooldownGraphic;
 
         private EntityUid _spriteViewEntity;
+        private EntityUid? _entityIconEntity;
 
         /// <summary>
         /// Creates an alert control reflecting the indicated alert + state
@@ -68,9 +74,23 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
                 HorizontalAlignment = HAlignment.Left
             };
 
+            // Alerts with an entity icon show the local player instead of a static image.
+            _icon.Visible = !Alert.EntityIcon;
+            _entityIcon = new SpriteView
+            {
+                Scale = new Vector2(1, 1),
+                SetSize = new Vector2(32, 32),
+                OverrideDirection = Direction.South,
+                Stretch = SpriteView.StretchMode.Fit,
+                HorizontalAlignment = HAlignment.Left,
+                VerticalAlignment = VAlignment.Top,
+                Visible = Alert.EntityIcon,
+            };
+
             SetupIcon();
 
             Children.Add(_icon);
+            Children.Add(_entityIcon);
             _cooldownGraphic = new CooldownGraphic
             {
                 MaxSize = new Vector2(64, 64)
@@ -101,9 +121,29 @@ namespace Content.Client.UserInterface.Systems.Alerts.Controls
                 _sprite.LayerSetSprite((_spriteViewEntity, sprite), layer, icon);
         }
 
+        /// <summary>
+        ///     Binds the player sprite to the local body and tints it by the alert severity:
+        ///     green below 50% load, yellow at 50-79%, red from 80%.
+        /// </summary>
+        private void UpdateEntityIcon()
+        {
+            if (!Alert.EntityIcon)
+                return;
+
+            var local = _player.LocalEntity;
+            if (_entityIconEntity != local)
+            {
+                _entityIconEntity = local;
+                _entityIcon.SetEntity(local);
+            }
+
+            _entityIcon.Modulate = CyberTheme.LoadSeverityColor(_severity ?? 0);
+        }
+
         protected override void FrameUpdate(FrameEventArgs args)
         {
             base.FrameUpdate(args);
+            UpdateEntityIcon();
             UserInterfaceManager.GetUIController<AlertsUIController>().UpdateAlertSpriteEntity(_spriteViewEntity, Alert);
 
             if (!Cooldown.HasValue)

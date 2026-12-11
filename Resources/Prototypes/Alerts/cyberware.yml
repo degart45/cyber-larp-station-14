@@ -7,5 +7,7 @@
   name: alerts-cyberware-load-name
   description: alerts-cyberware-load-desc
   clickEvent: !type:CyberwareAlertEvent
+  # The HUD slot shows the player's own sprite, tinted by the load severity.
+  entityIcon: true
   minSeverity: 0
   maxSeverity: 2

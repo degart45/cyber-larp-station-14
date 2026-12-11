@@ -1,6 +1,7 @@
 using Content.Client.MainMenu.UI;
 using Content.Client.Resources;
 using Content.Client.Stylesheets.Fonts;
+using Content.Client.Stylesheets.SheetletConfigs;
 using Content.Client.Stylesheets.Stylesheets;
 using Content.Client.UserInterface.Controls;
 using Robust.Client.Graphics;
@@ -15,7 +16,7 @@ namespace Content.Client.Stylesheets.Sheetlets;
 ///     Skins the in-round windows that carry the <c>cyberWindow</c> class: the crafting/construction
 ///     menu, the escape menu and the options menu. Only visuals are touched.
 /// </summary>
-[CommonSheetlet]
+[CyberSheetlet]
 public sealed class CyberMenuSheetlet : Sheetlet<NanotrasenStylesheet>
 {
     public override StyleRule[] GetRules(NanotrasenStylesheet sheet, object config)
@@ -40,6 +41,27 @@ public sealed class CyberMenuSheetlet : Sheetlet<NanotrasenStylesheet>
         var btnDisabled = CyberTheme.Patch(ResCache, "btn_disabled.png", 16, 16, 10, 10, 14, 6);
         var btnDanger = CyberTheme.Patch(ResCache, "btn_danger_normal.png", 16, 16, 10, 10, 14, 6);
         var btnDangerHover = CyberTheme.Patch(ResCache, "btn_danger_hover.png", 16, 16, 10, 10, 14, 6);
+
+        // Sliders: emerald fill on a graphite track. The shared slider sheetlet keeps the stock
+        // palette colours, so these rules only apply while the CyberLarp theme is active.
+        ISliderConfig sliderCfg = sheet;
+        var sliderTex = sheet.GetTextureOr(sliderCfg.SliderFillPath, NanotrasenStylesheet.TextureRoot);
+        var sliderFillBox = new StyleBoxTexture { Texture = sliderTex, Modulate = CyberTheme.Accent };
+        var sliderBackBox = new StyleBoxTexture { Texture = sliderTex, Modulate = CyberTheme.Panel };
+        var sliderForeBox = new StyleBoxTexture
+        {
+            Texture = sheet.GetTextureOr(sliderCfg.SliderOutlinePath, NanotrasenStylesheet.TextureRoot),
+            Modulate = CyberTheme.BorderDim,
+        };
+        var sliderGrabBox = new StyleBoxTexture
+        {
+            Texture = sheet.GetTextureOr(sliderCfg.SliderGrabber, NanotrasenStylesheet.TextureRoot),
+            Modulate = CyberTheme.Accent,
+        };
+        sliderFillBox.SetPatchMargin(StyleBox.Margin.All, 12);
+        sliderBackBox.SetPatchMargin(StyleBox.Margin.All, 12);
+        sliderForeBox.SetPatchMargin(StyleBox.Margin.All, 12);
+        sliderGrabBox.SetPatchMargin(StyleBox.Margin.All, 12);
 
         var optionNormal = CyberTheme.Flat(CyberTheme.Panel, CyberTheme.BorderDim, 1f);
         optionNormal.SetContentMarginOverride(StyleBox.Margin.Horizontal, 6);
@@ -123,6 +145,13 @@ public sealed class CyberMenuSheetlet : Sheetlet<NanotrasenStylesheet>
                 .Font(display12).FontColor(CyberTheme.Danger),
             E<Button>().Class(CyberTheme.ClassButtonDanger).PseudoHovered().ParentOf(E<Label>())
                 .FontColor(Color.FromHex("#FFE3E1")),
+
+            // ---- sliders ---------------------------------------------------------
+            E<Slider>()
+                .Prop(Slider.StylePropertyBackground, sliderBackBox)
+                .Prop(Slider.StylePropertyForeground, sliderForeBox)
+                .Prop(Slider.StylePropertyGrabber, sliderGrabBox)
+                .Prop(Slider.StylePropertyFill, sliderFillBox),
 
             // ---- drop-down categories -------------------------------------------
             E<OptionButton>().Class(CyberTheme.ClassOption).PseudoNormal().Box(optionNormal),

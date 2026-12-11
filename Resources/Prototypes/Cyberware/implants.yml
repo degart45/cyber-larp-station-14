@@ -31,3 +31,27 @@
     tier: Military
     baseNeuralLoad: 35
     quality: High
+
+- type: entity
+  parent: BaseItem
+  id: CyberImplantBikeHorn
+  name: acoustic klaxon implant
+  description: A civilian speaker implant for the arms. Honks like a bike horn and knocks down every living thing within 3 tiles, the owner included unless the install is high quality.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/cyberware.rsi
+    state: implant_horn
+  - type: Item
+    size: Tiny
+  - type: CyberImplant
+    slotZone: Arms
+    tier: Civilian
+    baseNeuralLoad: 15
+    quality: Standard
+  - type: CyberImplantHorn
+    range: 3
+    baseCooldown: 35
+    poorOtherKnockdown: 1.5
+    poorSelfKnockdown: 2.5
+    standardKnockdown: 2
+    highOtherKnockdown: 2.5
