@@ -16,27 +16,29 @@ public sealed class SliderSheetlet<T> : Sheetlet<T> where T: PalettedStylesheet,
 
         var sliderFillTex = sheet.GetTextureOr(sliderCfg.SliderFillPath, NanotrasenStylesheet.TextureRoot);
 
+        // Cyberpunk sliders: emerald fill on a graphite track.
         var sliderFillBox = new StyleBoxTexture
         {
             Texture = sliderFillTex,
-            Modulate = sheet.PositivePalette.TextDark,
+            Modulate = Color.FromHex("#00FF9D"),
         };
 
         var sliderBackBox = new StyleBoxTexture
         {
             Texture = sliderFillTex,
-            Modulate = sheet.SecondaryPalette.BackgroundDark,
+            Modulate = Color.FromHex("#121619"),
         };
 
         var sliderForeBox = new StyleBoxTexture
         {
             Texture = sheet.GetTextureOr(sliderCfg.SliderOutlinePath, NanotrasenStylesheet.TextureRoot),
-            Modulate = Color.FromHex("#494949") // TODO: Unhardcode.
+            Modulate = Color.FromHex("#2A3439")
         };
 
         var sliderGrabBox = new StyleBoxTexture
         {
             Texture = sheet.GetTextureOr(sliderCfg.SliderGrabber, NanotrasenStylesheet.TextureRoot),
+            Modulate = Color.FromHex("#00FF9D"),
         };
 
         sliderFillBox.SetPatchMargin(StyleBox.Margin.All, 12);

@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Numerics;
+using Content.Client.MainMenu.UI;
 using Robust.Client.Graphics;
 using Robust.Client.Input;
 using Robust.Client.UserInterface.Controls;
@@ -112,26 +113,44 @@ public sealed partial class MenuButton : ContainerButton
     private void UpdateChildColors()
     {
         if (_buttonIcon == null || _buttonLabel == null) return;
+
+        var (normal, hovered, pressed) = GetColors();
+
         switch (DrawMode)
         {
             case DrawModeEnum.Normal:
-                _buttonIcon.ModulateSelfOverride = ColorNormal;
-                _buttonLabel.ModulateSelfOverride = ColorNormal;
+                _buttonIcon.ModulateSelfOverride = normal;
+                _buttonLabel.ModulateSelfOverride = normal;
                 break;
 
             case DrawModeEnum.Pressed:
-                _buttonIcon.ModulateSelfOverride = ColorPressed;
-                _buttonLabel.ModulateSelfOverride = ColorPressed;
+                _buttonIcon.ModulateSelfOverride = pressed;
+                _buttonLabel.ModulateSelfOverride = pressed;
                 break;
 
             case DrawModeEnum.Hover:
-                _buttonIcon.ModulateSelfOverride = ColorHovered;
-                _buttonLabel.ModulateSelfOverride = ColorHovered;
+                _buttonIcon.ModulateSelfOverride = hovered;
+                _buttonLabel.ModulateSelfOverride = hovered;
                 break;
 
             case DrawModeEnum.Disabled:
                 break;
         }
+    }
+
+    /// <summary>
+    ///     Icon and key-hint colours. The cyberpunk theme tints normal buttons emerald and
+    ///     admin / ahelp buttons red; every other button keeps the stock grey.
+    /// </summary>
+    private (Color Normal, Color Hovered, Color Pressed) GetColors()
+    {
+        if (HasStyleClass(CyberTheme.ClassTopButtonDanger))
+            return (CyberTheme.Danger, Color.FromHex("#FFE3E1"), CyberTheme.Backdrop);
+
+        if (HasStyleClass(CyberTheme.ClassTopButton))
+            return (CyberTheme.Accent, Color.FromHex("#5CFFC4"), CyberTheme.Backdrop);
+
+        return (ColorNormal, ColorHovered, ColorPressed);
     }
 
 

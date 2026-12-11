@@ -1,8 +1,9 @@
 <DefaultWindow xmlns="https://spacestation14.io"
             xmlns:tabs="clr-namespace:Content.Client.Options.UI.Tabs"
             Title="{Loc 'ui-options-title'}"
+            StyleClasses="cyberWindow"
             MinSize="800 450">
-    <TabContainer Name="Tabs" Access="Public">
+    <TabContainer Name="Tabs" Access="Public" StyleClasses="cyberTabs" TabSeparation="8">
         <tabs:MiscTab Name="MiscTab" />
         <tabs:GraphicsTab Name="GraphicsTab" />
         <tabs:KeyRebindTab Name="KeyRebindTab" />

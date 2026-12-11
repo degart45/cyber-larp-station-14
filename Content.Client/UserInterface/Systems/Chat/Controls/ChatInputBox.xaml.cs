@@ -1,3 +1,4 @@
+using Content.Client.MainMenu.UI;
 using Content.Shared.Chat;
 using Content.Shared.Input;
 using Robust.Client.UserInterface.Controls;
@@ -39,7 +40,7 @@ public class ChatInputBox : PanelContainer
             Name = "Input",
             PlaceHolder = GetChatboxInfoPlaceholder(),
             HorizontalExpand = true,
-            StyleClasses = { StyleClassChatLineEdit }
+            StyleClasses = { StyleClassChatLineEdit, CyberTheme.ClassChatLine }
         };
         Container.AddChild(Input);
         FilterButton = new ChannelFilterButton
@@ -49,6 +50,7 @@ public class ChatInputBox : PanelContainer
         };
         Container.AddChild(FilterButton);
         AddStyleClass(StyleClassChatPanel);
+        AddStyleClass(CyberTheme.ClassChatInput);
         ChannelSelector.OnChannelSelect += UpdateActiveChannel;
     }
 

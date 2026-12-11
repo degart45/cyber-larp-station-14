@@ -1,3 +1,7 @@
+- files: ["Cyber/Tektur-Medium.ttf", "Cyber/Tektur-Bold.ttf"]
+  license: "OFL-1.1"
+  copyright: "Copyright 2023 The Tektur Project Authors (https://github.com/hyperpixel/tektur)"
+  source: "https://fonts.google.com/specimen/Tektur"
 - files: ["NotoEmoji.ttf"]
   license: "OFL-1.1"
   copyright: "Copyright 2013, 2022 Google Inc. All Rights Reserved."

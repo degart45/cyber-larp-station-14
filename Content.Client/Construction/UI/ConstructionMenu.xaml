@@ -1,21 +1,23 @@
 <DefaultWindow xmlns="https://spacestation14.io"
-               xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls">
+               xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+               StyleClasses="cyberWindow">
     <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
         <BoxContainer Orientation="Vertical" MinWidth="243" Margin="0 0 5 0">
             <BoxContainer Orientation="Horizontal" HorizontalExpand="True">
                 <LineEdit
                     Name="SearchBar"
+                    StyleClasses="cyberInput"
                     PlaceHolder="{Loc 'construction-menu-search'}"
                     HorizontalExpand="True"
                     SelectAllOnFocus="True"/>
-                <OptionButton Name="OptionCategories" Access="Public" MinSize="130 0"/>
+                <OptionButton Name="OptionCategories" Access="Public" MinSize="130 0" StyleClasses="cyberInput"/>
             </BoxContainer>
             <BoxContainer SizeFlagsStretchRatio="0.5" Margin="0 3 0 5" SeparationOverride="3">
                 <Button
                     Name="PreviousRecipeInHistoryButton"
                     HorizontalExpand="True"
                     Disabled="True"
-                    StyleClasses="OpenRight">
+                    StyleClasses="OpenRight cyberButton">
                     <Label
                         StyleIdentifier="RecipeHistoryNavButtonLabel"
                         Align="Center"
@@ -26,7 +28,7 @@
                     Name="NextRecipeInHistoryButton"
                     HorizontalExpand="True"
                     Disabled="True"
-                    StyleClasses="OpenLeft">
+                    StyleClasses="OpenLeft cyberButton">
                     <Label
                         StyleIdentifier="RecipeHistoryNavButtonLabel"
                         Align="Center"
@@ -40,7 +42,7 @@
         </BoxContainer>
         <BoxContainer Orientation="Vertical" HorizontalExpand="True">
             <BoxContainer Orientation="Horizontal">
-                <Button Name="MenuGridViewButton" ToggleMode="True" Text="{Loc construction-menu-grid-view}"/>
+                <Button Name="MenuGridViewButton" ToggleMode="True" Text="{Loc construction-menu-grid-view}" StyleClasses="cyberButton"/>
                 <Button Name="FavoriteButton" Visible="false"/>
             </BoxContainer>
             <Control>
@@ -57,11 +59,14 @@
             <ItemList Name="RecipeStepList" Access="Public" VerticalExpand="True" Margin="0 0 0 5"/>
             <BoxContainer Orientation="Vertical">
                 <Button Name="BuildButton" Disabled="True" ToggleMode="True"
+                        StyleClasses="cyberButtonPrimary cyberBuildButton"
+                        ClipText="True"
                         VerticalExpand="True" SizeFlagsStretchRatio="0.5"/>
                 <BoxContainer Orientation="Horizontal" VerticalExpand="True" SizeFlagsStretchRatio="0.5">
                     <Button Name="EraseButton" ToggleMode="True"
+                        StyleClasses="cyberButtonDanger"
                         HorizontalExpand="True" SizeFlagsStretchRatio="0.7"/>
-                    <Button Name="ClearButton" HorizontalExpand="True" SizeFlagsStretchRatio="0.3"/>
+                    <Button Name="ClearButton" HorizontalExpand="True" SizeFlagsStretchRatio="0.3" StyleClasses="cyberButtonDanger"/>
                 </BoxContainer>
             </BoxContainer>
         </BoxContainer>

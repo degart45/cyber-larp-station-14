@@ -1,5 +1,6 @@
 using System.Linq;
 using Content.Client.Lobby.UI.Roles;
+using Content.Client.MainMenu.UI;
 using Content.Client.Stylesheets;
 using Content.Shared.Traits;
 using Robust.Client.UserInterface.Controls;
@@ -63,7 +64,7 @@ public sealed partial class HumanoidProfileEditor
                 {
                     Text = Loc.GetString(category.Name),
                     Margin = new Thickness(0, 10, 0, 0),
-                    StyleClasses = { StyleClass.LabelHeading },
+                    StyleClasses = { StyleClass.LabelHeading, CyberTheme.ClassAccentText },
                 });
             }
 

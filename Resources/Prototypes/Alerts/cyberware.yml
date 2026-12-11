@@ -1,0 +1,11 @@
+- type: alert
+  id: CyberwareLoad
+  icons:
+  - /Textures/Interface/Cyber/cyberware/alert_body_green.png
+  - /Textures/Interface/Cyber/cyberware/alert_body_yellow.png
+  - /Textures/Interface/Cyber/cyberware/alert_body_red.png
+  name: alerts-cyberware-load-name
+  description: alerts-cyberware-load-desc
+  clickEvent: !type:CyberwareAlertEvent
+  minSeverity: 0
+  maxSeverity: 2

@@ -5,9 +5,10 @@
          MinSize="800 128">
     <BoxContainer Orientation="Vertical" VerticalExpand="True">
         <BoxContainer Name="RoleNameBox" Orientation="Vertical" Margin="10">
-            <Label Name="LoadoutNameLabel"/>
-            <PanelContainer HorizontalExpand="True" SetHeight="24" StyleClasses="PanelDeep">
-                <LineEdit Name="RoleNameEdit" VerticalExpand="True" HorizontalExpand="True"/>
+            <Label Name="LoadoutNameLabel" StyleClasses="ConsoleText cyberDim"/>
+            <PanelContainer HorizontalExpand="True" StyleClasses="cyberFrameTight">
+                <LineEdit Name="RoleNameEdit" VerticalExpand="True" HorizontalExpand="True"
+                          StyleClasses="cyberInput"/>
             </PanelContainer>
         </BoxContainer>
         <VerticalTabContainer Name="LoadoutGroupsContainer"

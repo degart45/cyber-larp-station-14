@@ -1,3 +1,3 @@
 <Control xmlns="https://spacestation14.io">
-    <TabContainer Name="LayerTabs" />
+    <TabContainer Name="LayerTabs" StyleClasses="cyberTabs" TabSeparation="8" />
 </Control>

@@ -327,3 +327,6 @@ error.glsl
 
 # C# Dev Kit cache file
 *.lscache
+
+# Freebuff agent workspace
+.freebuff/

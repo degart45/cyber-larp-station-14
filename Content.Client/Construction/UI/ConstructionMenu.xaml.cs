@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Client.MainMenu.UI;
 using Content.Client.Stylesheets.Palette;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Construction.Prototypes;
@@ -132,6 +133,7 @@ namespace Content.Client.Construction.UI
                 button.AddChild(box);
                 button.ToolTip = prototype.Description;
                 button.AddStyleClass(ListContainer.StyleClassListContainerButton);
+                button.AddStyleClass(CyberTheme.ClassRecipeCard);
             };
 
             SearchBar.OnTextChanged += _ =>

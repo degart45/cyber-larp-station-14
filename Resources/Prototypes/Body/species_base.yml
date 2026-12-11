@@ -129,12 +129,15 @@
     parcelPrototype: WrappedParcelHumanoid
     wrapDelay: 5
   - type: Stripping
+  - type: CyberwareContainer
   - type: UserInterface
     interfaces:
       enum.HumanoidMarkingModifierKey.Key:
         type: HumanoidMarkingModifierBoundUserInterface
       enum.StrippingUiKey.Key:
         type: StrippableBoundUserInterface
+      enum.CyberwareStatusUiKey.Key:
+        type: CyberwareStatusBoundUserInterface
   - type: Puller
   - type: Speech
     speechSounds: Alto

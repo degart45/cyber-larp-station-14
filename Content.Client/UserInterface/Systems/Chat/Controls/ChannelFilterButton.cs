@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client.MainMenu.UI;
 using Content.Client.Resources;
 using Robust.Client.ResourceManagement;
 using Robust.Client.UserInterface.Controls;
@@ -18,6 +19,7 @@ public sealed class ChannelFilterButton : ChatPopupButton<ChannelFilterPopup>
     public ChannelFilterButton()
     {
         _chatUIController = UserInterfaceManager.GetUIController<ChatUIController>();
+        AddStyleClass(CyberTheme.ClassChatChannel);
         var filterTexture = IoCManager.Resolve<IResourceCache>()
             .GetTexture("/Textures/Interface/Nano/filter.svg.96dpi.png");
 

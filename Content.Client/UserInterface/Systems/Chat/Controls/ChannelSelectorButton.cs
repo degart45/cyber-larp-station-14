@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client.MainMenu.UI;
 using Content.Shared.Chat;
 
 namespace Content.Client.UserInterface.Systems.Chat.Controls;
@@ -14,6 +15,7 @@ public sealed class ChannelSelectorButton : ChatPopupButton<ChannelSelectorPopup
     public ChannelSelectorButton()
     {
         Name = "ChannelSelector";
+        AddStyleClass(CyberTheme.ClassChatChannel);
 
         Popup.Selected += OnChannelSelected;
 

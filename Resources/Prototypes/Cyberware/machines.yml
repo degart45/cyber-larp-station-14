@@ -1,0 +1,97 @@
+- type: entity
+  id: CyberwareAutodoc
+  parent: BaseStructureDynamic
+  name: civilian autodoc
+  description: A public autodoc. It only accepts civilian grade implants installed at standard quality.
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/cyberware.rsi
+    state: autodoc
+  - type: Physics
+    bodyType: Static
+  # The same flat fixture as a bed: a full-tile machine pushes a strapped patient
+  # out of its own tile, which unbuckles them a moment after they lie down.
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.05"
+        density: 190
+        mask:
+        - TableMask
+  - type: Anchorable
+  - type: Strap
+    position: Down
+    rotation: -90
+    buckleOnInteractHand: true
+  - type: ItemSlots
+    slots:
+      implant:
+        name: cyberware-slot-implant
+        whitelist:
+          components:
+          - CyberImplant
+  - type: CyberwareConsole
+    allowedTier: Civilian
+    standardOnly: true
+    installTime: 2
+    extractTime: 2
+  - type: ActivatableUI
+    key: enum.CyberwareConsoleUiKey.Key
+    singleUser: true
+  - type: UserInterface
+    interfaces:
+      enum.CyberwareConsoleUiKey.Key:
+        type: CyberwareConsoleBoundUserInterface
+
+- type: entity
+  id: CyberwareRipperdoc
+  parent: BaseStructureDynamic
+  name: military ripperdoc
+  description: A surgical ripperdoc complex. Requires security, science or medical access, or an emag.
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/cyberware.rsi
+    state: ripperdoc
+  - type: Physics
+    bodyType: Static
+  # The same flat fixture as a bed: a full-tile machine pushes a strapped patient
+  # out of its own tile, which unbuckles them a moment after they lie down.
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.45,-0.45,0.45,0.05"
+        density: 190
+        mask:
+        - TableMask
+  - type: Anchorable
+  - type: Strap
+    position: Down
+    rotation: -90
+    buckleOnInteractHand: true
+  - type: AccessReader
+    access: [[ Security ], [ Research ], [ Medical ]]
+  - type: ItemSlots
+    slots:
+      implant:
+        name: cyberware-slot-implant
+        whitelist:
+          components:
+          - CyberImplant
+  - type: CyberwareConsole
+    allowedTier: Military
+    standardOnly: false
+    requiresAccess: true
+    requiresSkillcheck: true
+    installTime: 3
+    extractTime: 4
+  - type: ActivatableUI
+    key: enum.CyberwareConsoleUiKey.Key
+    singleUser: true
+  - type: UserInterface
+    interfaces:
+      enum.CyberwareConsoleUiKey.Key:
+        type: CyberwareConsoleBoundUserInterface

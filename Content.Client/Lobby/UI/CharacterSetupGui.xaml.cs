@@ -1,5 +1,6 @@
 using Content.Client.Info;
 using Content.Client.Info.PlaytimeStats;
+using Content.Client.MainMenu.UI;
 using Content.Client.Resources;
 using Content.Corvax.Interfaces.Client;
 using Content.Shared.CCVar;
@@ -38,19 +39,12 @@ namespace Content.Client.Lobby.UI
             RobustXamlLoader.Load(this);
             IoCManager.InjectDependencies(this);
 
-            var panelTex = _resourceCache.GetTexture("/Textures/Interface/Nano/button.svg.96dpi.png");
-            var back = new StyleBoxTexture
-            {
-                Texture = panelTex,
-                Modulate = new Color(37, 37, 42)
-            };
-            back.SetPatchMargin(StyleBox.Margin.All, 10);
-
-            BackgroundPanel.PanelOverride = back;
+            BackgroundPanel.PanelOverride = CyberTheme.Patch(_resourceCache, "panel_frame.png", 18, 18, 18, 18);
 
             _createNewCharacterButton = new Button
             {
                 Text = Loc.GetString("character-setup-gui-create-new-character-button"),
+                StyleIdentifier = CyberTheme.IdentifierProfile,
             };
 
             _createNewCharacterButton.OnPressed += args =>

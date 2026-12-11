@@ -1,0 +1,33 @@
+- type: entity
+  parent: BaseItem
+  id: CyberImplantPlaceholderCiv
+  name: civilian cyberimplant
+  description: A civilian grade test implant. It occupies the frontal lobe slot.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/cyberware.rsi
+    state: implant_civ
+  - type: Item
+    size: Tiny
+  - type: CyberImplant
+    slotZone: Eyes
+    tier: Civilian
+    baseNeuralLoad: 20
+    quality: Standard
+
+- type: entity
+  parent: BaseItem
+  id: CyberImplantPlaceholderMil
+  name: military cyberimplant
+  description: A military grade test implant. It occupies the arms slot.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/cyberware.rsi
+    state: implant_mil
+  - type: Item
+    size: Tiny
+  - type: CyberImplant
+    slotZone: Arms
+    tier: Military
+    baseNeuralLoad: 35
+    quality: High

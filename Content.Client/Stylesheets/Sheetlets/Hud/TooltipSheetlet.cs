@@ -1,4 +1,5 @@
 using Content.Client.Examine;
+using Content.Client.MainMenu.UI;
 using Content.Client.Stylesheets.Fonts;
 using Content.Client.Stylesheets.SheetletConfigs;
 using Content.Client.Stylesheets.Stylesheets;
@@ -15,21 +16,21 @@ public sealed class TooltipSheetlet<T> : Sheetlet<T> where T: PalettedStylesheet
 {
     public override StyleRule[] GetRules(T sheet, object config)
     {
-        ITooltipConfig tooltipCfg = sheet;
-
-        var tooltipBox = sheet.GetTextureOr(tooltipCfg.TooltipBoxPath, NanotrasenStylesheet.TextureRoot)
-            .IntoPatch(StyleBox.Margin.All, 2);
+        // Cyberpunk frame: opaque dark plate with a thin emerald outline. A flat box is used
+        // instead of a 9-patch texture: the texture's 14px patch margins broke the UI renderer
+        // on small speech bubbles, and its stretched centre showed the world through tooltips.
+        var tooltipBox = CyberTheme.Flat(CyberTheme.Backdrop, CyberTheme.Accent, 1f);
         tooltipBox.SetContentMarginOverride(StyleBox.Margin.Horizontal, 7);
+        tooltipBox.SetContentMarginOverride(StyleBox.Margin.Vertical, 4);
 
-        var whisperBox = sheet.GetTextureOr(tooltipCfg.WhisperBoxPath, NanotrasenStylesheet.TextureRoot)
-            .IntoPatch(StyleBox.Margin.All, 2);
+        var whisperBox = CyberTheme.Flat(CyberTheme.Backdrop, CyberTheme.Accent, 1f);
         whisperBox.SetContentMarginOverride(StyleBox.Margin.Horizontal, 7);
+        whisperBox.SetContentMarginOverride(StyleBox.Margin.Vertical, 4);
 
         return
         [
             E<PanelContainer>()
                 .Class(StyleClass.TooltipPanel)
-                .Modulate(Color.Gray.WithAlpha(0.9f)) // TODO: you know the drill by now
                 .Panel(tooltipBox),
             E<RichTextLabel>()
                 .Class(StyleClass.TooltipTitle)

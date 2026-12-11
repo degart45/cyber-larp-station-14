@@ -2,6 +2,7 @@ using System.Linq;
 using System.Numerics;
 using Content.Client.Lobby.UI.Loadouts;
 using Content.Client.Lobby.UI.Roles;
+using Content.Client.MainMenu.UI;
 using Content.Shared.Clothing;
 using Content.Shared.Preferences;
 using Content.Shared.Preferences.Loadouts;
@@ -254,6 +255,7 @@ public sealed partial class HumanoidProfileEditor
                     HorizontalAlignment = HAlignment.Right,
                     VerticalAlignment = VAlignment.Center,
                     Margin = new Thickness(3f, 3f, 0f, 0f),
+                    StyleIdentifier = CyberTheme.IdentifierProfile,
                 };
 
                 var collection = IoCManager.Instance!;
@@ -353,6 +355,7 @@ public sealed partial class HumanoidProfileEditor
                 Text = Loc.GetString("loadout-window"),
                 HorizontalAlignment = HAlignment.Right,
                 Margin = new Thickness(3f, 0f, 0f, 0f),
+                StyleIdentifier = CyberTheme.IdentifierProfile,
             });
 
             AntagList.AddChild(antagContainer);

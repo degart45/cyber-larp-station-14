@@ -1,4 +1,5 @@
 using System.Numerics;
+using Content.Client.MainMenu.UI;
 using Content.Client.Stylesheets;
 using Content.Client.UserInterface.Controls;
 using Content.Shared.Guidebook;
@@ -31,9 +32,9 @@ public sealed partial class RequirementsSelector : BoxContainer
         RobustXamlLoader.Load(this);
         _options = new RadioOptions<int>(RadioOptionsLayout.Horizontal)
         {
-            FirstButtonStyle = StyleClass.ButtonOpenRight,
-            ButtonStyle = StyleClass.ButtonOpenBoth,
-            LastButtonStyle = StyleClass.ButtonOpenLeft,
+            FirstButtonStyle = CyberTheme.ClassButton,
+            ButtonStyle = CyberTheme.ClassButton,
+            LastButtonStyle = CyberTheme.ClassButton,
             HorizontalExpand = true,
         };
         //Override default radio option button width
@@ -55,6 +56,7 @@ public sealed partial class RequirementsSelector : BoxContainer
 
         _lockStripe = new StripeBack()
         {
+            StyleClasses = { CyberTheme.ClassLobbyStripe },
             Visible = false,
             HorizontalExpand = true,
             HasMargins = false,
@@ -127,6 +129,7 @@ public sealed partial class RequirementsSelector : BoxContainer
             Text = text,
             MinWidth = 90,
             HorizontalExpand = true,
+            StyleIdentifier = CyberTheme.IdentifierProfile,
         };
     }
 

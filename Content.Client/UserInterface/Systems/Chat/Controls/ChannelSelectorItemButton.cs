@@ -1,3 +1,4 @@
+using Content.Client.MainMenu.UI;
 using Content.Client.Stylesheets;
 using Content.Shared.Chat;
 using Robust.Client.UserInterface.Controls;
@@ -17,6 +18,7 @@ public sealed class ChannelSelectorItemButton : Button
     {
         Channel = selector;
         AddStyleClass(StyleClassChatSelectorOptionButton);
+        AddStyleClass(CyberTheme.ClassChatChannel);
 
         Text = ChannelSelectorButton.ChannelSelectorName(selector);
 

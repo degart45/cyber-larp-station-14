@@ -1,0 +1,17 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               Title="{Loc 'cyberware-status-title'}"
+               StyleClasses="cyberWindow"
+               SetSize="1200 720"
+               MinSize="1000 620">
+    <BoxContainer Orientation="Horizontal" HorizontalExpand="True" VerticalExpand="True" Margin="10">
+        <BoxContainer Name="LeftSlots" Orientation="Vertical" MinWidth="400" Margin="0 0 10 0"/>
+        <BoxContainer Orientation="Vertical" HorizontalExpand="True" VerticalExpand="True">
+            <Label Name="LoadTitle" Text="{Loc 'cyberware-status-load'}" HorizontalAlignment="Center" FontColorOverride="#00FF9D"/>
+            <Label Name="LoadValue" Text="0 / 100%" HorizontalAlignment="Center" FontColorOverride="#E2ECE9"/>
+            <ProgressBar Name="LoadBar" StyleClasses="cyberMeter" MinValue="0" MaxValue="100" Value="0" MinHeight="10" Margin="50 8"/>
+            <TextureRect Name="BodySilhouette" TexturePath="/Textures/Interface/Cyber/cyberware/body_silhouette.png" SetSize="240 440" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <Label Name="HintLabel" Text="{Loc 'cyberware-status-hint'}" HorizontalAlignment="Center" FontColorOverride="#46534F" Margin="0 8 0 0"/>
+        </BoxContainer>
+        <BoxContainer Name="RightSlots" Orientation="Vertical" MinWidth="400" Margin="10 0 0 0"/>
+    </BoxContainer>
+</DefaultWindow>

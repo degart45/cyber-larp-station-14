@@ -10,6 +10,7 @@ using Content.Client.Chat.UI;
 using Content.Client.Examine;
 using Content.Client.Gameplay;
 using Content.Client.Ghost;
+using Content.Client.MainMenu.UI;
 using Content.Client.Mind;
 using Content.Client.UserInterface.Screens;
 using Content.Client.UserInterface.Systems.Chat.Widgets;
@@ -34,6 +35,7 @@ using Robust.Shared.Configuration;
 using Robust.Shared.GameObjects.Components.Localization;
 using Robust.Shared.Input.Binding;
 using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Network;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Replays;
@@ -285,10 +287,16 @@ public sealed partial class ChatUIController : UIController
         else
             color = Color.FromHex("#25252ADD");
 
-        panel.PanelOverride = new StyleBoxFlat
+        // Keep the cyberpunk frame: the opacity setting only changes the fill.
+        var box = new StyleBoxFlat
         {
-            BackgroundColor = color.WithAlpha(opacity)
+            BackgroundColor = color.WithAlpha(opacity),
+            BorderColor = CyberTheme.Accent,
+            BorderThickness = new Thickness(1),
         };
+        box.SetContentMarginOverride(StyleBox.Margin.Horizontal, 6);
+        box.SetContentMarginOverride(StyleBox.Margin.Vertical, 6);
+        panel.PanelOverride = box;
     }
 
     public void SetMainChat(bool setting)

@@ -1,68 +1,198 @@
 ﻿<Control xmlns="https://spacestation14.io"
          xmlns:pllax="clr-namespace:Content.Client.Parallax"
-         xmlns:clog="clr-namespace:Content.Client.Changelog"
-         xmlns:system="clr-namespace:System;assembly=System.Runtime">
+         xmlns:clog="clr-namespace:Content.Client.Changelog">
     <pllax:ParallaxControl
         Name="BackgroundParallax"
         SpeedX="5"
         SpeedY="20"
         ScaleX="3"
         ScaleY="3" />
-    <BoxContainer Name="VBox"
+
+    <PanelContainer Name="Backdrop" StyleClasses="cyberBackdrop" />
+
+    <TextureRect Name="Scanlines"
+                 Stretch="Tile"
+                 ModulateSelfOverride="#00FF9DAA"
+                 TexturePath="/Textures/Interface/Cyber/scanlines.png" />
+
+    <BoxContainer Name="RootLayout"
                   Orientation="Vertical"
-                  HorizontalAlignment="Center"
-                  VerticalAlignment="Center"
-                  HorizontalExpand="True"
-                  VerticalExpand="True"
-                  SeparationOverride="24">
-        <TextureRect Name="Logo"
-                     Stretch="KeepCentered" />
-        <PanelContainer StyleClasses="BackgroundPanel">
-            <BoxContainer Orientation="Vertical"
-                          HorizontalAlignment="Center"
-                          VerticalAlignment="Center"
-                          HorizontalExpand="True"
-                          VerticalExpand="True"
-                          StyleIdentifier="mainMenuVBox"
-                          MinWidth="320"
-                          Margin="0 4 0 12">
-                <GridContainer Columns="2" Margin="0 4">
-                    <Label Text="{Loc 'main-menu-username-label'}" />
-                    <LineEdit Name="UsernameBox"
-                              Access="Public"
-                              PlaceHolder="{Loc 'main-menu-username-text'}"
-                              HorizontalExpand="True" />
-                    <Label Text="{Loc 'main-menu-address-label'}" />
-                    <LineEdit Name="AddressBox"
-                              Access="Public"
-                              Text="localhost"
-                              PlaceHolder="server address:port"
-                              HorizontalExpand="True" />
-                </GridContainer>
-                <Button Name="DirectConnectButton"
-                        Access="Public"
-                        Text="{Loc 'main-menu-direct-connect-button'}"
-                        TextAlign="Center"
-                        StyleClasses="OpenLeft"
-                        StyleIdentifier="mainMenu" />
-                <clog:ChangelogButton
-                    Name="ChangelogButton"
-                    StyleIdentifier="mainMenu"
-                    StyleClasses="OpenBoth"
-                    Access="Public" />
-                <Button Name="OptionsButton"
-                        Access="Public"
-                        Text="{Loc 'main-menu-options-button'}"
-                        TextAlign="Center"
-                        StyleClasses="OpenBoth"
-                        StyleIdentifier="mainMenu" />
-                <Button Name="QuitButton"
-                        Access="Public"
-                        Text="{Loc 'main-menu-quit-button'}"
-                        TextAlign="Center"
-                        StyleIdentifier="mainMenu"
-                        StyleClasses="negative OpenRight" />
+                  SeparationOverride="12"
+                  Margin="26 20 26 18">
+
+            <!-- ============================ HEADER ============================ -->
+            <PanelContainer StyleClasses="cyberPanelFlat" MinHeight="54">
+                <BoxContainer Orientation="Horizontal"
+                              SeparationOverride="14"
+                              Margin="18 0"
+                              VerticalAlignment="Center">
+                    <PanelContainer StyleClasses="cyberAccentBar" SetSize="3 30" />
+                    <Label Name="HeaderTitle"
+                           Text="OPERATOR CONSOLE"
+                           StyleClasses="ConsoleSubHeading cyberAccent"
+                           VerticalAlignment="Center" />
+                    <Control HorizontalExpand="True" />
+                    <BoxContainer Orientation="Vertical" SeparationOverride="0" VerticalAlignment="Center">
+                        <Label Text="NET_STATUS" StyleClasses="ConsoleText cyberDim" HorizontalAlignment="Right" />
+                        <BoxContainer Orientation="Horizontal" SeparationOverride="6" HorizontalAlignment="Right">
+                            <TextureRect Name="HeaderDot"
+                                         SetSize="8 8"
+                                         Stretch="Keep"
+                                         VerticalAlignment="Center"
+                                         TexturePath="/Textures/Interface/Cyber/dot_offline.png" />
+                            <Label Name="HeaderState" Text="STANDBY" StyleClasses="ConsoleText cyberAccent" />
+                        </BoxContainer>
+                    </BoxContainer>
+                    <PanelContainer StyleClasses="cyberAccentBar" SetSize="1 30" ModulateSelfOverride="#10B98166" />
+                    <BoxContainer Orientation="Vertical" SeparationOverride="0" VerticalAlignment="Center">
+                        <Label Text="SYS.VER // 2077" StyleClasses="ConsoleText cyberDim" HorizontalAlignment="Right" />
+                        <Label Text="UPLINK LAYER 07" StyleClasses="ConsoleText cyberDim" HorizontalAlignment="Right" />
+                    </BoxContainer>
+                </BoxContainer>
+            </PanelContainer>
+
+            <!-- ============================ BODY ============================ -->
+            <BoxContainer Orientation="Horizontal" SeparationOverride="12" VerticalExpand="True">
+
+                <!-- LEFT: identification + actions -->
+                <PanelContainer StyleClasses="cyberPanel" MinWidth="380" MaxWidth="380">
+                    <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="18 16">
+                        <TextureRect Name="Logo"
+                                     Access="Public"
+                                     Stretch="KeepAspectCentered"
+                                     MinHeight="84"
+                                     Margin="0 2 0 4" />
+                        <Label Text="// IDENTIFICATION" StyleClasses="ConsoleSubHeading cyberAccent" />
+                        <PanelContainer StyleClasses="cyberDivider" MinHeight="8" Margin="0 2 0 6" />
+
+                        <Label Text="OPERATOR HANDLE" StyleClasses="ConsoleText cyberDim" Margin="0 2 0 4" />
+                        <LineEdit Name="UsernameBox"
+                                  Access="Public"
+                                  StyleClasses="cyberInput"
+                                  PlaceHolder="{Loc 'main-menu-username-text'}" />
+
+                        <Label Text="NODE ADDRESS" StyleClasses="ConsoleText cyberDim" Margin="0 10 0 4" />
+                        <LineEdit Name="AddressBox"
+                                  Access="Public"
+                                  StyleClasses="cyberInput"
+                                  Text="localhost"
+                                  PlaceHolder="server address:port" />
+
+                        <PanelContainer StyleClasses="cyberDivider" MinHeight="8" Margin="0 12 0 8" />
+
+                        <Button Name="DirectConnectButton"
+                                Access="Public"
+                                Text="{Loc 'main-menu-direct-connect-button'}"
+                                TextAlign="Center"
+                                StyleClasses="cyberButton cyberButtonPrimary"
+                                StyleIdentifier="mainMenu" />
+                        <clog:ChangelogButton Name="ChangelogButton"
+                                              Access="Public"
+                                              StyleClasses="cyberButton"
+                                              StyleIdentifier="mainMenu" />
+                        <Button Name="OptionsButton"
+                                Access="Public"
+                                Text="{Loc 'main-menu-options-button'}"
+                                TextAlign="Center"
+                                StyleClasses="cyberButton"
+                                StyleIdentifier="mainMenu" />
+
+                        <Control VerticalExpand="True" />
+
+                        <Label Text="SECURE SESSION // KEY EXCHANGE OK"
+                               StyleClasses="ConsoleText cyberFaint"
+                               Margin="0 0 0 2" />
+                        <Button Name="QuitButton"
+                                Access="Public"
+                                Text="{Loc 'main-menu-quit-button'}"
+                                TextAlign="Center"
+                                StyleClasses="cyberButton cyberButtonDanger"
+                                StyleIdentifier="mainMenu" />
+                    </BoxContainer>
+                </PanelContainer>
+
+                <!-- RIGHT: live dashboard -->
+                <BoxContainer Orientation="Vertical" SeparationOverride="12" HorizontalExpand="True">
+
+                    <!-- Uplink status -->
+                    <PanelContainer StyleClasses="cyberPanel">
+                        <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="18 14">
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="8">
+                                <Label Text="// NETWORK UPLINK" StyleClasses="ConsoleSubHeading cyberAccent" />
+                                <Control HorizontalExpand="True" />
+                                <TextureRect Name="StatusDot"
+                                             SetSize="8 8"
+                                             Stretch="Keep"
+                                             VerticalAlignment="Center"
+                                             TexturePath="/Textures/Interface/Cyber/dot_offline.png" />
+                                <Label Name="StatusState"
+                                       Text="STANDBY"
+                                       StyleClasses="ConsoleText cyberDim"
+                                       VerticalAlignment="Center" />
+                            </BoxContainer>
+
+                            <Label Name="StatusServer"
+                                   Text="NO NODE LINK ESTABLISHED"
+                                   StyleClasses="cyberValue"
+                                   Margin="0 4 0 0" />
+
+                            <BoxContainer Orientation="Horizontal" SeparationOverride="30" Margin="0 2 0 0">
+                                <BoxContainer Orientation="Vertical" SeparationOverride="0">
+                                    <Label Text="PLAYERS" StyleClasses="ConsoleText cyberDim" />
+                                    <Label Name="StatusPlayers" Text="-- / --" StyleClasses="cyberValue" />
+                                </BoxContainer>
+                                <BoxContainer Orientation="Vertical" SeparationOverride="0">
+                                    <Label Text="MAP" StyleClasses="ConsoleText cyberDim" />
+                                    <Label Name="StatusMap" Text="—" StyleClasses="cyberValue" />
+                                </BoxContainer>
+                                <BoxContainer Orientation="Vertical" SeparationOverride="0">
+                                    <Label Text="MODE" StyleClasses="ConsoleText cyberDim" />
+                                    <Label Name="StatusMode" Text="—" StyleClasses="cyberValue" />
+                                </BoxContainer>
+                                <BoxContainer Orientation="Vertical" SeparationOverride="0">
+                                    <Label Text="ROUND" StyleClasses="ConsoleText cyberDim" />
+                                    <Label Name="StatusRound" Text="—" StyleClasses="cyberValue" />
+                                </BoxContainer>
+                            </BoxContainer>
+
+                            <ProgressBar Name="LoadMeter"
+                                         StyleClasses="cyberMeter"
+                                         MinValue="0"
+                                         MaxValue="100"
+                                         Value="0"
+                                         MinHeight="8"
+                                         Margin="0 6 0 0" />
+                        </BoxContainer>
+                    </PanelContainer>
+
+                    <!-- Transmission -->
+                    <BoxContainer Orientation="Horizontal"
+                                  SeparationOverride="12"
+                                  HorizontalExpand="True"
+                                  VerticalExpand="True">
+                        <PanelContainer StyleClasses="cyberPanel" HorizontalExpand="True">
+                            <BoxContainer Orientation="Vertical" SeparationOverride="6" Margin="18 14">
+                                <Label Text="// TRANSMISSION" StyleClasses="ConsoleSubHeading cyberAccent" />
+                                <RichTextLabel Name="NewsLabel" VerticalExpand="True" />
+                            </BoxContainer>
+                        </PanelContainer>
+                    </BoxContainer>
+
+                    <!-- Ticker -->
+                    <PanelContainer StyleClasses="cyberPanelFlat" MinHeight="34">
+                        <BoxContainer Orientation="Horizontal"
+                                      SeparationOverride="10"
+                                      Margin="16 0"
+                                      VerticalAlignment="Center">
+                            <Label Text="LINK://" StyleClasses="ConsoleText cyberAccent" />
+                            <Label Name="TickerLabel"
+                                   Text="CYBERLARP STATION 14 // ALL SUBSYSTEMS NOMINAL // AWAITING OPERATOR INPUT"
+                                   StyleClasses="ConsoleText cyberDim" />
+                            <Control HorizontalExpand="True" />
+                            <Label Name="ClockLabel" Text="00:00:00" StyleClasses="ConsoleText cyberAccent" />
+                        </BoxContainer>
+                    </PanelContainer>
+                </BoxContainer>
             </BoxContainer>
-        </PanelContainer>
     </BoxContainer>
 </Control>

@@ -12,6 +12,6 @@
         VerticalAlignment="Center"
         Scale="0.3 0.3"
         ToolTip="{Loc 'humanoid-profile-editor-randomizer-lock-tooltip'}"/>
-    <Label Name="LockName"/>
+    <Label Name="LockName" StyleClasses="ConsoleText cyberDim"/>
 
 </BoxContainer>

@@ -4,15 +4,16 @@
         <BoxContainer Orientation="Horizontal" Align="End" Margin="2">
             <Button Name="DefaultButton"
                     Text="{Loc 'ui-options-default'}"
+                    StyleClasses="cyberButton"
                     TextAlign="Center"
                     Margin="8 0" />
 
             <Button Name="ResetButton"
                     Text="{Loc 'ui-options-reset-all'}"
-                    StyleClasses="negative" />
+                    StyleClasses="negative cyberButtonDanger" />
             <Button Name="ApplyButton"
                     Text="{Loc 'ui-options-apply'}"
-                    StyleClasses="OpenLeft" />
+                    StyleClasses="OpenLeft cyberButtonPrimary" />
         </BoxContainer>
     </controls:StripeBack>
 </Control>
