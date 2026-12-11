@@ -33,7 +33,7 @@ public sealed class CyberProfileSheetlet : Sheetlet<NanotrasenStylesheet>
         var btnDangerHover = CyberTheme.Patch(ResCache, "btn_danger_hover.png", 16, 16, 10, 10, 14, 6);
 
         // Tabs are short, so a flat neon frame reads better than a chamfered 9-patch.
-        // Content margins keep the label away from the frame; TabSeparation in XAML adds the gap.
+        // Content margins keep the label away from the frame and give the gap between tabs.
         var tabActive = CyberTheme.Flat(CyberTheme.PanelRaised, CyberTheme.Accent, 1f);
         tabActive.SetContentMarginOverride(StyleBox.Margin.Horizontal, 10);
         tabActive.SetContentMarginOverride(StyleBox.Margin.Vertical, 4);

@@ -70,7 +70,7 @@
             </BoxContainer>
             <Control MinHeight="10" />
             <!-- tabContainer -->
-            <TabContainer Name="TabContainer" VerticalExpand="True" StyleClasses="cyberTabs" TabSeparation="8">
+            <TabContainer Name="TabContainer" VerticalExpand="True" StyleClasses="cyberTabs">
                 <BoxContainer Orientation="Vertical">
                     <ScrollContainer VerticalExpand="True">
                         <!-- appearanceList -->

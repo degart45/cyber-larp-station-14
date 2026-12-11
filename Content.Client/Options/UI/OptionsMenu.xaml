@@ -3,7 +3,7 @@
             Title="{Loc 'ui-options-title'}"
             StyleClasses="cyberWindow"
             MinSize="800 450">
-    <TabContainer Name="Tabs" Access="Public" StyleClasses="cyberTabs" TabSeparation="8">
+    <TabContainer Name="Tabs" Access="Public" StyleClasses="cyberTabs">
         <tabs:MiscTab Name="MiscTab" />
         <tabs:GraphicsTab Name="GraphicsTab" />
         <tabs:KeyRebindTab Name="KeyRebindTab" />
