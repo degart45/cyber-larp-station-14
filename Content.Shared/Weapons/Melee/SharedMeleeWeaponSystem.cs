@@ -283,7 +283,7 @@ public abstract partial class SharedMeleeWeaponSystem : EntitySystem
             return 0;
 
         var ev = new GetMeleeAttackRateEvent(uid, component.AttackRate, 1, user);
-        RaiseLocalEvent(uid, ref ev);
+        RaiseLocalEvent(uid, ref ev, broadcast: true);
 
         return ev.Rate * ev.Multipliers;
     }

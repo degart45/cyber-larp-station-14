@@ -80,10 +80,10 @@
     duration: 4.5
     cooldown: 40
     ownerSpeedMultiplier: 1.4
-    ownerAttackRateMultiplier: 1.5
+    ownerAttackRateMultiplier: 1.6
     domeSlowMultiplier: 3.5
     domeAttackSlowMultiplier: 1.5
-    bulletSlowMultiplier: 4
+    bulletSlowMultiplier: 6
     overclockedLoadRatio: 0.8
     poorDurationMultiplier: 0.78
     highDurationMultiplier: 1.22
@@ -116,11 +116,11 @@
     cannotExtractAlive: true
     duration: 5.5
     cooldown: 30
-    ownerSpeedMultiplier: 1.55
-    ownerAttackRateMultiplier: 1.65
+    ownerSpeedMultiplier: 1.6
+    ownerAttackRateMultiplier: 2.0
     domeSlowMultiplier: 4
     domeAttackSlowMultiplier: 1.8
-    bulletSlowMultiplier: 4.5
+    bulletSlowMultiplier: 6
     overclockedLoadRatio: 0.8
     poorDurationMultiplier: 0.78
     highDurationMultiplier: 1.22
@@ -157,8 +157,8 @@
     cannotExtractAlive: true
     duration: 6.5
     cooldown: 25
-    ownerSpeedMultiplier: 1.6
-    ownerAttackRateMultiplier: 1.75
+    ownerSpeedMultiplier: 1.5
+    ownerAttackRateMultiplier: 1.8
     domeSlowMultiplier: 6
     domeAttackSlowMultiplier: 2.5
     bulletSlowMultiplier: 6

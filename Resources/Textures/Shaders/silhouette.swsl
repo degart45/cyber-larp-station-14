@@ -1,0 +1,12 @@
+light_mode unshaded;
+
+// Flat silhouette: keeps only the sprite's alpha, so the whole layer is drawn in the
+// modulate colour (the palette colour of the trail) instead of the clothing texture.
+void fragment() {
+    highp float alpha = zTextureSpec(TEXTURE, UV).a;
+
+    if (alpha <= 0.0)
+        discard;
+
+    COLOR = vec4(1.0, 1.0, 1.0, alpha);
+}

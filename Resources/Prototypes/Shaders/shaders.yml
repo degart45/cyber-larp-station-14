@@ -145,3 +145,9 @@
   id: VacuumDesaturation
   kind: source
   path: "/Textures/Shaders/vacuum_desaturation.swsl"
+
+# Flat one-colour silhouette that keeps only the sprite alpha. Used by the sandevistan trail.
+- type: shader
+  id: Silhouette
+  kind: source
+  path: "/Textures/Shaders/silhouette.swsl"

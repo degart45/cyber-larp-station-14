@@ -100,8 +100,7 @@ public sealed partial class CyberImplantSandevistanComponent : Component
     [DataField]
     public List<Color> OverclockedTrailPalette = new()
     {
-        Color.FromHex("#A50A0A"),
-        Color.FromHex("#E0180A"),
+        Color.FromHex("#FF3B30"),
         Color.FromHex("#FF5A0A"),
         Color.FromHex("#FF9A12"),
     };

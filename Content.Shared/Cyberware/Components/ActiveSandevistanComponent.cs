@@ -20,10 +20,10 @@ public sealed partial class ActiveSandevistanComponent : Component
     public CyberwareQuality Quality = CyberwareQuality.Standard;
 
     /// <summary>Radius of the field in tiles.</summary>
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float Radius = 10f;
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float SpeedMultiplier = 1.4f;
 
     [DataField]
@@ -35,7 +35,7 @@ public sealed partial class ActiveSandevistanComponent : Component
     [DataField]
     public float TargetAttackRateMultiplier = 0.66f;
 
-    [DataField]
+    [DataField, AutoNetworkedField]
     public float ProjectileSpeedMultiplier = 0.25f;
 
     /// <summary>Damage applied to the owner when the run ends (poor installs and faction side effects).</summary>
@@ -50,6 +50,7 @@ public sealed partial class ActiveSandevistanComponent : Component
     [DataField, AutoNetworkedField]
     public List<Color> OverclockedTrailPalette = new();
 
-    /// <summary>Server only: when the run ends.</summary>
+    /// <summary>When the run ends. Networked so clients can stop slowing bullets on time.</summary>
+    [DataField, AutoNetworkedField]
     public TimeSpan EndTime;
 }

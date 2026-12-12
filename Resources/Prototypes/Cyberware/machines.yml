@@ -7,8 +7,15 @@
   - type: Sprite
     sprite: Structures/Machines/cyberware.rsi
     state: autodoc
-  - type: Physics
-    bodyType: Static
+    noRot: true
+  # Machines start bolted to the floor. A wrench unfastens them, then they can be
+  # dragged and anchored again like an autolathe.
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Anchorable
+    delay: 2
+  - type: Pullable
   # The same flat fixture as a bed: a full-tile machine pushes a strapped patient
   # out of its own tile, which unbuckles them a moment after they lie down.
   - type: Fixtures
@@ -20,7 +27,6 @@
         density: 190
         mask:
         - TableMask
-  - type: Anchorable
   - type: Strap
     position: Down
     rotation: -90
@@ -35,6 +41,7 @@
   - type: CyberwareConsole
     allowedTier: Civilian
     standardOnly: true
+    requiresSkillcheck: true
     installTime: 2
     extractTime: 2
   - type: ActivatableUI
@@ -54,8 +61,15 @@
   - type: Sprite
     sprite: Structures/Machines/cyberware.rsi
     state: ripperdoc
-  - type: Physics
-    bodyType: Static
+    noRot: true
+  # Machines start bolted to the floor. A wrench unfastens them, then they can be
+  # dragged and anchored again like an autolathe.
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Anchorable
+    delay: 2
+  - type: Pullable
   # The same flat fixture as a bed: a full-tile machine pushes a strapped patient
   # out of its own tile, which unbuckles them a moment after they lie down.
   - type: Fixtures
@@ -67,7 +81,6 @@
         density: 190
         mask:
         - TableMask
-  - type: Anchorable
   - type: Strap
     position: Down
     rotation: -90

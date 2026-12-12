@@ -38,7 +38,7 @@ cyberware-console-eject-slot = Извлечь чип из слота
 cyberware-console-implant = { $name } · { $quality } · { $load }%
 cyberware-console-implant-none = Имплант не выбран
 cyberware-console-forecast = Прогноз: { $current } → { $forecast } / { $max }%
-cyberware-console-skillcheck = Скиллчек качества пока не реализован.
+cyberware-console-skillcheck = Хирургический скиллчек активен: удерживайте стрелку в зелёной дуге клавишей SPACE. Escape отменяет процедуру.
 cyberware-console-emagged = Блокировка доступа снята.
 
 cyberware-console-no-patient = На столе нет пациента.

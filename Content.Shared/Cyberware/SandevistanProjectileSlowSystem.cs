@@ -1,6 +1,8 @@
+using System.Linq;
 using System.Numerics;
 using Content.Shared.Cyberware.Components;
 using Content.Shared.Projectiles;
+using Robust.Shared.Timing;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
@@ -16,6 +18,7 @@ public sealed partial class SandevistanProjectileSlowSystem : EntitySystem
 {
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
+    [Dependency] private IGameTiming _timing = default!;
 
     /// <summary>Original speed of every projectile that is currently slowed.</summary>
     private readonly Dictionary<EntityUid, Vector2> _original = new();
@@ -31,7 +34,24 @@ public sealed partial class SandevistanProjectileSlowSystem : EntitySystem
         var fieldQuery = EntityQueryEnumerator<ActiveSandevistanComponent, TransformComponent>();
         while (fieldQuery.MoveNext(out _, out var active, out var fieldXform))
         {
+            // Ignore fields whose run has already expired (component removal may lag).
+            if (active.EndTime != TimeSpan.Zero && active.EndTime <= _timing.CurTime)
+                continue;
+
             fields.Add((_transform.GetWorldPosition(fieldXform), active.Radius, active.ProjectileSpeedMultiplier));
+        }
+
+        // No active sandevistan anywhere: make sure every projectile we slowed earlier
+        // gets its original speed back instead of staying slowed forever.
+        if (fields.Count == 0)
+        {
+            foreach (var (uid, original) in _original.ToArray())
+            {
+                if (TryComp<PhysicsComponent>(uid, out var body))
+                    _physics.SetLinearVelocity(uid, original, body: body);
+            }
+            _original.Clear();
+            return;
         }
 
         var query = EntityQueryEnumerator<ProjectileComponent, PhysicsComponent, TransformComponent>();

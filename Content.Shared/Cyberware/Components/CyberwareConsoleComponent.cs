@@ -24,7 +24,7 @@ public sealed partial class CyberwareConsoleComponent : Component
     public bool StandardOnly = true;
 
     /// <summary>
-    /// Reserved for the future quality skill check. Not enforced yet.
+    /// If true, install and extract run the ring skill check instead of finishing at once.
     /// </summary>
     [DataField]
     public bool RequiresSkillcheck;
@@ -55,4 +55,10 @@ public sealed partial class CyberwareConsoleComponent : Component
     /// </summary>
     [ViewVariables]
     public EntityUid? CurrentUser;
+
+    /// <summary>
+    /// Procedure in progress. The device handles one procedure at a time.
+    /// </summary>
+    [ViewVariables]
+    public CyberwareOperation? ActiveOperation;
 }

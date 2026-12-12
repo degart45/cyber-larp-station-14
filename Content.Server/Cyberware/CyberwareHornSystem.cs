@@ -145,7 +145,8 @@ public sealed partial class CyberwareHornSystem : EntitySystem
             if (!TryGetFallTime(horn, quality, target.Owner == owner, out var seconds))
                 continue;
 
-            _stun.TryKnockdown(target.Owner, TimeSpan.FromSeconds(seconds));
+            // The owner falls without dropping what they hold; everyone else drops as usual.
+            _stun.TryKnockdown(target.Owner, TimeSpan.FromSeconds(seconds), drop: target.Owner != owner);
         }
     }
 

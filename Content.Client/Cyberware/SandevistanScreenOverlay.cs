@@ -5,7 +5,8 @@ using Robust.Shared.Maths;
 namespace Content.Client.Cyberware;
 
 /// <summary>
-/// Neon tint and edge vignette shown to the local player while their sandevistan runs.
+/// Neon tint plus edge vignette shown to the local player while their sandevistan runs.
+/// Drawn behind the UI layer so it covers the whole game view instead of only a strip.
 /// </summary>
 public sealed class SandevistanScreenOverlay : Overlay
 {
@@ -15,34 +16,39 @@ public sealed class SandevistanScreenOverlay : Overlay
     /// <summary>Cyberpsychosis runs use hot red-orange instead of the calm emerald.</summary>
     public bool Overclocked;
 
-    public override OverlaySpace Space => OverlaySpace.ScreenSpace;
+    public override OverlaySpace Space => OverlaySpace.ScreenSpaceBelowWorld;
 
     protected override void Draw(in OverlayDrawArgs args)
     {
-        var size = args.Viewport.Size;
-        if (size.X <= 0 || size.Y <= 0)
+        var b = args.ViewportBounds;
+        var w = b.Right - b.Left;
+        var h = b.Bottom - b.Top;
+        if (w <= 0 || h <= 0)
             return;
 
         var handle = args.ScreenHandle;
         var tint = Overclocked ? Aggressive : Emerald;
-        var width = size.X;
-        var height = size.Y;
 
-        handle.DrawRect(new UIBox2(0f, 0f, width, height), tint.WithAlpha(0.05f));
+        // Full-viewport tint, very subtle so the world stays readable.
+        handle.DrawRect(
+            new UIBox2(b.Left, b.Top, b.Right, b.Bottom),
+            tint.WithAlpha(0.03f));
 
-        // Vignette: nested frames that get stronger toward the screen edge.
-        const int steps = 20;
-        const float band = 4f;
+        // Scalable edge vignette: nested frames that get stronger toward the screen edge.
+        var minDim = MathF.Min(w, h);
+        var band = MathF.Max(2f, minDim * 0.003f);
+        var steps = Math.Clamp((int) (minDim / band), 8, 24);
 
         for (var i = 0; i < steps; i++)
         {
-            var color = tint.WithAlpha(0.006f + 0.0045f * (steps - i));
             var inset = i * band;
+            var alpha = 0.004f + 0.006f * (steps - i) / steps;
+            var color = tint.WithAlpha(alpha);
 
-            handle.DrawRect(new UIBox2(inset, inset, width - inset, inset + band), color);
-            handle.DrawRect(new UIBox2(inset, height - inset - band, width - inset, height - inset), color);
-            handle.DrawRect(new UIBox2(inset, inset, inset + band, height - inset), color);
-            handle.DrawRect(new UIBox2(width - inset - band, inset, width - inset, height - inset), color);
+            handle.DrawRect(new UIBox2(inset, inset, b.Right - inset, inset + band), color);
+            handle.DrawRect(new UIBox2(inset, b.Bottom - inset - band, b.Right - inset, b.Bottom - inset), color);
+            handle.DrawRect(new UIBox2(inset, inset, inset + band, b.Bottom - inset), color);
+            handle.DrawRect(new UIBox2(b.Right - inset - band, inset, b.Right - inset, b.Bottom - inset), color);
         }
     }
 }

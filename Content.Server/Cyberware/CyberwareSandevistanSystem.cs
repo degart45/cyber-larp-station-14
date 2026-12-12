@@ -165,7 +165,10 @@ public sealed partial class CyberwareSandevistanSystem : EntitySystem
         active.Quality = quality;
         active.Radius = chip.Radius;
         active.SpeedMultiplier = chip.OwnerSpeedMultiplier;
-        active.AttackRateMultiplier = chip.OwnerAttackRateMultiplier;
+        // Base attack rate comes from the implant variant (R&D is weakest, Syndicate
+        // is strongest); install quality then scales it up or down. The boost only
+        // applies while the sandevistan is active.
+        active.AttackRateMultiplier = chip.OwnerAttackRateMultiplier * GetAttackQualityMultiplier(quality);
         active.TargetSpeedMultiplier = 1f / MathF.Max(1f, chip.DomeSlowMultiplier);
         active.TargetAttackRateMultiplier = 1f / MathF.Max(1f, chip.DomeAttackSlowMultiplier);
         active.ProjectileSpeedMultiplier = 1f / MathF.Max(1f, chip.BulletSlowMultiplier);
@@ -187,6 +190,9 @@ public sealed partial class CyberwareSandevistanSystem : EntitySystem
         var protectedByDrug = _neuropozyne.HasProtection(ent.Owner);
 
         RemComp<ActiveSandevistanComponent>(ent.Owner);
+
+        // Guarantee the boost is gone even if the shutdown refresh was skipped.
+        _movement.RefreshMovementSpeedModifiers(ent.Owner);
 
         if (playSound
             && TryComp<CyberwareContainerComponent>(ent.Owner, out var container)
@@ -304,6 +310,11 @@ public sealed partial class CyberwareSandevistanSystem : EntitySystem
 
     private void OnActiveSpeed(Entity<ActiveSandevistanComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
     {
+        // A component that is shutting down must not re-apply its bonus: the refresh raised from
+        // ComponentShutdown would otherwise bake the boost into the movement speed forever.
+        if (ent.Comp.LifeStage != ComponentLifeStage.Running)
+            return;
+
         args.ModifySpeed(ent.Comp.SpeedMultiplier);
     }
 
@@ -377,6 +388,19 @@ public sealed partial class CyberwareSandevistanSystem : EntitySystem
         {
             CyberwareQuality.Poor => chip.PoorDurationMultiplier,
             CyberwareQuality.High => chip.HighDurationMultiplier,
+            _ => 1f,
+        };
+    }
+
+    /// <summary>
+    ///     High quality sharpens the swing, a poor install dulls it.
+    /// </summary>
+    private static float GetAttackQualityMultiplier(CyberwareQuality quality)
+    {
+        return quality switch
+        {
+            CyberwareQuality.High => 1.3f,
+            CyberwareQuality.Poor => 0.75f,
             _ => 1f,
         };
     }

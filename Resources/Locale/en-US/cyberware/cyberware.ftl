@@ -38,7 +38,7 @@ cyberware-console-eject-slot = Eject chip from slot
 cyberware-console-implant = { $name } · { $quality } · { $load }%
 cyberware-console-implant-none = No implant selected
 cyberware-console-forecast = Forecast: { $current } → { $forecast } / { $max }%
-cyberware-console-skillcheck = Quality skill check is not implemented yet.
+cyberware-console-skillcheck = Surgical skill check active: keep the needle inside the green arc with SPACE. Escape aborts the procedure.
 cyberware-console-emagged = Access lock bypassed.
 
 cyberware-console-no-patient = No patient on the table.
@@ -48,6 +48,8 @@ cyberware-console-wrong-implant = This device cannot handle that implant.
 cyberware-console-installed = Implant installed.
 cyberware-console-extracted = Implant extracted.
 cyberware-console-slot-empty = The device slot is empty.
+cyberware-console-busy = The device is busy with another procedure.
+cyberware-console-operation-cancelled = OPERATION ABORTED: the patient is hurt.
 cyberware-console-access-denied = Access denied.
 
 cyberware-reason-no-container = The patient cannot take cyberware.

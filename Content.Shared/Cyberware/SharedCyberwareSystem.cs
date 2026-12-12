@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Access.Systems;
+using Content.Shared.Buckle.Components;
 using Content.Shared.Cyberware.Components;
 using Content.Shared.Emag.Systems;
 using Content.Shared.Popups;
@@ -68,6 +69,11 @@ public abstract partial class SharedCyberwareSystem : EntitySystem
 
     private void OnConsoleOpenAttempt(Entity<CyberwareConsoleComponent> ent, ref ActivatableUIOpenAttemptEvent args)
     {
+        // The patient strapped to the table always sees the panel. Install and extract check
+        // the access again, so an unauthorised patient can only look.
+        if (TryComp<BuckleComponent>(args.User, out var buckle) && buckle.BuckledTo == ent.Owner)
+            return;
+
         if (!ent.Comp.RequiresAccess)
             return;
 
