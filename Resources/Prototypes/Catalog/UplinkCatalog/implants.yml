@@ -206,3 +206,22 @@
     Telecrystal: 2
   categories:
   - UplinkImplants
+
+- type: listing
+  id: UplinkSandevistanSyndicate
+  name: uplink-sandevistan-syndicate-name
+  description: uplink-sandevistan-syndicate-desc
+  icon: { sprite: /Textures/Objects/Misc/cyberware.rsi, state: implant_sandevistan }
+  productEntity: CyberImplantSandevistanSyndicate
+  discountCategory: rareDiscounts
+  discountDownTo:
+    Telecrystal: 6
+  cost:
+    Telecrystal: 10
+  categories:
+  - UplinkImplants
+  conditions:
+    - !type:StoreWhitelistCondition
+      blacklist:
+        tags:
+          - NukeOpsUplink

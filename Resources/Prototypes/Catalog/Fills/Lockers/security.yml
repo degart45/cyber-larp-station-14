@@ -100,6 +100,8 @@
       prob: 0.02
     - id: ClothingOuterCoatSecurityOvercoat # Corvax-SecFashion
       prob: 0.2
+    - id: NeuropozyneMedipen
+      prob: 0.3
 
 - type: entity
   id: LockerBrigmedicFilled
@@ -128,6 +130,8 @@
     - id: ClothingUniformJumpskirtOfLife
       prob: 0.1
     - id: MedkitFilled
+    - id: NeuropozyneMedipen
+      amount: 2
     #Corvax Delete start
     #- !type:GroupSelector
     #  prob: 0.7

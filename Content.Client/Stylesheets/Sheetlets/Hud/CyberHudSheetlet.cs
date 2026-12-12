@@ -5,6 +5,7 @@ using Content.Client.Resources;
 using Content.Client.Stylesheets.Fonts;
 using Content.Client.Stylesheets.Stylesheets;
 using Content.Client.UserInterface.Controls;
+using Content.Client.UserInterface.Systems.Actions.Controls;
 using Content.Client.UserInterface.Systems.Chat.Controls;
 using Content.Client.Verbs.UI;
 using Robust.Client.Graphics;
@@ -69,6 +70,14 @@ public sealed class CyberHudSheetlet : Sheetlet<NanotrasenStylesheet>
         whisperBox.SetContentMarginOverride(StyleBox.Margin.Horizontal, 7);
         whisperBox.SetContentMarginOverride(StyleBox.Margin.Vertical, 4);
 
+        // ---- action button hover frame -------------------------------------------
+        // The common sheetlet uses the stock gold highlight; the fork keeps its neon one.
+        var actionHighlight = new StyleBoxTexture
+        {
+            Texture = ResCache.GetTexture("/Textures/Interface/CyberLarp/hand_slot_highlight.png"),
+        };
+        actionHighlight.SetPatchMargin(StyleBox.Margin.All, 2);
+
         // ---- context menu -------------------------------------------------------
         var contextPanel = CyberTheme.Flat(CyberTheme.Panel, CyberTheme.Accent, 1f);
         contextPanel.SetContentMarginOverride(StyleBox.Margin.All, 4);
@@ -81,6 +90,11 @@ public sealed class CyberHudSheetlet : Sheetlet<NanotrasenStylesheet>
 
         return
         [
+            // ---- action button hover frame --------------------------------------
+            E<PanelContainer>()
+                .Class(ActionButton.StyleClassActionHighlightRect)
+                .Panel(actionHighlight),
+
             // ---- chat input frame ----------------------------------------------
             E<PanelContainer>()
                 .Class(ChatInputBox.StyleClassChatPanel)

@@ -158,3 +158,17 @@
       blacklist:
         components:
           - SurplusBundle
+
+- type: listing
+  id: UplinkNeuropozyneMedipen
+  name: uplink-neuropozyne-name
+  description: uplink-neuropozyne-desc
+  icon: { sprite: /Textures/Objects/Specific/Medical/neuropozyne.rsi, state: neuropozyne }
+  productEntity: NeuropozyneMedipen
+  discountCategory: usualDiscounts
+  discountDownTo:
+    Telecrystal: 1
+  cost:
+    Telecrystal: 2
+  categories:
+  - UplinkChemicals

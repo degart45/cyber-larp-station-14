@@ -2,6 +2,9 @@ using Content.Shared.Buckle.Components;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Cyberware;
 using Content.Shared.Cyberware.Components;
+using Content.Shared.Damage;
+using Content.Shared.Damage.Systems;
+using Content.Shared.Mobs.Systems;
 using Content.Shared.DoAfter;
 using Content.Shared.Emag.Components;
 using Content.Shared.Hands.EntitySystems;
@@ -24,6 +27,8 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private MobStateSystem _mobState = default!;
+    [Dependency] private DamageableSystem _damageable = default!;
 
     public override void Initialize()
     {
@@ -188,6 +193,15 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
             return;
         }
 
+        // A spine integrated chip cannot be pulled out of a living patient.
+        if (TryComp<CyberImplantSandevistanComponent>(GetEntity(net), out var sandevistan)
+            && sandevistan.CannotExtractAlive
+            && !_mobState.IsDead(patient))
+        {
+            _popup.PopupEntity(Loc.GetString("cyberware-sandevistan-extract-alive"), ent, args.Actor, PopupType.MediumCaution);
+            return;
+        }
+
         var doAfterEvent = new CyberwareExtractDoAfterEvent(
             GetNetEntity(ent.Owner),
             GetNetEntity(patient),
@@ -242,10 +256,31 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
 
         var patient = GetEntity(args.Patient);
 
+        // The patient can die or be revived during the do-after, so check again.
+        if (TryComp<CyberwareContainerComponent>(patient, out var patientContainer)
+            && patientContainer.Slots.TryGetValue(args.Zone, out var net)
+            && TryComp<CyberImplantSandevistanComponent>(GetEntity(net), out var sandevistan)
+            && sandevistan.CannotExtractAlive
+            && !_mobState.IsDead(patient))
+        {
+            _popup.PopupEntity(Loc.GetString("cyberware-sandevistan-extract-alive"), ent, args.User, PopupType.MediumCaution);
+            UpdateUi(ent);
+            return;
+        }
+
         if (!_cyberware.TryRemoveImplant(patient, args.Zone, out var implant)
             || implant is not { } removed)
         {
             return;
+        }
+
+        // Pulling a spine integrated chip out of a corpse wrecks the body.
+        if (TryComp<CyberImplantSandevistanComponent>(removed, out var chip))
+        {
+            var damage = new DamageSpecifier();
+            damage.DamageDict["Slash"] = chip.ExtractBruteDamage;
+            damage.DamageDict["Cellular"] = chip.ExtractCellularDamage;
+            _damageable.TryChangeDamage(patient, damage, ignoreResistances: true);
         }
 
         _itemSlots.TryInsert(ent.Owner, CyberwareConsoleComponent.ImplantSlotId, removed, args.User);

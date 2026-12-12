@@ -5,6 +5,8 @@ uplink-storage-implanter-desc = A bluespace marvel capable of hiding two pistols
 
 uplink-freedom-implanter-name = Freedom Implanter
 uplink-freedom-implanter-desc = Get away from those nasty sec officers with this three use implant!
+uplink-sandevistan-syndicate-name = Sandevistan "Falcon" spine implant
+uplink-sandevistan-syndicate-desc = A military chip for the operating system slot. It speeds you up for 5.5 seconds and slows everyone and every bullet around you. Each run burns you for 8 poison and cellular damage, so keep neuropozyne on hand. Only a corpse can give it up.
 
 uplink-scram-implanter-name = Scram Implanter
 uplink-scram-implanter-desc = A 2-use implant which teleports you within a medium radius. Attempts to teleport you onto an unobstructed tile, but may sometimes fail to do so. Life insurance not included.

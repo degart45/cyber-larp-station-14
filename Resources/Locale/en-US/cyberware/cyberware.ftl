@@ -56,8 +56,23 @@ cyberware-reason-zone-occupied = That body zone already has an implant.
 
 cyberware-slot-implant = cyberimplant
 
-ent-CyberImplantBikeHorn = acoustic klaxon implant (not working)
-    .desc = A civilian sound emitter for the arm slot. Honks with the sound of a bike horn and knocks down every living thing within 3 tiles - the owner too, unless the install is of high quality. WARNING: the implant does not work yet, no action is granted.
+ent-CyberImplantBikeHorn = acoustic klaxon implant
+    .desc = A civilian sound emitter for the arm slot. Honks with the sound of a bike horn and knocks down every living thing within 3 tiles - the owner too, unless the install is of high quality.
 
 ent-ActionCyberwareHorn = Acoustic klaxon
     .desc = Emit a deafening honk that knocks down everyone within 3 tiles.
+
+
+ent-CyberImplantSandevistanRnd = Sandevistan Mk.I (R&D)
+    .desc = An R&D military chip for the operating system slot. It speeds the wearer's reflexes for 4.5 seconds, locally slows the surroundings within 10 tiles and drags bullets down with it. The integration grows into the spine, so the chip can only be pulled out of a dead patient.
+ent-CyberImplantSandevistanSyndicate = Sandevistan "Falcon" (Syndicate)
+    .desc = A Syndicate military chip for the operating system slot. It speeds the wearer's reflexes for 5.5 seconds, locally slows the surroundings within 10 tiles and drags bullets down with it. Every run burns the nervous system: when it stops, the wearer takes 8 poison and cellular damage unless neuropozyne is in the blood. Extracted only post-mortem.
+ent-CyberImplantSandevistanCentcom = Sandevistan "Warp Dancer" (CentComm)
+    .desc = A military chip for the operating system slot, built for CentComm. It speeds the wearer's reflexes for 6.5 seconds, almost freezes the surroundings within 10 tiles and hangs bullets in the air. The integration grows into the spine, so the chip can only be pulled out of a dead patient.
+ent-NeuropozyneMedipen = Neuropozyne auto-injector
+    .desc = A single-dose auto-injector of neuropozyne. It clears toxins and stops implant rejection for five minutes. A second dose is an overdose.
+reagent-name-neuropozyne = neuropozyne
+reagent-desc-neuropozyne = An immunosuppressant for cybernetic bodies. It suppresses implant rejection and clears toxins, but more than 15u in the blood turns into poison.
+ent-ActionCyberwareSandevistan = Sandevistan
+    .desc = Accelerate your reflexes and slow everything around you for a few seconds.
+cyberware-sandevistan-extract-alive = CRITICAL SPINE INTEGRATION: EXTRACTION IS ONLY POSSIBLE POST-MORTEM

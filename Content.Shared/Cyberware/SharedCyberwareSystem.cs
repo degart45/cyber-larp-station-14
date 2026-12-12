@@ -213,7 +213,9 @@ public abstract partial class SharedCyberwareSystem : EntitySystem
 
         ent.Comp.CurrentLoad = load;
         Dirty(ent.Owner, ent.Comp);
-        RaiseLocalEvent(ent.Owner, new CyberwareChangedEvent(ent.Owner));
+        // Broadcast: the horn system is a broadcast subscriber, because the component-scoped
+        // subscription for this event is already taken by the cyberware system.
+        RaiseLocalEvent(ent.Owner, new CyberwareChangedEvent(ent.Owner), broadcast: true);
     }
 }
 

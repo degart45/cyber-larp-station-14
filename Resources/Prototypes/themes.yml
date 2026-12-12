@@ -1,6 +1,6 @@
 - type: uiTheme
   id: CyberLarp
-  path: /Textures/Interface/Default/
+  path: /Textures/Interface/CyberLarp/
   colors:
     whiteText: "#E2ECE9"
     slotSelectedGold: "#00FF9D"

@@ -10,6 +10,8 @@
         children:
         - id: MedkitFilled
           amount: 2
+        - id: NeuropozyneMedipen
+          amount: 3
         - id: Gauze
           amount: 2
         - id: Bloodpack

@@ -2,6 +2,8 @@
 
 uplink-hypopen-name = Hypopen
 uplink-hypopen-desc = A chemical hypospray disguised as a pen, capable of instantly injecting up to 10u of reagents. Takes a moment to refill it, so plan accordingly!
+uplink-neuropozyne-name = Neuropozyne auto-injector
+uplink-neuropozyne-desc = One dose of neuropozyne. It clears toxins and keeps your implants from rejecting you for five minutes. A second dose is an overdose.
 
 uplink-hypodart-name = Hypodart
 uplink-hypodart-desc = A seemingly unremarkable dart with a hidden 10u liquid reserve. Instantly injects into a target when thrown and pierces hardsuits.

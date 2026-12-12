@@ -13,3 +13,19 @@
     - state: implant_horn
   - type: InstantAction
     event: !type:CyberwareHornActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionCyberwareSandevistan
+  name: activate sandevistan
+  description: Push the chip past its safety limits and slow the world down.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 40
+  - type: Sprite
+    sprite: Objects/Misc/cyberware.rsi
+    layers:
+    - state: implant_sandevistan
+  - type: InstantAction
+    event: !type:CyberwareSandevistanActionEvent

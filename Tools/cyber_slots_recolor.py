@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Recolor inventory slot textures into the CyberLarp palette.
+"""Generate the CyberLarp inventory slot textures from the vanilla ones.
 
-The source pixels always come from the committed PNG (git HEAD), so the script
-can be run again and again: it never recolors its own output.
+The vanilla slot textures in Resources/Textures/Interface/Default and
+Resources/Textures/Interface/Inventory are never written to. Every recolored
+image is written into Resources/Textures/Interface/CyberLarp, the folder that
+the CyberLarp uiTheme prototype points at. Stock themes therefore keep their
+own original art, and the script can be run again and again.
 
 Rules for every pixel (alpha is copied from the source):
 
@@ -20,8 +23,6 @@ Usage:
 
 from __future__ import annotations
 
-import io
-import subprocess
 import sys
 from pathlib import Path
 
@@ -45,28 +46,22 @@ MID_MIN = 78     # luminance >= this is emerald
 HOT_L = 200      # brightest emerald at this luminance
 
 # ---------------------------------------------------------------- targets ----
-SLOT_DIRS = [
-    "Resources/Textures/Interface/Default/Slots",
-    "Resources/Textures/Interface/Ashen/Slots",
-    "Resources/Textures/Interface/Minimalist/Slots",
-    "Resources/Textures/Interface/Clockwork/Slots",
-    "Resources/Textures/Interface/Plasmafire/Slots",
-    "Resources/Textures/Interface/Retro/Slots",
-    "Resources/Textures/Interface/Slimecore/Slots",
-    "Resources/Textures/Interface/TrasenKnox/Slots",
-]
+DEFAULT = "Resources/Textures/Interface/Default"
+INVENTORY = "Resources/Textures/Interface/Inventory"
+
+# Cycled through the CyberLarp theme folder. Never written back to the sources.
+OUTPUT = "Resources/Textures/Interface/CyberLarp"
 
 # Slot shown while it holds an item, plus the occupied background.
 FILLED = [
-    "Resources/Textures/Interface/Default/template_small.png",
-    "Resources/Textures/Interface/Default/SlotBackground.png",
+    (f"{DEFAULT}/template_small.png", "template_small.png"),
+    (f"{DEFAULT}/SlotBackground.png", "SlotBackground.png"),
 ]
 
 # Pure state overlays: whole drawing becomes bright emerald.
 TINT = [
-    "Resources/Textures/Interface/Default/slot_highlight.png",
-    "Resources/Textures/Interface/Inventory/hand_active.png",
-    "Resources/Textures/Interface/Inventory/hand_slot_highlight.png",
+    (f"{DEFAULT}/slot_highlight.png", "slot_highlight.png"),
+    (f"{INVENTORY}/hand_slot_highlight.png", "hand_slot_highlight.png"),
 ]
 
 
@@ -76,23 +71,6 @@ def lerp(a, b, t: float):
 
 def luminance(r: int, g: int, b: int) -> float:
     return 0.299 * r + 0.587 * g + 0.114 * b
-
-
-def read_source(rel: str) -> Image.Image:
-    """Return the committed image, so repeated runs stay clean."""
-    try:
-        raw = subprocess.run(
-            ["git", "show", f"HEAD:{rel}"],
-            cwd=ROOT,
-            capture_output=True,
-            check=True,
-        ).stdout
-        if raw:
-            return Image.open(io.BytesIO(raw)).convert("RGBA")
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        pass
-
-    return Image.open(ROOT / rel).convert("RGBA")
 
 
 def is_contour(px, w: int, h: int, x: int, y: int) -> bool:
@@ -172,18 +150,18 @@ def classify(im: Image.Image) -> tuple[int, int, int, int]:
     return contour, graphite, emerald, transparent
 
 
-def build_targets() -> list[tuple[str, str]]:
-    targets: list[tuple[str, str]] = []
+def build_targets() -> list[tuple[str, str, str]]:
+    """Return (source, destination, mode) triples."""
+    targets: list[tuple[str, str, str]] = []
 
-    for folder in SLOT_DIRS:
-        for png in sorted((ROOT / folder).glob("*.png")):
-            targets.append((str(png.relative_to(ROOT)).replace("\\", "/"), "slot"))
+    for png in sorted((ROOT / DEFAULT / "Slots").glob("*.png")):
+        targets.append((f"{DEFAULT}/Slots/{png.name}", f"{OUTPUT}/Slots/{png.name}", "slot"))
 
-    for rel in FILLED:
-        targets.append((rel, "filled"))
+    for source, name in FILLED:
+        targets.append((source, f"{OUTPUT}/{name}", "filled"))
 
-    for rel in TINT:
-        targets.append((rel, "tint"))
+    for source, name in TINT:
+        targets.append((source, f"{OUTPUT}/{name}", "tint"))
 
     return targets
 
@@ -205,7 +183,7 @@ def make_preview(out_path: Path) -> None:
     )
 
     for i, name in enumerate(names):
-        path = ROOT / f"Resources/Textures/Interface/Default/Slots/{name}.png"
+        path = ROOT / OUTPUT / f"Slots/{name}.png"
         if not path.exists():
             continue
         tile = Image.open(path).convert("RGBA").resize((cell, cell), Image.NEAREST)
@@ -228,18 +206,25 @@ def main() -> int:
         print("no slot textures found")
         return 1
 
-    for rel, mode in targets:
-        source = read_source(rel)
-        result = recolor(source, mode)
-        result.save(ROOT / rel)
+    for source, destination, mode in targets:
+        source_path = ROOT / source
+        if not source_path.exists():
+            print(f"missing source: {source}")
+            return 1
+
+        result = recolor(Image.open(source_path).convert("RGBA"), mode)
+
+        destination_path = ROOT / destination
+        destination_path.parent.mkdir(parents=True, exist_ok=True)
+        result.save(destination_path)
 
         contour, graphite, emerald, transparent = classify(result)
         print(
-            f"{rel:68s} {mode:6s} frame={contour:4d} "
+            f"{destination:68s} {mode:6s} frame={contour:4d} "
             f"graphite={graphite:4d} emerald={emerald:4d} clear={transparent:4d}"
         )
 
-    print(f"recolored: {len(targets)} files")
+    print(f"recolored: {len(targets)} files into {OUTPUT}")
 
     if preview is not None:
         make_preview(preview)
