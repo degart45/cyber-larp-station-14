@@ -14,7 +14,7 @@ namespace Content.Client.Cyberware;
 /// Runs the ripperdoc skill check for the operator: shows the ring, plays the feedback sounds
 /// and reports every miss to the server at once.
 /// </summary>
-public sealed class CyberwareSkillcheckSystem : EntitySystem
+public sealed partial class CyberwareSkillcheckSystem : EntitySystem
 {
     private static readonly SoundSpecifier HitSound = new SoundPathSpecifier("/Audio/Effects/beep1.ogg");
     private static readonly SoundSpecifier MissSound = new SoundPathSpecifier("/Audio/Effects/sparks4.ogg");
