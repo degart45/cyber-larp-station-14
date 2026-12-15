@@ -8,6 +8,9 @@ uplink-freedom-implanter-desc = Get away from those nasty sec officers with this
 uplink-sandevistan-syndicate-name = Sandevistan "Falcon" spine implant
 uplink-sandevistan-syndicate-desc = A military chip for the operating system slot. It speeds you up for 5.5 seconds and slows everyone and every bullet around you. Each run burns you for 8 poison and cellular damage, so keep neuropozyne on hand. Only a corpse can give it up.
 
+uplink-mantis-blades-name = Mantis Blades arm implant
+uplink-mantis-blades-desc = Two high frequency blades hidden in the forearms. The action drops what you hold and puts a blade in each hand. A high quality install hits harder and reloads faster, and a badly seated one can cut its owner.
+
 uplink-scram-implanter-name = Scram Implanter
 uplink-scram-implanter-desc = A 2-use implant which teleports you within a medium radius. Attempts to teleport you onto an unobstructed tile, but may sometimes fail to do so. Life insurance not included.
 
@@ -40,3 +43,8 @@ uplink-fake-mindshield-desc = An implant which can be toggled to trick Heads-up 
 
 uplink-voice-mask-implanter-name = Identity Mask Implanter
 uplink-voice-mask-implanter-desc = Modifies your vocal cords and facial structure to be able to mimic anyone you could imagine. Be sure to set your name before speaking, or else you'll give yourself away.
+
+uplink-cyberware-bundle-sandevistan-name = Syndicate Sandevistan Bundle
+uplink-cyberware-bundle-sandevistan-desc = A duffel bag with the "Falcon" sandevistan spine chip, a one-use mini ripperdoc to install it and a Neuropozyne auto-injector for the backlash.
+uplink-cyberware-bundle-mantis-blades-name = Mantis Blades Bundle
+uplink-cyberware-bundle-mantis-blades-desc = A duffel bag with the mantis blades arm implant and a one-use mini ripperdoc to install it.

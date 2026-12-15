@@ -5,6 +5,7 @@
   text: "/ServerInfo/Guidebook/SpaceStation14.xml"
   children:
   - Jobs
+  - Cyberware
   - Antagonists
   - SpaceLaw
   - Survival

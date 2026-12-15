@@ -81,3 +81,39 @@ reagent-desc-neuropozyne = Иммунодепрессант для киберн�
 ent-ActionCyberwareSandevistan = Сандевистан
     .desc = Разогнать рефлексы и замедлить всё вокруг на несколько секунд.
 cyberware-sandevistan-extract-alive = КРИТИЧЕСКАЯ ИНТЕГРАЦИЯ В ПОЗВОНОЧНИК: ИЗВЛЕЧЕНИЕ ВОЗМОЖНО ТОЛЬКО ПОСМЕРТНО
+
+ent-CyberImplantReflexDodger = Рефлекторный уклонитель
+    .desc = Военный имплант в нервную систему. Делает короткий рывок в сторону курсора и оставляет синие силуэты.
+ent-CyberImplantMantisBlades = «Клинки Богомола»
+    .desc = Военный имплант в руки с двумя высокочастотными лезвиями, спрятанными в предплечьях. Лезвия режут плоть и броню и достаточно быстры, чтобы парировать целый мир.
+ent-MantisBladeWeapon = клинок богомола
+    .desc = Высокочастотное лезвие, выдвинутое из кибернетического предплечья.
+ent-ActionToggleMantisBlades = Клинки Богомола
+    .desc = Выдвинуть или убрать лезвия, спрятанные в предплечьях.
+
+cyberware-mantis-blades-no-hands = Для выдвижения лезвий нужны руки.
+cyberware-mantis-blades-failed = Нет свободной руки для лезвия.
+cyberware-mantis-blades-poor-cut = Плохо закреплённое лезвие режет собственную руку!
+
+ent-CyberImplantSubdermalArmor = Подкожная броня
+    .desc = Гражданская сетка композитных пластин под кожей. Немного замедляет носителя, смягчает ушибы, режущий, колющий урон и ожоги, а также останавливает кровотечение, не восстанавливая здоровье.
+ent-CyberImplantReinforcedTendons = Усиленные сухожилия ног
+    .desc = Гражданский имплант в ноги. Сокращает оглушение и сбивание с ног и позволяет совершить прыжок по кнопке действия.
+ent-ActionCyberLeap = Кибер-прыжок
+    .desc = Прыгнуть вперёд на усиленных сухожилиях ног.
+
+ent-SyndicateMiniRipperdoc = мини-риппердок Синдиката
+    .desc = Переносной одноразовый риппердок синдикатской сборки. Доступ ему не нужен, но работает он только после закрепления гаечным ключом на полу и перегорает в хлам после одной операции.
+
+cyberware-disposable-ripperdoc-anchor-required = Сначала закрепите аппарат на полу гаечным ключом.
+cyberware-disposable-ripperdoc-burned-out = ОДНОРАЗОВЫЙ РИППЕРДОК СИНДИКАТА ПЕРЕГОРЕЛ И РАССЫПАЛСЯ В ХЛАМ!
+
+cyberware-reflex-dodge-evaded = Атака промахнулась во время i-фрейма рефлексного уклонения.
+
+cyberware-biopump-slots = Капсулы бионасоса
+cyberware-biopump-slot = Капсула { $index }
+cyberware-biopump-slot-empty = пусто
+cyberware-biopump-slot-filled = { $volume }u
+cyberware-biopump-slot-insert = Вставить
+cyberware-biopump-slot-extract = Извлечь
+cyberware-biopump-no-item = В руке нет препарата.

@@ -118,6 +118,26 @@
 # Tier 2
 
 - type: technology
+  id: CyberwareMilitaryAugmentics
+  name: research-technology-cyberware-military-augmentics
+  icon:
+    sprite: Objects/Misc/cyberware.rsi
+    state: implant_mil
+  discipline: Arsenal
+  tier: 2
+  cost: 10000
+  recipeUnlocks:
+  - CyberImplantPacemaker
+  - CyberImplantMonowireWhip
+  - CyberImplantThermalOptics
+  - CyberImplantBallisticCorrector
+  - CyberImplantReflexDodger
+  - CyberImplantKerenzikov
+  - CyberImplantSandevistanRnd
+  technologyPrerequisites:
+  - CyberwareCivilianAugmentics
+
+- type: technology
   id: AdvancedRiotControl
   name: research-technology-advanced-riot-control
   icon:

@@ -1,0 +1,21 @@
+# CyberLarp: cargo orders for the cyberware dispenser restock boxes.
+
+- type: cargoProduct
+  id: MedicalCyberwareRestock
+  icon:
+    sprite: Objects/Specific/Service/vending_machine_restock.rsi
+    state: base
+  product: CrateCyberwareRestockCivilian
+  cost: 2500
+  category: cargoproduct-category-name-medical
+  group: market
+
+- type: cargoProduct
+  id: SecurityCyberwareRestock
+  icon:
+    sprite: Objects/Specific/Service/vending_machine_restock.rsi
+    state: base
+  product: CrateCyberwareRestockMilitary
+  cost: 6000
+  category: cargoproduct-category-name-security
+  group: market

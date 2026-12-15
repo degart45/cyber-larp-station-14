@@ -1,0 +1,8 @@
+# Shared parent of every cyberimplant item. The category makes the whole lineup easy to find
+# in the sandbox spawn menu.
+
+- type: entity
+  abstract: true
+  parent: BaseItem
+  id: BaseCyberImplant
+  categories: [ cyberware ]

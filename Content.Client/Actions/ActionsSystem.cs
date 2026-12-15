@@ -6,6 +6,8 @@ using Content.Shared.Mapping;
 using Content.Shared.Maps;
 using JetBrains.Annotations;
 using Robust.Client.GameObjects;
+using Robust.Client.Graphics;
+using Robust.Client.Input;
 using Robust.Client.Player;
 using Robust.Shared.ContentPack;
 using Robust.Shared.GameStates;
@@ -32,6 +34,9 @@ namespace Content.Client.Actions
         [Dependency] private MetaDataSystem _metaData = default!;
         [Dependency] private ISerializationManager _serialization = default!;
         [Dependency] private SpriteSystem _sprite = default!;
+        [Dependency] private IEyeManager _eye = default!;
+        [Dependency] private IInputManager _input = default!;
+        [Dependency] private SharedTransformSystem _transform = default!;
 
         public event Action<EntityUid>? OnActionAdded;
         public event Action<EntityUid>? OnActionRemoved;
@@ -218,6 +223,19 @@ namespace Content.Client.Actions
             else
             {
                 var request = new RequestPerformActionEvent(GetNetEntity(action));
+
+                if (GetEvent(action) is CursorInstantActionEvent
+                    && _input.MouseScreenPosition.IsValid)
+                {
+                    var mouse = _eye.ScreenToMap(_input.MouseScreenPosition);
+
+                    if (TryComp(user, out TransformComponent? xform) && xform.MapID == mouse.MapId)
+                    {
+                        var coords = _transform.ToCoordinates(mouse);
+                        request = new RequestPerformActionEvent(GetNetEntity(action), GetNetCoordinates(coords));
+                    }
+                }
+
                 RaisePredictiveEvent(request);
             }
         }

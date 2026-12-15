@@ -1,0 +1,29 @@
+# Cyberware bundles for the Syndicate uplink. Each bundle is a duffel bag that holds a
+# military implant and the one-use terminal needed to install it.
+
+- type: entity
+  parent: ClothingBackpackDuffelSyndicateBundle
+  id: CyberwareBundleSyndicateSandevistan
+  name: syndicate sandevistan bundle
+  description: A duffel bag with the Syndicate "Falcon" sandevistan chip, a one-use mini ripperdoc and a Neuropozyne auto-injector.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CyberImplantSandevistanSyndicate
+        - id: SyndicateMiniRipperdoc
+        - id: NeuropozyneMedipen
+
+- type: entity
+  parent: ClothingBackpackDuffelSyndicateBundle
+  id: CyberwareBundleMantisBlades
+  name: mantis blades bundle
+  description: A duffel bag with the mantis blades arm implant and a one-use mini ripperdoc to install it.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      storagebase: !type:AllSelector
+        children:
+        - id: CyberImplantMantisBlades
+        - id: SyndicateMiniRipperdoc

@@ -338,6 +338,13 @@ public abstract partial class SharedActionsSystem : EntitySystem
             return TryStartActionDoAfter((action, actionDoAfterComp), (user, performerDoAfterComp), action.Comp.UseDelay, ev);
         }
 
+        if (GetEvent(action.Owner) is CursorInstantActionEvent cursorEvent)
+        {
+            cursorEvent.Target = ev.EntityCoordinatesTarget is { } netCoords
+                ? GetCoordinates(netCoords)
+                : null;
+        }
+
         // All checks passed. Perform the action!
         PerformAction((user, component), action);
         return true;

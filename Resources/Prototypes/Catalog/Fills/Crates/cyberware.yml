@@ -1,0 +1,23 @@
+# CyberLarp: cargo crates that carry one cyberware restock box each.
+
+- type: entity
+  parent: CrateMedicalSecure
+  id: CrateCyberwareRestockCivilian
+  name: cyberware-crate-restock-civilian-name
+  description: cyberware-crate-restock-civilian-desc
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage:
+        id: CyberwareRestockCivilian
+
+- type: entity
+  parent: CrateSecgear
+  id: CrateCyberwareRestockMilitary
+  name: cyberware-crate-restock-military-name
+  description: cyberware-crate-restock-military-desc
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage:
+        id: CyberwareRestockMilitary

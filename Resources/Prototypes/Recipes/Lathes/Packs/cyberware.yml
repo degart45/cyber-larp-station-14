@@ -1,0 +1,20 @@
+## Dynamic cyberware recipe packs, unlocked by R&D technologies.
+
+- type: latheRecipePack
+  id: CyberwareCivilianAugmentics
+  recipes:
+  - CyberImplantBikeHorn
+  - CyberImplantSubdermalArmor
+  - CyberImplantReinforcedTendons
+  - CyberImplantBiopump
+
+- type: latheRecipePack
+  id: CyberwareMilitaryAugmentics
+  recipes:
+  - CyberImplantPacemaker
+  - CyberImplantMonowireWhip
+  - CyberImplantThermalOptics
+  - CyberImplantBallisticCorrector
+  - CyberImplantReflexDodger
+  - CyberImplantKerenzikov
+  - CyberImplantSandevistanRnd

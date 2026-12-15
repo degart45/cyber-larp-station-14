@@ -121,6 +121,18 @@ public sealed class RequestPerformActionEvent : EntityEventArgs
 public abstract partial class InstantActionEvent : BaseActionEvent { }
 
 /// <summary>
+/// An instant action that also receives the cursor position the client had when the button
+/// was pressed. The client puts the cursor coordinates into the action request.
+/// </summary>
+public abstract partial class CursorInstantActionEvent : InstantActionEvent
+{
+    /// <summary>
+    /// The world point under the cursor when the action was triggered, if the client sent one.
+    /// </summary>
+    public EntityCoordinates? Target;
+}
+
+/// <summary>
 ///     This is the type of event that gets raised when an <see cref="EntityTargetAction"/> is performed. The <see
 ///     cref="Performer"/> and <see cref="Target"/> fields will automatically be filled out by the <see
 ///     cref="SharedActionsSystem"/>.

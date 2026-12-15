@@ -1,0 +1,33 @@
+# CyberLarp: stock for the two cyberware dispensers.
+
+- type: vendingMachineInventory
+  id: CyberwareVendingCivilianInventory
+  categories:
+  - name: vending-machine-category-cyberware-civilian
+    icon: { entity: CyberImplantBikeHorn }
+    startingInventory:
+      CyberImplantBikeHorn: 2
+      CyberImplantSubdermalArmor: 2
+      CyberImplantReinforcedTendons: 2
+      CyberImplantBiopump: 2
+      NeuropozyneMedipen: 3
+
+- type: vendingMachineInventory
+  id: CyberwareVendingMilitaryInventory
+  categories:
+  - name: vending-machine-category-cyberware-military
+    icon: { entity: CyberImplantMantisBlades }
+    startingInventory:
+      CyberImplantMantisBlades: 1
+      CyberImplantMonowireWhip: 1
+      CyberImplantPacemaker: 1
+      CyberImplantThermalOptics: 1
+      CyberImplantBallisticCorrector: 1
+      CyberImplantReflexDodger: 1
+      CyberImplantKerenzikov: 1
+      NeuropozyneMedipen: 2
+    emaggedInventory:
+      CyberImplantMantisBlades: 1
+      CyberImplantMonowireWhip: 1
+      CyberImplantThermalOptics: 1
+      NeuropozyneMedipen: 2

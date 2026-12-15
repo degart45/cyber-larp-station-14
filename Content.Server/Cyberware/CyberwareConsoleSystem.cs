@@ -412,6 +412,31 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
             FinishExtract(ent, operation, missCount);
 
         UpdateUi(ent);
+
+        // A one-use terminal burns out after its first procedure, successful or not.
+        ConsumeDisposable(ent);
+    }
+
+    /// <summary>
+    ///     Burns a one-use terminal to scrap: sparks, a warning to everyone nearby, one sheet
+    ///     of steel left on the tile.
+    /// </summary>
+    private void ConsumeDisposable(Entity<CyberwareConsoleComponent> ent)
+    {
+        if (!TryComp<DisposableRipperdocComponent>(ent.Owner, out var disposable) || disposable.Consumed)
+            return;
+
+        disposable.Consumed = true;
+
+        var coords = Transform(ent.Owner).Coordinates;
+
+        _audio.PlayPvs(SparkSound, ent.Owner);
+        Spawn(disposable.BurnoutEffect, coords);
+        _popup.PopupEntity(Loc.GetString(disposable.BurnoutMessage), ent.Owner, PopupType.MediumCaution);
+
+        QueueDel(ent.Owner);
+
+        Spawn(disposable.DebrisPrototype, coords);
     }
 
     private void FinishInstall(Entity<CyberwareConsoleComponent> ent, CyberwareOperation operation, int missCount)
@@ -469,7 +494,13 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
         if (TryComp<CyberImplantSandevistanComponent>(implant, out var chip))
         {
             damage.DamageDict["Slash"] = ExtractBaseDamage + chip.ExtractBruteDamage;
-            damage.DamageDict["Cellular"] = chip.ExtractCellularDamage;
+
+            // A poorly installed chip only leaves physical wounds instead of burning cells.
+            if (TryComp<CyberImplantComponent>(implant, out var implantComp)
+                && implantComp.Quality == CyberwareQuality.Poor)
+            {
+                damage = CyberwareDamage.PhysicalOnly(damage);
+            }
         }
 
         _damageable.TryChangeDamage(patient, damage, ignoreResistances: true);

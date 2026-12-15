@@ -84,9 +84,6 @@ public sealed partial class CyberImplantSandevistanComponent : Component
     [DataField]
     public float ExtractBruteDamage = 30f;
 
-    /// <summary>Cellular damage dealt to the corpse when the chip is pulled out.</summary>
-    [DataField]
-    public float ExtractCellularDamage = 30f;
 
     /// <summary>Afterimage palette from the body to the end of the trail.</summary>
     [DataField]

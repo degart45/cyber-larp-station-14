@@ -69,6 +69,17 @@ public abstract partial class SharedCyberwareSystem : EntitySystem
 
     private void OnConsoleOpenAttempt(Entity<CyberwareConsoleComponent> ent, ref ActivatableUIOpenAttemptEvent args)
     {
+        // A portable terminal works only while it is bolted to the floor.
+        if (TryComp<DisposableRipperdocComponent>(ent.Owner, out var disposable) && !Transform(ent.Owner).Anchored)
+        {
+            args.Cancel();
+
+            if (!args.Silent)
+                _popup.PopupEntity(Loc.GetString(disposable.AnchorRequiredMessage), ent, args.User, PopupType.SmallCaution);
+
+            return;
+        }
+
         // The patient strapped to the table always sees the panel. Install and extract check
         // the access again, so an unauthorised patient can only look.
         if (TryComp<BuckleComponent>(args.User, out var buckle) && buckle.BuckledTo == ent.Owner)
@@ -217,7 +228,10 @@ public abstract partial class SharedCyberwareSystem : EntitySystem
                 load += GetLoad(implant);
         }
 
-        ent.Comp.CurrentLoad = load;
+        // A cyberpsycho keeps every implant in the overclocked range until rehabilitation.
+        ent.Comp.CurrentLoad = HasComp<ActiveCyberpsychoComponent>(ent.Owner)
+            ? MathF.Max(load, ent.Comp.MaxNeuralLoad)
+            : load;
         Dirty(ent.Owner, ent.Comp);
         // Broadcast: the horn system is a broadcast subscriber, because the component-scoped
         // subscription for this event is already taken by the cyberware system.

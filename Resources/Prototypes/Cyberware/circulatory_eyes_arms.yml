@@ -1,0 +1,197 @@
+# Circulatory, arms and eyes implants added on top of the civilian and military lineup.
+# Biopump and pacemaker live in the circulatory zone, the monowire whip in the arms zone and
+# the two optics in the eyes zone.
+
+- type: entity
+  parent: BaseCyberImplant
+  id: CyberImplantBiopump
+  name: biopump implant
+  description: A civilian circulatory implant with isolated drug capsules. It injects one capsule on its own when the body takes heavy damage.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/cyberware.rsi
+    state: implant_civ
+  - type: Item
+    size: Tiny
+  - type: CyberImplant
+    slotZone: Circulatory
+    tier: Civilian
+    baseNeuralLoad: 10
+    quality: Standard
+  - type: CyberImplantBiopump
+    capsuleVolume: 10
+    poorCapsules: 1
+    standardCapsules: 2
+    highCapsules: 3
+    autoInjectThreshold: 70
+    cooldown: 15
+
+- type: entity
+  parent: BaseCyberImplant
+  id: CyberImplantPacemaker
+  name: emergency pacemaker implant
+  description: A military circulatory implant. It shocks its owner out of critical condition and floods the body with adrenaline.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/cyberware.rsi
+    state: implant_mil
+  - type: Item
+    size: Tiny
+  - type: CyberImplant
+    slotZone: Circulatory
+    tier: Military
+    baseNeuralLoad: 20
+    quality: Standard
+  - type: CyberImplantPacemaker
+    criticalDelay: 4
+    airlossHeal: 25
+    bruteHeal: 10
+    poorCooldown: 480
+    standardCooldown: 360
+    highCooldown: 240
+    poorAdrenaline: 3
+    standardAdrenaline: 5
+    highAdrenaline: 8
+    adrenalineSpeedMultiplier: 1.2
+
+- type: entity
+  parent: BaseCyberImplant
+  id: CyberImplantMonowireWhip
+  name: monowire whip implant
+  description: A military arm implant. It lashes a point on the ground with a monowire and shocks everything around it. The hands stay free.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/cyberware.rsi
+    state: implant_mil
+  - type: Item
+    size: Tiny
+  - type: CyberImplant
+    slotZone: Arms
+    tier: Military
+    baseNeuralLoad: 20
+    quality: Standard
+  - type: CyberImplantMonowireWhip
+    maxCharges: 6
+    range: 4
+    radius: 1
+    telegraphDelay: 0.5
+    staminaDamage: 21
+    poorHeatDamage: 5
+    standardHeatDamage: 8
+    highHeatDamage: 11
+    overclockedHeatDamage: 15
+    overclockedLoadRatio: 0.8
+    poorCooldown: 3
+    standardCooldown: 3
+    highCooldown: 2.5
+    overclockedCooldown: 1.5
+    poorRecharge: 10
+    standardRecharge: 8
+    highRecharge: 6
+    overclockedRecharge: 4
+
+- type: entity
+  parent: BaseCyberImplant
+  id: CyberImplantThermalOptics
+  name: thermal optics implant
+  description: A military eye implant. It highlights every living thing around its owner through walls and makes the eyes immune to flashes.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/cyberware.rsi
+    state: implant_mil
+  - type: Item
+    size: Tiny
+  - type: CyberImplant
+    slotZone: Eyes
+    tier: Military
+    baseNeuralLoad: 8
+    quality: Standard
+  - type: CyberImplantThermalOptics
+    range: 9
+    cooldown: 35
+    poorDuration: 4
+    standardDuration: 5
+    highDuration: 6
+    overclockedDuration: 7
+    overclockedLoadRatio: 0.8
+
+- type: entity
+  parent: BaseCyberImplant
+  id: CyberImplantBallisticCorrector
+  name: ballistic corrector implant
+  description: A military eye implant. It paints bullet trajectories for its owner and protects the eyes from flashes unless the install is poor.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/cyberware.rsi
+    state: implant_mil
+  - type: Item
+    size: Tiny
+  - type: CyberImplant
+    slotZone: Eyes
+    tier: Military
+    baseNeuralLoad: 8
+    quality: Standard
+  - type: CyberImplantBallisticCorrector
+    range: 14
+
+- type: entity
+  parent: BaseAction
+  id: ActionCyberMonowireWhip
+  name: monowire whip
+  description: Lash a point on the ground with the monowire whip.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 3
+  - type: InstantAction
+    event: !type:CyberwareMonowireWhipActionEvent
+  - type: Sprite
+    sprite: Cyberware/actions/monowire_whip.rsi
+    layers:
+    - state: icon
+
+- type: entity
+  parent: BaseAction
+  id: ActionCyberThermalOptics
+  name: thermal optics
+  description: Highlight every living thing around you for a few seconds.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 35
+  - type: InstantAction
+    event: !type:CyberwareThermalOpticsActionEvent
+  - type: Sprite
+    sprite: Cyberware/actions/thermal_optics.rsi
+    layers:
+    - state: icon
+
+- type: entity
+  id: EffectCyberWhipTelegraph
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Effects/sparks.rsi
+    state: sparks
+    color: "#FF6B00"
+  - type: PointLight
+    color: "#FF6B00"
+    energy: 3
+    radius: 3
+  - type: TimedDespawn
+    lifetime: 0.5
+
+- type: entity
+  id: EffectCyberWhipStrike
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Effects/electricity.rsi
+    state: electrified
+    color: "#FF6B00"
+  - type: PointLight
+    color: "#FF6B00"
+    energy: 6
+    radius: 4
+  - type: TimedDespawn
+    lifetime: 0.3

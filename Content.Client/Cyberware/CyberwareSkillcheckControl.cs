@@ -173,9 +173,9 @@ public sealed class CyberwareSkillcheckControl : Control
         _passedChecks++;
         OnHit?.Invoke();
 
-        // Reverse direction on a successful hit. The target flips; the speed eases
+        // Reverse direction on every successful hit. The target flips; the speed eases
         // through zero so the turnaround stays smooth.
-        _targetAngularSpeed = -_baseAngularSpeed;
+        _targetAngularSpeed *= -1f;
 
         if (_passedChecks >= _totalChecks)
         {
@@ -247,7 +247,7 @@ public sealed class CyberwareSkillcheckControl : Control
             new[] { tip, baseCenter + perpendicular * 7f, baseCenter - perpendicular * 7f },
             needleColor);
 
-        var checkNumber = Math.Min(_passedChecks + 1, _totalChecks);
+        var checkNumber = Math.Min(_passedChecks, _totalChecks);
         var counter = $"{checkNumber} / {_totalChecks}";
         var counterSize = handle.GetDimensions(_fontBig, counter, 1f);
         handle.DrawString(_fontBig, center - counterSize / 2f - new Vector2(0f, 12f), counter, _missFlash > 0f ? Danger : Accent);

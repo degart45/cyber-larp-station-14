@@ -78,3 +78,37 @@ reagent-desc-neuropozyne = An immunosuppressant for cybernetic bodies. It suppre
 ent-ActionCyberwareSandevistan = Sandevistan
     .desc = Accelerate your reflexes and slow everything around you for a few seconds.
 cyberware-sandevistan-extract-alive = CRITICAL SPINE INTEGRATION: EXTRACTION IS ONLY POSSIBLE POST-MORTEM
+
+ent-CyberImplantMantisBlades = Mantis Blades
+    .desc = A military arm implant with two high frequency blades hidden in the forearms. The blades cut through flesh and armour and are fast enough to parry the world.
+ent-MantisBladeWeapon = mantis blade
+    .desc = A high frequency blade extended from a cybernetic forearm.
+ent-ActionToggleMantisBlades = Mantis Blades
+    .desc = Extend or retract the blades hidden in your forearms.
+
+cyberware-mantis-blades-no-hands = The implant needs hands to extend the blades.
+cyberware-mantis-blades-failed = There is no free hand for the blade.
+cyberware-mantis-blades-poor-cut = The badly seated blade cuts your own arm!
+
+ent-CyberImplantSubdermalArmor = Subdermal Armor
+    .desc = A civilian weave of composite plates under the skin. It slows the wearer a little, softens blunt, slash, piercing and burn damage and closes bleeding wounds without healing them.
+ent-CyberImplantReinforcedTendons = Reinforced Leg Tendons
+    .desc = A civilian implant for the legs. It shortens stuns and knockdowns and lets the wearer leap forward on the action button.
+ent-ActionCyberLeap = Cyber Leap
+    .desc = Leap forward on reinforced leg tendons.
+
+ent-SyndicateMiniRipperdoc = mini ripperdoc
+    .desc = A portable one-use ripperdoc of Syndicate make. It needs no access, but it only works while a wrench bolts it to the floor, and it burns out into scrap after one procedure.
+
+cyberware-disposable-ripperdoc-anchor-required = Bolt the terminal to the floor with a wrench first.
+cyberware-disposable-ripperdoc-burned-out = THE ONE-USE SYNDICATE RIPPERDOC BURNS OUT AND CRUMBLES TO SCRAP!
+
+cyberware-reflex-dodge-evaded = The attack missed during the reflex dodge i-frames.
+
+cyberware-biopump-slots = Biopump slots
+cyberware-biopump-slot = Slot { $index }
+cyberware-biopump-slot-empty = empty
+cyberware-biopump-slot-filled = { $volume }u
+cyberware-biopump-slot-insert = Insert
+cyberware-biopump-slot-extract = Extract
+cyberware-biopump-no-item = No drug in hand.

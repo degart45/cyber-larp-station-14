@@ -1,5 +1,5 @@
 - type: entity
-  parent: BaseItem
+  parent: BaseCyberImplant
   id: CyberImplantPlaceholderCiv
   name: civilian cyberimplant
   description: A civilian grade test implant. It occupies the frontal lobe slot.
@@ -16,7 +16,7 @@
     quality: Standard
 
 - type: entity
-  parent: BaseItem
+  parent: BaseCyberImplant
   id: CyberImplantPlaceholderMil
   name: military cyberimplant
   description: A military grade test implant. It occupies the arms slot.
@@ -33,7 +33,7 @@
     quality: High
 
 - type: entity
-  parent: BaseItem
+  parent: BaseCyberImplant
   id: CyberImplantBikeHorn
   name: acoustic klaxon implant
   description: A civilian speaker implant for the arms. Honks like a bike horn and knocks down every living thing within 3 tiles, the owner included unless the install is high quality.
@@ -60,7 +60,7 @@
 # multipliers, side effect and trail palette. All take the operating system slot, are
 # military tier and can only be pulled out of a corpse.
 - type: entity
-  parent: BaseItem
+  parent: BaseCyberImplant
   id: CyberImplantSandevistanRnd
   name: Sandevistan Mk.I (R&D)
   components:
@@ -94,10 +94,10 @@
     poorBacklashDamage: 10
     extractBruteDamage: 30
     extractCellularDamage: 30
-    trailPalette: [ "#00FF9D", "#00E6D0", "#00B8FF" ]
+    trailPalette: [ "#3B82F6", "#8B5CF6", "#00E5FF" ]
 
 - type: entity
-  parent: BaseItem
+  parent: BaseCyberImplant
   id: CyberImplantSandevistanSyndicate
   name: Sandevistan "Falcon" (Syndicate)
   components:
@@ -135,10 +135,10 @@
       types:
         Poison: 8
         Cellular: 8
-    trailPalette: [ "#FF3B30", "#D62B9E", "#B026FF" ]
+    trailPalette: [ "#FF3B30", "#FF6B00", "#99001A" ]
 
 - type: entity
-  parent: BaseItem
+  parent: BaseCyberImplant
   id: CyberImplantSandevistanCentcom
   name: Sandevistan "Warp Dancer" (CentComm)
   components:
@@ -172,4 +172,4 @@
     poorBacklashDamage: 10
     extractBruteDamage: 30
     extractCellularDamage: 30
-    trailPalette: [ "#FCEE09", "#FFE87A", "#FFFDF0", "#FFFFFF" ]
+    trailPalette: [ "#00FF9D", "#FFFFFF", "#2563EB" ]

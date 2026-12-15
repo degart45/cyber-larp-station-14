@@ -1,0 +1,76 @@
+# CyberLarp: stationary cyberware dispensers. Graphite body with an emerald civilian glow
+# and a red military glow.
+
+- type: entity
+  parent: VendingMachine
+  id: CyberwareVendingCivilian
+  name: cyberware-vending-civilian-name
+  description: cyberware-vending-civilian-desc
+  components:
+  - type: VendingMachine
+    pack: CyberwareVendingCivilianInventory
+  - type: VendingMachineEject
+    ejectDelay: 0.6
+  - type: VendingMachineVisuals
+    offState: off-civilian
+    ejectState: eject-unshaded
+    denyState: deny-unshaded
+  - type: Sprite
+    sprite: Structures/Machines/VendingMachines/medical.rsi
+    snapCardinals: true
+    layers:
+    - state: "off-civilian"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+      color: "#3A4245"
+    - state: "off-civilian"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+      color: "#00FF9D"
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: AccessReader
+    access: [[ "Medical" ]]
+  - type: PointLight
+    radius: 1.5
+    energy: 3.0
+    color: "#00FF9D"
+  - type: GuideHelp
+    guides:
+    - Cyberware
+
+- type: entity
+  parent: VendingMachine
+  id: CyberwareVendingMilitary
+  name: cyberware-vending-military-name
+  description: cyberware-vending-military-desc
+  components:
+  - type: VendingMachine
+    pack: CyberwareVendingMilitaryInventory
+  - type: VendingMachineEject
+    ejectDelay: 0.6
+  - type: VendingMachineVisuals
+    offState: off
+    ejectState: eject-unshaded
+    denyState: deny-unshaded
+  - type: Sprite
+    sprite: Structures/Machines/VendingMachines/sec.rsi
+    snapCardinals: true
+    layers:
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.Base"]
+      color: "#3A4245"
+    - state: "off"
+      map: ["enum.VendingMachineVisualLayers.BaseUnshaded"]
+      shader: unshaded
+      color: "#FF3B30"
+    - state: panel
+      map: ["enum.WiresVisualLayers.MaintenancePanel"]
+  - type: AccessReader
+    access: [[ "Security" ], [ "HeadOfSecurity" ], [ "ChiefMedicalOfficer" ]]
+  - type: PointLight
+    radius: 1.5
+    energy: 3.0
+    color: "#FF3B30"
+  - type: GuideHelp
+    guides:
+    - Cyberware

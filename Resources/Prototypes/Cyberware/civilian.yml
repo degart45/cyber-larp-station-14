@@ -1,0 +1,87 @@
+# Two civilian implants: a skin weave that soaks damage and leg tendons that jump.
+# Both follow the usual quality ladder, and a neural load above 80% counts as overclocked.
+
+- type: entity
+  parent: BaseCyberImplant
+  id: CyberImplantSubdermalArmor
+  name: subdermal armor implant
+  description: A civilian weave of composite plates under the skin. It slows the wearer a little, softens blunt, slash, piercing and burn damage and closes bleeding wounds without healing them.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/cyberware.rsi
+    state: implant_civ
+  - type: Item
+    size: Tiny
+  - type: CyberImplant
+    slotZone: SkeletonSkin
+    tier: Civilian
+    baseNeuralLoad: 8
+    quality: Standard
+  - type: SubdermalArmor
+    overclockedLoadRatio: 0.8
+    tickInterval: 2
+    poorSlowMultiplier: 0.95
+    standardSlowMultiplier: 0.95
+    highSlowMultiplier: 0.97
+    overclockedSlowMultiplier: 1
+    poorDamageMultiplier: 0.92
+    standardDamageMultiplier: 0.86
+    highDamageMultiplier: 0.80
+    overclockedDamageMultiplier: 0.72
+    poorClotPerTick: 0.30
+    standardClotPerTick: 0.70
+    highClotPerTick: 1.20
+    overclockedClotPerTick: 2.40
+
+- type: entity
+  parent: BaseCyberImplant
+  id: CyberImplantReinforcedTendons
+  name: reinforced leg tendons implant
+  description: A civilian implant for the legs. It shortens stuns and knockdowns and lets the wearer leap forward on the action button.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/cyberware.rsi
+    state: implant_civ
+  - type: Item
+    size: Tiny
+  - type: CyberImplant
+    slotZone: Legs
+    tier: Civilian
+    baseNeuralLoad: 15
+    quality: Standard
+  - type: ReinforcedTendons
+    overclockedLoadRatio: 0.8
+    leapTimeout: 1.2
+    stuckEpsilon: 0.01
+    poorStunReduction: 0.10
+    standardStunReduction: 0.20
+    highStunReduction: 0.35
+    overclockedStunReduction: 0.50
+    poorLeapDistance: 2.2
+    standardLeapDistance: 3
+    highLeapDistance: 4
+    overclockedLeapDistance: 5
+    poorSpeedBonus: 4
+    standardSpeedBonus: 6
+    highSpeedBonus: 8
+    overclockedSpeedBonus: 10
+    poorCooldown: 16
+    standardCooldown: 12
+    highCooldown: 9
+    overclockedCooldown: 5
+
+- type: entity
+  parent: BaseAction
+  id: ActionCyberLeap
+  name: cyber leap
+  description: Leap forward on reinforced leg tendons.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 12
+  - type: Sprite
+    sprite: Cyberware/actions/reinforced_tendons.rsi
+    layers:
+    - state: icon
+  - type: InstantAction
+    event: !type:CyberwareLeapActionEvent

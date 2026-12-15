@@ -160,6 +160,14 @@ public sealed partial class CyberwareSandevistanSystem : EntitySystem
         var duration = GetDuration(chip, quality, overclocked);
         var cooldown = GetCooldown(chip, quality, overclocked);
 
+        // The new run wins over any field that slowed this body before the action fired.
+        RemComp<SandevistanSlowedComponent>(ent.Owner);
+
+        // Every run adds a temporary neural load peak on top of the base load.
+        ent.Comp.TemporaryLoad += 15f;
+        ent.Comp.TemporaryLoadEnd = _timing.CurTime + TimeSpan.FromSeconds(12);
+        Dirty(ent.Owner, ent.Comp);
+
         var active = EnsureComp<ActiveSandevistanComponent>(ent.Owner);
         active.Overclocked = overclocked;
         active.Quality = quality;
@@ -229,7 +237,11 @@ public sealed partial class CyberwareSandevistanSystem : EntitySystem
             }
         }
 
-        return any ? damage : null;
+        if (!any)
+            return null;
+
+        // A poor install only wounds the body: cellular and poison become physical damage.
+        return quality == CyberwareQuality.Poor ? CyberwareDamage.PhysicalOnly(damage) : damage;
     }
 
     /// <summary>
@@ -294,7 +306,8 @@ public sealed partial class CyberwareSandevistanSystem : EntitySystem
                 }
             }
 
-            if (!inside)
+            // An active run always wins: a body under its own sandevistan is never slowed.
+            if (!inside || HasComp<ActiveSandevistanComponent>(uid))
                 release.Add(uid);
         }
 

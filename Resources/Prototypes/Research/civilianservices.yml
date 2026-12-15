@@ -56,6 +56,21 @@
   - VimHarness
 
 - type: technology
+  id: CyberwareCivilianAugmentics
+  name: research-technology-cyberware-civilian-augmentics
+  icon:
+    sprite: Objects/Misc/cyberware.rsi
+    state: implant_civ
+  discipline: CivilianServices
+  tier: 1
+  cost: 5000
+  recipeUnlocks:
+  - CyberImplantBikeHorn
+  - CyberImplantSubdermalArmor
+  - CyberImplantReinforcedTendons
+  - CyberImplantBiopump
+
+- type: technology
   id: AudioVisualCommunication
   name: research-technology-audio-visual-communication
   icon:

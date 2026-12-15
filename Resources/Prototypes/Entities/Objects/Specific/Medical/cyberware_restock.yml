@@ -1,0 +1,35 @@
+# CyberLarp: restock boxes for the two cyberware dispensers. Each box only fits its own machine.
+
+- type: entity
+  parent: BaseVendingMachineRestock
+  id: CyberwareRestockCivilian
+  name: cyberware-restock-civilian-name
+  description: cyberware-restock-civilian-desc
+  components:
+  - type: VendingMachineRestock
+    canRestock:
+    - CyberwareVendingCivilianInventory
+  - type: Sprite
+    layers:
+    - state: base
+    - state: green_bit
+      shader: unshaded
+    - state: refill_medical
+      color: "#00FF9D"
+
+- type: entity
+  parent: BaseVendingMachineRestock
+  id: CyberwareRestockMilitary
+  name: cyberware-restock-military-name
+  description: cyberware-restock-military-desc
+  components:
+  - type: VendingMachineRestock
+    canRestock:
+    - CyberwareVendingMilitaryInventory
+  - type: Sprite
+    layers:
+    - state: base
+    - state: green_bit
+      shader: unshaded
+    - state: refill_medical
+      color: "#FF3B30"

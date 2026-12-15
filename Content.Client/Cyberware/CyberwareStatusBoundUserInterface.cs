@@ -18,6 +18,8 @@ public sealed class CyberwareStatusBoundUserInterface : BoundUserInterface
         base.Open();
 
         _window = this.CreateWindow<CyberwareStatusWindow>();
+        _window.BiopumpSlotInsertPressed += index => SendMessage(new CyberwareBiopumpSlotInsertMessage(index));
+        _window.BiopumpSlotExtractPressed += index => SendMessage(new CyberwareBiopumpSlotExtractMessage(index));
         _window.OnClose += Close;
         _window.OpenCentered();
     }

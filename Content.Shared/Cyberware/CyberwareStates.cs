@@ -23,17 +23,28 @@ public sealed class CyberwareImplantInfo
 }
 
 [Serializable, NetSerializable]
+public sealed class CyberwareBiopumpSlotInfo
+{
+    public int Index { get; set; }
+    public float Capacity { get; set; }
+    public bool Filled { get; set; }
+    public float Volume { get; set; }
+}
+
+[Serializable, NetSerializable]
 public sealed class CyberwareStatusBoundUserInterfaceState : BoundUserInterfaceState
 {
     public List<CyberwareSlotInfo> Slots { get; }
     public float CurrentLoad { get; }
     public float MaxLoad { get; }
+    public List<CyberwareBiopumpSlotInfo> BiopumpSlots { get; }
 
-    public CyberwareStatusBoundUserInterfaceState(List<CyberwareSlotInfo> slots, float currentLoad, float maxLoad)
+    public CyberwareStatusBoundUserInterfaceState(List<CyberwareSlotInfo> slots, float currentLoad, float maxLoad, List<CyberwareBiopumpSlotInfo> biopumpSlots)
     {
         Slots = slots;
         CurrentLoad = currentLoad;
         MaxLoad = maxLoad;
+        BiopumpSlots = biopumpSlots;
     }
 }
 
@@ -109,3 +120,31 @@ public sealed class CyberwareExtractMessage : BoundUserInterfaceMessage
 /// </summary>
 [Serializable, NetSerializable]
 public sealed class CyberwareEjectSlotMessage : BoundUserInterfaceMessage;
+
+/// <summary>
+/// Asks the server to insert a drug from the hand into one of the biopump's capsule slots.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class CyberwareBiopumpSlotInsertMessage : BoundUserInterfaceMessage
+{
+    public int Index { get; }
+
+    public CyberwareBiopumpSlotInsertMessage(int index)
+    {
+        Index = index;
+    }
+}
+
+/// <summary>
+/// Asks the server to take the contents of one of the biopump's capsule slots.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class CyberwareBiopumpSlotExtractMessage : BoundUserInterfaceMessage
+{
+    public int Index { get; }
+
+    public CyberwareBiopumpSlotExtractMessage(int index)
+    {
+        Index = index;
+    }
+}

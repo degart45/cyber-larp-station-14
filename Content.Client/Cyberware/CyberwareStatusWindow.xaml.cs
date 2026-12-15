@@ -25,6 +25,12 @@ public sealed partial class CyberwareStatusWindow : DefaultWindow
     /// <summary>Entity currently shown in the body preview.</summary>
     private EntityUid? _bodyEntity;
 
+    /// <summary>Raised when the player asks to insert a drug into a biopump slot.</summary>
+    public event Action<int>? BiopumpSlotInsertPressed;
+
+    /// <summary>Raised when the player asks to extract a biopump slot.</summary>
+    public event Action<int>? BiopumpSlotExtractPressed;
+
     public CyberwareStatusWindow()
     {
         RobustXamlLoader.Load(this);
@@ -75,6 +81,9 @@ public sealed partial class CyberwareStatusWindow : DefaultWindow
         {
             RightSlots.AddChild(BuildCard(state, zone));
         }
+
+        if (state.BiopumpSlots.Count > 0)
+            LeftSlots.AddChild(BuildBiopumpSlotsCard(state));
     }
 
     private Control BuildCard(CyberwareStatusBoundUserInterfaceState state, CyberwareZone zone)
@@ -154,6 +163,61 @@ public sealed partial class CyberwareStatusWindow : DefaultWindow
 
         row.AddChild(text);
         card.AddChild(row);
+        return card;
+    }
+
+    private Control BuildBiopumpSlotsCard(CyberwareStatusBoundUserInterfaceState state)
+    {
+        var card = new PanelContainer
+        {
+            HorizontalExpand = true,
+            Margin = new Thickness(0, 0, 0, 6),
+        };
+        card.AddStyleClass(StyleClass.PanelDark);
+        card.AddStyleClass(CyberTheme.ClassWareCard);
+
+        var title = new Label { Text = Loc.GetString("cyberware-biopump-slots") };
+        title.AddStyleClass(CyberTheme.ClassWareZone);
+
+        var body = new BoxContainer
+        {
+            Orientation = BoxContainer.LayoutOrientation.Vertical,
+            Margin = new Thickness(8, 6, 8, 6),
+        };
+
+        foreach (var slot in state.BiopumpSlots)
+        {
+            var row = new BoxContainer { Margin = new Thickness(0, 0, 0, 4) };
+            var info = new Label { Text = Loc.GetString("cyberware-biopump-slot", ("index", slot.Index)) };
+            info.AddStyleClass(CyberTheme.ClassWareDetail);
+            var stateLabel = new Label
+            {
+                Text = slot.Filled
+                    ? Loc.GetString("cyberware-biopump-slot-filled", ("volume", slot.Volume))
+                    : Loc.GetString("cyberware-biopump-slot-empty"),
+            };
+            stateLabel.AddStyleClass(CyberTheme.ClassWareFaint);
+            row.AddChild(info);
+            row.AddChild(stateLabel);
+            if (!slot.Filled)
+            {
+                var insert = new Button { Text = Loc.GetString("cyberware-biopump-slot-insert") };
+                insert.OnPressed += _ => BiopumpSlotInsertPressed?.Invoke(slot.Index);
+                row.AddChild(insert);
+            }
+            if (slot.Filled)
+            {
+                var extract = new Button { Text = Loc.GetString("cyberware-biopump-slot-extract") };
+                extract.OnPressed += _ => BiopumpSlotExtractPressed?.Invoke(slot.Index);
+                row.AddChild(extract);
+            }
+            body.AddChild(row);
+        }
+
+        var headerRow = new BoxContainer { Margin = new Thickness(8, 6, 8, 6) };
+        headerRow.AddChild(title);
+        card.AddChild(headerRow);
+        card.AddChild(body);
         return card;
     }
 }

@@ -108,3 +108,31 @@
     interfaces:
       enum.CyberwareConsoleUiKey.Key:
         type: CyberwareConsoleBoundUserInterface
+
+# A one-use Syndicate terminal. It needs no access and no emag, but it only works while a
+# wrench has bolted it to the floor, and it burns out after its first procedure.
+- type: entity
+  id: SyndicateMiniRipperdoc
+  parent: CyberwareRipperdoc
+  name: syndicate mini ripperdoc
+  description: A portable one-use ripperdoc of Syndicate make. It needs no access, but it only works while a wrench bolts it to the floor, and it burns out into scrap after one procedure.
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/cyberware.rsi
+    state: ripperdoc
+    noRot: true
+    color: "#FF3B30"
+  # It arrives folded up and has to be anchored before use.
+  - type: Transform
+    anchored: false
+    noRot: true
+  - type: Item
+    size: Large
+  - type: CyberwareConsole
+    allowedTier: Military
+    standardOnly: false
+    requiresAccess: false
+    requiresSkillcheck: true
+    installTime: 3
+    extractTime: 4
+  - type: DisposableRipperdoc

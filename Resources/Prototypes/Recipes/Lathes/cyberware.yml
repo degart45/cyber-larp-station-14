@@ -1,0 +1,121 @@
+# Cyberware implant recipes.
+# Material amounts are in lathe units: 1 sheet / ingot = 100 units in this build.
+
+# Civilian augmentics
+
+- type: latheRecipe
+  id: CyberImplantBikeHorn
+  result: CyberImplantBikeHorn
+  categories:
+  - Medical
+  completetime: 5
+  materials:
+    Steel: 400
+    Silver: 100
+
+- type: latheRecipe
+  id: CyberImplantSubdermalArmor
+  result: CyberImplantSubdermalArmor
+  categories:
+  - Medical
+  completetime: 6
+  materials:
+    Steel: 500
+    Silver: 150
+
+- type: latheRecipe
+  id: CyberImplantReinforcedTendons
+  result: CyberImplantReinforcedTendons
+  categories:
+  - Medical
+  completetime: 6
+  materials:
+    Steel: 400
+    Silver: 150
+
+- type: latheRecipe
+  id: CyberImplantBiopump
+  result: CyberImplantBiopump
+  categories:
+  - Medical
+  completetime: 6
+  materials:
+    Steel: 400
+    Gold: 100
+
+# Military augmentics
+
+- type: latheRecipe
+  id: CyberImplantPacemaker
+  result: CyberImplantPacemaker
+  categories:
+  - Medical
+  completetime: 8
+  materials:
+    Steel: 600
+    Gold: 200
+
+- type: latheRecipe
+  id: CyberImplantMonowireWhip
+  result: CyberImplantMonowireWhip
+  categories:
+  - Medical
+  completetime: 10
+  materials:
+    Steel: 600
+    Silver: 200
+    Gold: 150
+
+- type: latheRecipe
+  id: CyberImplantThermalOptics
+  result: CyberImplantThermalOptics
+  categories:
+  - Medical
+  completetime: 9
+  materials:
+    Steel: 500
+    Silver: 200
+    Gold: 150
+
+- type: latheRecipe
+  id: CyberImplantBallisticCorrector
+  result: CyberImplantBallisticCorrector
+  categories:
+  - Medical
+  completetime: 9
+  materials:
+    Steel: 500
+    Silver: 200
+    Gold: 150
+
+- type: latheRecipe
+  id: CyberImplantReflexDodger
+  result: CyberImplantReflexDodger
+  categories:
+  - Medical
+  completetime: 9
+  materials:
+    Steel: 600
+    Gold: 200
+
+- type: latheRecipe
+  id: CyberImplantKerenzikov
+  result: CyberImplantKerenzikov
+  categories:
+  - Medical
+  completetime: 10
+  materials:
+    Steel: 600
+    Gold: 300
+
+- type: latheRecipe
+  id: CyberImplantSandevistanRnd
+  result: CyberImplantSandevistanRnd
+  categories:
+  - Medical
+  completetime: 15
+  materials:
+    Steel: 800
+    Gold: 300
+    Silver: 300
+    Plasma: 500

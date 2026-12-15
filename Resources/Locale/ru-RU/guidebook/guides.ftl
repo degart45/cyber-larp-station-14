@@ -137,6 +137,7 @@ guide-entry-other-recipes = Другие
 guide-entry-secret-recipes = Секретные
 guide-entry-lawsets = Наборы законов синтетиков
 
+guide-entry-cyberware = Киберимпланты
 guide-entry-antagonists = Антагонисты
 guide-entry-nuclear-operatives = Ядерные оперативники
 guide-entry-traitors = Предатели

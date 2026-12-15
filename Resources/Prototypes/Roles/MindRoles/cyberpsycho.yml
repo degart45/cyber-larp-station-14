@@ -1,0 +1,10 @@
+# CyberLarp: mind role given by NeuroOverloadSystem when the neural interface breaks.
+
+- type: entity
+  parent: BaseMindRoleAntag
+  id: MindRoleCyberpsycho
+  name: Cyberpsycho Role
+  components:
+  - type: MindRole
+    antagPrototype: Cyberpsycho
+    roleType: SoloAntagonist

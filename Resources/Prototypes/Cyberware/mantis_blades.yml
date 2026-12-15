@@ -1,0 +1,70 @@
+# Military arm implant: two high frequency blades hidden in the forearms.
+# The implant item is installed at a ripperdoc, the blade weapon only exists while the
+# action keeps it out of the forearms.
+
+- type: entity
+  parent: BaseCyberImplant
+  id: CyberImplantMantisBlades
+  name: mantis blades implant
+  description: A military arm implant with two high frequency blades hidden in the forearms. The blades cut through flesh and armour and are fast enough to parry the world.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/cyberware.rsi
+    state: implant_mil
+  - type: Item
+    size: Tiny
+  - type: CyberImplant
+    slotZone: Arms
+    tier: Military
+    baseNeuralLoad: 25
+    quality: Standard
+  - type: MantisBladesImplant
+    baseUseDelay: 4
+    highUseDelay: 2.5
+    overclockedUseDelay: 1
+    overclockedLoadRatio: 0.8
+    poorMisfireChance: 0.15
+    poorMisfireDamage: 1
+    overclockedHealPerHit: 2
+    deploySound:
+      path: /Audio/Weapons/utilityknifeopen.ogg
+    retractSound:
+      path: /Audio/Weapons/utilityknifeclose.ogg
+
+- type: entity
+  parent: BaseCyberImplant
+  id: MantisBladeWeapon
+  name: mantis blade
+  description: A high frequency blade extended from a cybernetic forearm.
+  components:
+  - type: Sprite
+    sprite: Cyberware/mantis_blades.rsi
+    state: icon
+  - type: Item
+    size: Normal
+    sprite: Cyberware/mantis_blades.rsi
+  - type: Unremoveable
+  - type: MeleeWeapon
+    attackRate: 1.45
+    wideAnimationRotation: 135
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+    damage:
+      types:
+        Slash: 11
+
+- type: entity
+  parent: BaseAction
+  id: ActionToggleMantisBlades
+  name: toggle mantis blades
+  description: Extend or retract the blades hidden in your forearms.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 4
+  - type: Sprite
+    sprite: Cyberware/mantis_blades.rsi
+    layers:
+    - state: icon
+  - type: InstantAction
+    event: !type:CyberwareMantisBladesActionEvent

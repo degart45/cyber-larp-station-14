@@ -1,0 +1,147 @@
+<Document>
+  # Cyberware / Киберимпланты
+  Cyberimplants replace flesh with chrome. A ripperdoc installs them, and every implant adds
+  [color=#00E5FF]neural load[/color]. Stay below the limit, or the neural interface starts to break down.
+  [italic]Киберимпланты заменяют плоть хромом. Рипердок ставит их, и каждый имплант добавляет
+  [color=#00E5FF]нейронную нагрузку[/color]. Держитесь ниже предела, иначе нейроинтерфейс начнёт разрушаться.[/italic]
+
+  ## Body zones / Зоны тела
+  A body has seven implant zones:
+  - [color=#00E5FF]Eyes[/color] / Глаза
+  - [color=#00E5FF]Operating system[/color] / Операционная система
+  - [color=#00E5FF]Circulatory system[/color] / Кровеносная система
+  - [color=#00E5FF]Nervous system[/color] / Нервная система
+  - [color=#00E5FF]Skeleton and skin[/color] / Скелет и кожа
+  - [color=#00E5FF]Arms[/color] / Руки
+  - [color=#00E5FF]Legs[/color] / Ноги
+  Each zone holds one implant. To change an implant, use a ripperdoc terminal.
+  [italic]В каждой зоне помещается один имплант. Чтобы заменить имплант, используйте терминал рипердока.[/italic]
+
+  ## Implants / Импланты
+  ### Skeleton and skin / Скелет и кожа
+  <Box>
+    <GuideEntityEmbed Entity="CyberImplantSubdermalArmor" Caption="Subdermal armor / Подкожная броня"/>
+  </Box>
+  ### Legs / Ноги
+  <Box>
+    <GuideEntityEmbed Entity="CyberImplantReinforcedTendons" Caption="Reinforced tendons / Усиленные сухожилия"/>
+  </Box>
+  ### Operating system / Операционная система
+  <Box>
+    <GuideEntityEmbed Entity="CyberImplantSandevistanRnd" Caption="Sandevistan Mk.I / Сандевистан Mk.I"/>
+    <GuideEntityEmbed Entity="CyberImplantSandevistanSyndicate" Caption="Sandevistan Falcon / Сандевистан «Сокол»"/>
+    <GuideEntityEmbed Entity="CyberImplantSandevistanCentcom" Caption="Sandevistan Warp Dancer / Сандевистан «Танцор»"/>
+  </Box>
+  A Sandevistan slows the world around you and speeds up your legs and hands. Every activation
+  also adds a short [color=#FF3B30]+15% neural load peak for 12 seconds[/color].
+  [italic]Сандевистан замедляет мир вокруг вас и ускоряет ваши ноги и руки. Каждая активация
+  также даёт короткий [color=#FF3B30]пик нагрузки +15% на 12 секунд[/color].[/italic]
+
+  ### Circulatory system / Кровеносная система
+  <Box>
+    <GuideEntityEmbed Entity="CyberImplantBiopump" Caption="Biopump / Бионасос"/>
+    <GuideEntityEmbed Entity="CyberImplantPacemaker" Caption="Emergency pacemaker / Аварийный кардиостимулятор"/>
+    <GuideEntityEmbed Entity="CyberImplantMonowireWhip" Caption="Monowire whip / Моноволоконный хлыст"/>
+  </Box>
+  The biopump holds up to three drug capsules of 10u each. Load a capsule from the drug in your
+  hand, then let the pump inject it when you take heavy damage. Each capsule slot in the status
+  window has Insert and Extract buttons: extracting a slot gives you a small bottle
+  [color=#00E5FF]ChemistryEmptyBottle01[/color] in a free hand, or drops it on the floor if your hands
+  are full. [bold]Capsules:[/bold] 1 at poor quality, 2 at standard, 3 at high quality. The
+  pacemaker rescues you from critical condition and gives a short adrenaline boost. The monowire
+  whip activates instantly on one action press toward the cursor, with no second click; it lashes
+  up to 4 tiles away.
+  [italic]Бионасос хранит до трёх капсул препарата по 10u. Загрузите капсулу из препарата в руке,
+  и насос впрыснет её при тяжёлом уроне. У каждого слота в окне статуса есть кнопки «Вставить»
+  и «Извлечь»: при извлечении вы получите бутылочку [color=#00E5FF]ChemistryEmptyBottle01[/color]
+  в свободную руку или на пол, если руки заняты. [bold]Капсулы:[/bold] 1 при низком качестве,
+  2 при стандартном, 3 при высоком. Кардиостимулятор вытаскивает вас из критического состояния
+  и даёт короткий прилив адреналина. Моноволоконный хлыст срабатывает мгновенно по одному
+  нажатию кнопки в сторону курсора, без второго клика; дальность до 4 тайлов.[/italic]
+
+  ### Eyes / Глаза
+  <Box>
+    <GuideEntityEmbed Entity="CyberImplantThermalOptics" Caption="Thermal optics / Термальная оптика"/>
+    <GuideEntityEmbed Entity="CyberImplantBallisticCorrector" Caption="Ballistic corrector / Баллистический корректор"/>
+  </Box>
+  ### Nervous system / Нервная система
+  <Box>
+    <GuideEntityEmbed Entity="CyberImplantReflexDodger" Caption="Reflex dodger / Рефлекторный уклонитель"/>
+    <GuideEntityEmbed Entity="CyberImplantKerenzikov" Caption="Kerenzikov / Керезников"/>
+  </Box>
+  The reflex dodger makes a short sideways dash with blue afterimages. It activates instantly on
+  one action press toward the cursor, with no second click. The kerenzikov gives a burst of
+  running speed, a faster melee swing and [color=#00E5FF]+25% gun fire rate[/color] for a few
+  seconds. Both add a [color=#FF3B30]+15% load peak for 12 seconds[/color] on use. Implants do not
+  deal Cellular damage.
+  [italic]Уклонитель делает короткий рывок в сторону с синими силуэтами. Он срабатывает мгновенно
+  по одному нажатию кнопки в сторону курсора, без второго клика. Керезников даёт всплеск
+  скорости бега, более быстрый удар в ближнем бою и [color=#00E5FF]+25% к темпу стрельбы[/color]
+  на несколько секунд. Оба добавляют [color=#FF3B30]пик нагрузки +15% на 12 секунд[/color] при
+  использовании. Импланты не наносят клеточного урона.[/italic]
+
+  ### Arms / Руки
+  <Box>
+    <GuideEntityEmbed Entity="CyberImplantMantisBlades" Caption="Mantis blades / Клинки Богомала"/>
+    <GuideEntityEmbed Entity="CyberImplantBikeHorn" Caption="Acoustic klaxon / Акустический клаксон"/>
+  </Box>
+
+  ## Installing chrome / Установка хрома
+  <Box>
+    <GuideEntityEmbed Entity="CyberwareAutodoc" Caption="Civilian autodoc / Гражданский автодок"/>
+    <GuideEntityEmbed Entity="CyberwareRipperdoc" Caption="Military ripperdoc / Военный рипердок"/>
+    <GuideEntityEmbed Entity="SyndicateMiniRipperdoc" Caption="Syndicate mini ripperdoc / Мини-риппердок Синдиката"/>
+  </Box>
+  A civilian autodoc handles civilian implants of standard quality. A military ripperdoc installs
+  military chrome. The Syndicate mini ripperdoc is a one-use portable terminal: bolt it to the
+  floor, then use it once.
+  [italic]Гражданский автодок ставит гражданские импланты стандартного качества. Военный рипердок
+  ставит военный хром. Мини-риппердок Синдиката — одноразовый переносной терминал: прикрутите его
+  к полу и используйте один раз.[/italic]
+
+  ## Neuropozyne / Нейропозин
+  <Box>
+    <GuideEntityEmbed Entity="NeuropozyneMedipen" Caption="Neuropozyne auto-injector / Автоинъектор Нейропозина"/>
+  </Box>
+  Neuropozyne stops implant rejection and protects the neural interface for about five minutes.
+  A second dose is an overdose. Without protection, a load above the limit starts the three
+  destabilization stages.
+  [italic]Нейропозин останавливает отторжение имплантов и защищает нейроинтерфейс около пяти минут.
+  Вторая доза — передозировка. Без защиты нагрузка выше предела запускает три стадии дестабилизации.[/italic]
+
+  ## Destabilization / Дестабилизация
+  - [color=#FCEE09]Stage 1 / Стадия 1 (0–30 s):[/color] camera tremor and a chat warning. / тремор камеры и предупреждение в чате.
+  - [color=#FF6B00]Stage 2 / Стадия 2 (30–60 s):[/color] heartbeat sound and red glitch edges. / звук сердцебиения и красные помехи по краям.
+  - [color=#FF3B30]Stage 3 / Стадия 3 (60+ s):[/color] damage each second, or full cyberpsychosis. / урон каждую секунду или полный киберпсихоз.
+  The examine text shows the red pupil line at every stage.
+  [italic]Осмотр на всех стадиях показывает красную строку про зрачки.[/italic]
+
+  ## Cyberpsychosis / Киберпсихоз
+  <Box>
+    [color=#FF3B30][bold]CRITICAL SYNAPSE FAILURE / КРИТИЧЕСКИЙ СБОЙ СИНАПСОВ[/bold][/color]
+  </Box>
+  A cyberpsycho gets a solo antagonist role, up to three kill targets and Overclocked stats on
+  every implant. The critical threshold rises to 160 total damage, and slow background overheat
+  deals [color=#FF3B30]0.8 Poison/s[/color] and stops at 100 total damage. A target counts as
+  closed only when it dies or is removed (not when it falls into critical condition). Each closed
+  target removes up to [color=#00E5FF]25 Poison[/color] from the cyberpsycho once and shows a
+  short notice. When all targets are closed, a coin flip either ends the psychosis or picks new
+  targets.
+  [italic]Киберпсих получает роль одиночного антагониста, до трёх целей на убийство и
+  Overclocked-характеристики всех имплантов. Порог крита поднимается до 160 урона, а фоновый
+  перегрев наносит [color=#FF3B30]0.8 урона ядом в секунду[/color] и останавливается на 100
+  единицах общего урона. Цель считается закрытой только при смерти или удалении (падение в крит
+  не считается). Каждая закрытая цель один раз снимает с киберпсиха до
+  [color=#00E5FF]25 яда[/color] и показывает короткое уведомление. Когда все цели закрыты,
+  монетка либо снимает психоз, либо выбирает новые цели.[/italic]
+
+  ## Rehabilitation / Реабилитация
+  At 160 total damage the psychosis breaks. The role and its objectives are removed, the critical
+  threshold returns to 100 and is checked at once, so the character enters critical condition
+  immediately. The neural load limit drops to [color=#00E5FF]70%[/color] for good, and the hidden
+  marker has a 75% chance to disappear.
+  [italic]На 160 урона психоз срывается. Роль и её цели снимаются, порог крита возвращается к 100
+  и сразу проверяется, поэтому персонаж немедленно переходит в критическое состояние. Предел
+  нейронной нагрузки навсегда падает до [color=#00E5FF]70%[/color], а скрытая метка исчезает
+  с шансом 75%.[/italic]
+</Document>

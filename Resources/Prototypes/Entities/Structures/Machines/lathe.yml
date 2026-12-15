@@ -139,6 +139,8 @@
     - PowerCellsStatic
     - ElectronicsStatic
     - HydroponicsStatic
+    dynamicPacks:
+    - CyberwareCivilianAugmentics
   - type: EmagLatheRecipes
     emagStaticPacks:
     - SecurityAmmoStatic
@@ -213,6 +215,8 @@
     - Janitor
     - Instruments
     - Equipment
+    - CyberwareCivilianAugmentics
+    - CyberwareMilitaryAugmentics
   - type: EmagLatheRecipes
     emagDynamicPacks:
     - SecurityAmmo
@@ -405,6 +409,7 @@
     - SecurityAmmo
     - SecurityWeapons
     - SecurityDisablers
+    - CyberwareMilitaryAugmentics
   - type: EmagLatheRecipes
     emagStaticPacks:
     - SyndicateAmmoStatic

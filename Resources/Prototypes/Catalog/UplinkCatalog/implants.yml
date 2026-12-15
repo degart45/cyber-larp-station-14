@@ -208,20 +208,29 @@
   - UplinkImplants
 
 - type: listing
-  id: UplinkSandevistanSyndicate
-  name: uplink-sandevistan-syndicate-name
-  description: uplink-sandevistan-syndicate-desc
+  id: UplinkCyberwareBundleSandevistan
+  name: uplink-cyberware-bundle-sandevistan-name
+  description: uplink-cyberware-bundle-sandevistan-desc
   icon: { sprite: /Textures/Objects/Misc/cyberware.rsi, state: implant_sandevistan }
-  productEntity: CyberImplantSandevistanSyndicate
+  productEntity: CyberwareBundleSyndicateSandevistan
   discountCategory: rareDiscounts
   discountDownTo:
-    Telecrystal: 6
+    Telecrystal: 11
+  cost:
+    Telecrystal: 13
+  categories:
+  - UplinkImplants
+
+- type: listing
+  id: UplinkCyberwareBundleMantisBlades
+  name: uplink-cyberware-bundle-mantis-blades-name
+  description: uplink-cyberware-bundle-mantis-blades-desc
+  icon: { sprite: /Textures/Cyberware/mantis_blades.rsi, state: icon }
+  productEntity: CyberwareBundleMantisBlades
+  discountCategory: rareDiscounts
+  discountDownTo:
+    Telecrystal: 8
   cost:
     Telecrystal: 10
   categories:
   - UplinkImplants
-  conditions:
-    - !type:StoreWhitelistCondition
-      blacklist:
-        tags:
-          - NukeOpsUplink

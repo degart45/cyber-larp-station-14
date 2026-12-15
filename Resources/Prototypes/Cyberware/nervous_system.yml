@@ -1,0 +1,91 @@
+# Nervous system implants: the reflex dodger and the kerenzikov.
+# Both are military grade and share the nervous system slot.
+
+- type: entity
+  parent: BaseCyberImplant
+  id: CyberImplantReflexDodger
+  name: reflex dodger implant
+  description: A military nervous system implant. It side-steps the body around the cursor and leaves blue afterimages.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/cyberware.rsi
+    state: implant_mil
+  - type: Item
+    size: Tiny
+  - type: CyberImplant
+    slotZone: NervousSystem
+    tier: Military
+    baseNeuralLoad: 12
+    quality: Standard
+  - type: CyberImplantReflexDodger
+    distance: 3
+    highDistance: 3.5
+    overclockedDistance: 3.5
+    duration: 0.22
+    iframeDuration: 0.45
+    ghostCount: 5
+    poorCooldown: 5
+    standardCooldown: 3.5
+    highCooldown: 2.5
+    overclockedCooldown: 1.5
+    overclockedLoadRatio: 0.8
+
+- type: entity
+  parent: BaseCyberImplant
+  id: CyberImplantKerenzikov
+  name: kerenzikov implant
+  description: A military nervous system implant. It speeds the body up for a few seconds without a time dilation dome.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/cyberware.rsi
+    state: implant_mil
+  - type: Item
+    size: Tiny
+  - type: CyberImplant
+    slotZone: NervousSystem
+    tier: Military
+    baseNeuralLoad: 18
+    quality: Standard
+  - type: CyberImplantKerenzikov
+    duration: 3.5
+    cooldown: 16
+    highCooldown: 12
+    overclockedCooldown: 8
+    speedMultiplier: 1.3
+    highSpeedMultiplier: 1.4
+    meleeMultiplier: 1.2
+    gunFireDelayMultiplier: 0.75
+    ghostInterval: 0.15
+    overclockedLoadRatio: 0.8
+
+- type: entity
+  parent: BaseAction
+  id: ActionCyberReflexDodge
+  name: reflex dodge
+  description: Side-step around the cursor.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 3.5
+  - type: InstantAction
+    event: !type:CyberwareReflexDodgeActionEvent
+  - type: Sprite
+    sprite: Cyberware/actions/reflex_dodger.rsi
+    layers:
+    - state: icon
+
+- type: entity
+  parent: BaseAction
+  id: ActionCyberKerenzikov
+  name: kerenzikov
+  description: Push the nervous system into overdrive for a few seconds.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 16
+  - type: InstantAction
+    event: !type:CyberwareKerenzikovActionEvent
+  - type: Sprite
+    sprite: Cyberware/actions/kerenzikov.rsi
+    layers:
+    - state: icon

@@ -1,6 +1,7 @@
 using Content.Shared.Alert;
 using Content.Shared.Cyberware;
 using Content.Shared.Cyberware.Components;
+using Content.Shared.FixedPoint;
 using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.IoC;
@@ -62,7 +63,7 @@ public sealed partial class CyberwareSystem : SharedCyberwareSystem
         _alerts.ShowAlert(ent.Owner, CyberwareLoadAlert, severity);
     }
 
-    private void UpdateStatusUi(EntityUid uid, CyberwareContainerComponent component)
+    public void UpdateStatusUi(EntityUid uid, CyberwareContainerComponent component)
     {
         _ui.SetUiState(uid, CyberwareStatusUiKey.Key, BuildStatusState(uid, component));
     }
@@ -76,7 +77,48 @@ public sealed partial class CyberwareSystem : SharedCyberwareSystem
             slots.Add(BuildSlotInfo(uid, component, zone));
         }
 
-        return new CyberwareStatusBoundUserInterfaceState(slots, component.CurrentLoad, component.MaxNeuralLoad);
+        return new CyberwareStatusBoundUserInterfaceState(slots, component.CurrentLoad, component.MaxNeuralLoad, BuildBiopumpSlotInfos(component));
+    }
+
+    private List<CyberwareBiopumpSlotInfo> BuildBiopumpSlotInfos(CyberwareContainerComponent component)
+    {
+        var list = new List<CyberwareBiopumpSlotInfo>();
+
+        foreach (var net in component.Slots.Values)
+        {
+            var implant = GetEntity(net);
+
+            if (!TryComp<CyberImplantBiopumpComponent>(implant, out var pump))
+                continue;
+
+            var count = 1;
+
+            if (TryComp<CyberImplantComponent>(implant, out var implantComp))
+            {
+                count = implantComp.Quality switch
+                {
+                    CyberwareQuality.Poor => pump.PoorCapsules,
+                    CyberwareQuality.High => pump.HighCapsules,
+                    _ => pump.StandardCapsules,
+                };
+            }
+
+            for (var i = 0; i < count; i++)
+            {
+                var volume = i < pump.Capsules.Count ? pump.Capsules[i].Volume : FixedPoint2.Zero;
+                list.Add(new CyberwareBiopumpSlotInfo
+                {
+                    Index = i,
+                    Capacity = pump.CapsuleVolume.Float(),
+                    Filled = volume > FixedPoint2.Zero,
+                    Volume = volume.Float(),
+                });
+            }
+
+            break;
+        }
+
+        return list;
     }
 
     private CyberwareSlotInfo BuildSlotInfo(EntityUid patient, CyberwareContainerComponent component, CyberwareZone zone)

@@ -13,6 +13,7 @@ using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using Content.Shared.Roles.Components;
+using Content.Shared.Cyberware.Components;
 
 namespace Content.Server.Administration.Systems;
 
@@ -241,5 +242,35 @@ public sealed partial class AdminVerbSystem
             Message = string.Join(": ", ninjaName, Loc.GetString("admin-verb-make-space-ninja")),
         };
         args.Verbs.Add(ninja);
+
+        // Cyberpsychosis marker: the hidden susceptibility can be toggled for tests and events.
+        if (HasComp<CyberpsychosisSusceptibleComponent>(args.Target))
+        {
+            var removeMarkName = Loc.GetString("admin-verb-text-remove-cyberpsycho-mark");
+            Verb removeMark = new()
+            {
+                Text = removeMarkName,
+                Category = VerbCategory.Antag,
+                Icon = new SpriteSpecifier.Rsi(new("/Textures/Interface/Misc/job_icons.rsi"), "Zombie"),
+                Act = () => RemComp<CyberpsychosisSusceptibleComponent>(args.Target),
+                Impact = LogImpact.High,
+                Message = string.Join(": ", removeMarkName, Loc.GetString("admin-verb-remove-cyberpsycho-mark")),
+            };
+            args.Verbs.Add(removeMark);
+        }
+        else
+        {
+            var markName = Loc.GetString("admin-verb-text-add-cyberpsycho-mark");
+            Verb mark = new()
+            {
+                Text = markName,
+                Category = VerbCategory.Antag,
+                Icon = new SpriteSpecifier.Rsi(new("/Textures/Interface/Misc/job_icons.rsi"), "Zombie"),
+                Act = () => AddComp<CyberpsychosisSusceptibleComponent>(args.Target),
+                Impact = LogImpact.High,
+                Message = string.Join(": ", markName, Loc.GetString("admin-verb-add-cyberpsycho-mark")),
+            };
+            args.Verbs.Add(mark);
+        }
     }
 }

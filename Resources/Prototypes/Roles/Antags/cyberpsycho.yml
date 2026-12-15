@@ -1,0 +1,8 @@
+# CyberLarp: the antagonist role a full cyberpsychosis gives to the body with the broken chrome.
+
+- type: antag
+  id: Cyberpsycho
+  name: roles-antag-cyberpsycho-name
+  antagonist: true
+  setPreference: false
+  objective: roles-antag-cyberpsycho-objective
