@@ -13,7 +13,6 @@
     slotZone: Eyes
     tier: Civilian
     baseNeuralLoad: 20
-    quality: Standard
 
 - type: entity
   parent: BaseCyberImplant
@@ -30,7 +29,6 @@
     slotZone: Arms
     tier: Military
     baseNeuralLoad: 35
-    quality: High
 
 - type: entity
   parent: BaseCyberImplant
@@ -47,7 +45,6 @@
     slotZone: Arms
     tier: Civilian
     baseNeuralLoad: 15
-    quality: Standard
   - type: CyberImplantHorn
     range: 3
     baseCooldown: 35
@@ -66,14 +63,13 @@
   components:
   - type: Sprite
     sprite: Objects/Misc/cyberware.rsi
-    state: implant_sandevistan
+    state: implant_sandevistan_rnd
   - type: Item
     size: Tiny
   - type: CyberImplant
     slotZone: OperatingSystem
     tier: Military
     baseNeuralLoad: 25
-    quality: Standard
   - type: CyberImplantSandevistan
     radius: 10
     cannotExtractAlive: true
@@ -103,14 +99,14 @@
   components:
   - type: Sprite
     sprite: Objects/Misc/cyberware.rsi
-    state: implant_sandevistan
+    state: implant_sandevistan_syndicate
   - type: Item
     size: Tiny
   - type: CyberImplant
     slotZone: OperatingSystem
     tier: Military
     baseNeuralLoad: 35
-    quality: Standard
+    qualityGroup: Elite
   - type: CyberImplantSandevistan
     radius: 10
     cannotExtractAlive: true
@@ -144,14 +140,14 @@
   components:
   - type: Sprite
     sprite: Objects/Misc/cyberware.rsi
-    state: implant_sandevistan
+    state: implant_sandevistan_centcom
   - type: Item
     size: Tiny
   - type: CyberImplant
     slotZone: OperatingSystem
     tier: Military
     baseNeuralLoad: 20
-    quality: Standard
+    qualityGroup: Elite
   - type: CyberImplantSandevistan
     radius: 10
     cannotExtractAlive: true

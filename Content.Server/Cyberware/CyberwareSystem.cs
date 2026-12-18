@@ -6,6 +6,7 @@ using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.IoC;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 
 namespace Content.Server.Cyberware;
 
@@ -18,11 +19,13 @@ public sealed partial class CyberwareSystem : SharedCyberwareSystem
 
     [Dependency] private AlertsSystem _alerts = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     public override void Initialize()
     {
         base.Initialize();
 
+        SubscribeLocalEvent<CyberImplantComponent, ComponentStartup>(OnImplantStartup);
         SubscribeLocalEvent<CyberwareContainerComponent, ComponentStartup>(OnStartup);
         SubscribeLocalEvent<CyberwareContainerComponent, CyberwareChangedEvent>(OnChanged);
         SubscribeLocalEvent<CyberwareContainerComponent, CyberwareAlertEvent>(OnAlertClicked);
@@ -31,6 +34,39 @@ public sealed partial class CyberwareSystem : SharedCyberwareSystem
         {
             subs.Event<BoundUIOpenedEvent>(OnStatusOpened);
         });
+    }
+
+    private void OnImplantStartup(Entity<CyberImplantComponent> ent, ref ComponentStartup args)
+    {
+        if (ent.Comp.QualityFixed)
+            return;
+
+        var group = ent.Comp.QualityGroup switch
+        {
+            CyberwareQualityGroup.Civilian => CyberwareQualityGroup.Civilian,
+            CyberwareQualityGroup.Military => CyberwareQualityGroup.Military,
+            CyberwareQualityGroup.Elite => CyberwareQualityGroup.Elite,
+            _ => ent.Comp.Tier == CyberwareTier.Civilian
+                ? CyberwareQualityGroup.Civilian
+                : CyberwareQualityGroup.Military,
+        };
+
+        var roll = _random.NextFloat() * 100f;
+
+        ent.Comp.Quality = group switch
+        {
+            CyberwareQualityGroup.Civilian => roll < 45f
+                ? CyberwareQuality.Poor
+                : roll < 90f ? CyberwareQuality.Standard : CyberwareQuality.High,
+            CyberwareQualityGroup.Military => roll < 42f
+                ? CyberwareQuality.Poor
+                : roll < 85f ? CyberwareQuality.Standard : CyberwareQuality.High,
+            _ => roll < 35f
+                ? CyberwareQuality.Poor
+                : roll < 70f ? CyberwareQuality.Standard : CyberwareQuality.High,
+        };
+
+        Dirty(ent, ent.Comp);
     }
 
     private void OnStartup(Entity<CyberwareContainerComponent> ent, ref ComponentStartup args)
@@ -137,6 +173,14 @@ public sealed partial class CyberwareSystem : SharedCyberwareSystem
         info.Quality = implantComp.Quality;
         info.Tier = implantComp.Tier;
         info.Load = GetLoad(implantComp);
+
+        if (TryComp<BlackwallInfectedImplantComponent>(implant, out var infected))
+        {
+            info.Infected = true;
+            info.Load *= infected.LoadMultiplier;
+        }
+
+        info.CoreChip = HasComp<BlackwallCoreChipComponent>(implant);
         return info;
     }
 }

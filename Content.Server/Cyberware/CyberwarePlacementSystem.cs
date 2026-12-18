@@ -26,10 +26,11 @@ public sealed partial class CyberwarePlacementSystem : EntitySystem
     private static readonly EntProtoId MilitaryVendor = "CyberwareVendingMilitary";
     private static readonly EntProtoId Autodoc = "CyberwareAutodoc";
     private static readonly EntProtoId Ripperdoc = "CyberwareRipperdoc";
+    private static readonly EntProtoId ReworkStation = "CyberwareReworkStation";
 
     private static readonly EntProtoId[] Machines =
     {
-        CivilianVendor, Autodoc, MilitaryVendor, Ripperdoc,
+        CivilianVendor, Autodoc, MilitaryVendor, Ripperdoc, ReworkStation,
     };
 
     /// <summary>Medbay entities that mark a good place for the cyberware machines.</summary>

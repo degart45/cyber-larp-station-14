@@ -1,0 +1,76 @@
+# Cyberdeck of a netrunner: head implant with passive viral AI sight and three quickhack
+# actions (implant overload, remote hack, trace).
+
+- type: entity
+  parent: BaseCyberImplant
+  id: CyberImplantCyberdeck
+  name: netrunner cyberdeck implant
+  description: "A military head implant. Its owner sees the immaterial viral AI Zaslon within 10 tiles, resists its hacks by 35% and runs two quickhacks: implant overload and remote hack."
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/cyberware.rsi
+    state: implant_cyberdeck
+  - type: Item
+    size: Tiny
+  - type: CyberImplant
+    slotZone: Head
+    tier: Military
+    baseNeuralLoad: 18
+    qualityGroup: Elite
+  - type: CyberImplantCyberdeck
+    sightRange: 10
+    hackResistanceMultiplier: 1.35
+    overloadRange: 6
+    overloadCooldown: 25
+    overloadLoadBonus: 25
+    overloadDuration: 15
+    hackRange: 6
+    hackCooldown: 30
+    hackLockDuration: 4.5
+    hackLockDurationHigh: 4.5
+    traceRange: 10
+    traceCooldown: 30
+    traceStabilityDamage: 20
+    traceRamBurn: 25
+    traceExposureDuration: 20
+    traceRevealRange: 18
+
+- type: entity
+  parent: BaseAction
+  id: ActionCyberdeckOverload
+  name: implant overload
+  description: Push the target's implants into a temporary neural load peak. Above the limit without neuropozyne this starts destabilization.
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 25
+  - type: Sprite
+    sprite: Cyberware/actions/cyberdeck_overload.rsi
+    layers:
+    - state: icon
+  - type: TargetAction
+    range: 6
+  - type: EntityTargetAction
+    event: !type:CyberdeckOverloadActionEvent
+    canTargetSelf: false
+
+- type: entity
+  parent: BaseAction
+  id: ActionCyberdeckRemoteHack
+  name: remote hack
+  description: Unbolt and open a closed door or close an open one. On a human with implants it disables implant abilities for 4.5 seconds. On the viral AI or its host it burns RAM, deals 10 damage, slows for 4 seconds, reveals it to everyone for 10 seconds and deals 1 structural damage (5 hits destroy the network form).
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 30
+  - type: Sprite
+    sprite: Cyberware/actions/cyberdeck_remote_hack.rsi
+    layers:
+    - state: icon
+  - type: TargetAction
+    range: 10
+    checkCanAccess: false
+    checkCanSee: false
+  - type: EntityTargetAction
+    event: !type:CyberdeckRemoteHackActionEvent
+    canTargetSelf: false

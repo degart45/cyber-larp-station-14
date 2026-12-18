@@ -57,6 +57,13 @@
           - !type:MaxRuleOccurenceCondition
           - !type:PlayerCountCondition
             min: 35
+        - id: BlackwallAIRule
+          weight: 4
+          conditions:
+          - !type:HasBudgetCondition
+          - !type:MaxRuleOccurenceCondition
+          - !type:PlayerCountCondition
+            min: 15
       # Roundstart Minor Rules
       - !type:GroupSelector
         conditions:

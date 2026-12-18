@@ -17,7 +17,49 @@
       "name": "implant_horn"
     },
     {
-      "name": "implant_sandevistan"
+      "name": "implant_sandevistan_rnd"
+    },
+    {
+      "name": "implant_sandevistan_syndicate"
+    },
+    {
+      "name": "implant_sandevistan_centcom"
+    },
+    {
+      "name": "implant_cyberdeck"
+    },
+    {
+      "name": "implant_core_chip"
+    },
+    {
+      "name": "implant_biopump"
+    },
+    {
+      "name": "implant_subdermal_armor"
+    },
+    {
+      "name": "implant_reinforced_tendons"
+    },
+    {
+      "name": "implant_pacemaker"
+    },
+    {
+      "name": "implant_monowire_whip"
+    },
+    {
+      "name": "implant_thermal_optics"
+    },
+    {
+      "name": "implant_ballistic_corrector"
+    },
+    {
+      "name": "implant_reflex_dodger"
+    },
+    {
+      "name": "implant_kerenzikov"
+    },
+    {
+      "name": "implant_mantis_blades"
     }
   ]
 }

@@ -89,6 +89,9 @@ public sealed partial class ThermalOpticsSystem : EntitySystem
 
         args.Handled = true;
 
+        if (HasComp<CyberwareAbilitiesLockedComponent>(ent.Owner))
+            return;
+
         if (!TryGetImplant(ent.Comp, out var optics, out var quality, out var overclocked))
             return;
 

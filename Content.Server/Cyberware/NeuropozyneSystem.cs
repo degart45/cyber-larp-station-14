@@ -54,6 +54,10 @@ public sealed partial class NeuropozyneSystem : EntitySystem
             if (_mobState.IsDead(uid) || HasProtection(uid))
                 continue;
 
+            // A cyberpsycho must not poison themselves on top of the overheat cap.
+            if (HasComp<ActiveCyberpsychoComponent>(uid))
+                continue;
+
             var damage = new DamageSpecifier();
             damage.DamageDict["Poison"] = OverloadDamagePerSecond;
             _damage.TryChangeDamage(uid, damage, ignoreResistances: true);

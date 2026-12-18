@@ -121,6 +121,9 @@ public sealed partial class CyberwareHornSystem : EntitySystem
 
         args.Handled = true;
 
+        if (HasComp<CyberwareAbilitiesLockedComponent>(ent.Owner))
+            return;
+
         if (!TryGetHorn(ent.Comp, out var horn, out var quality))
             return;
 
@@ -136,6 +139,10 @@ public sealed partial class CyberwareHornSystem : EntitySystem
         foreach (var target in targets)
         {
             if (!_mobState.IsAlive(target.Owner))
+                continue;
+
+            // An active cyberpsychosis takes only its own capped overheat tick.
+            if (HasComp<ActiveCyberpsychoComponent>(target.Owner))
                 continue;
 
             // Knockdown only. Entities that cannot crawl would be paralysed instead, so skip them.

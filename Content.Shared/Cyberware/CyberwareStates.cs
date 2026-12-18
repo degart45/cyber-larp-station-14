@@ -10,6 +10,8 @@ public sealed class CyberwareSlotInfo
     public CyberwareQuality Quality { get; set; }
     public CyberwareTier Tier { get; set; }
     public float Load { get; set; }
+    public bool Infected { get; set; }
+    public bool CoreChip { get; set; }
 }
 
 [Serializable, NetSerializable]
@@ -59,7 +61,6 @@ public sealed class CyberwareConsoleBoundUserInterfaceState : BoundUserInterface
     public CyberwareImplantInfo? SlotImplant { get; }
     public CyberwareImplantInfo? HeldImplant { get; }
     public CyberwareInstallSource SelectedSource { get; }
-    public bool RequiresSkillcheck { get; }
     public bool Emagged { get; }
     public bool SlotHasImplant { get; }
 
@@ -72,7 +73,6 @@ public sealed class CyberwareConsoleBoundUserInterfaceState : BoundUserInterface
         CyberwareImplantInfo? slotImplant,
         CyberwareImplantInfo? heldImplant,
         CyberwareInstallSource selectedSource,
-        bool requiresSkillcheck,
         bool emagged,
         bool slotHasImplant)
     {
@@ -84,7 +84,6 @@ public sealed class CyberwareConsoleBoundUserInterfaceState : BoundUserInterface
         SlotImplant = slotImplant;
         HeldImplant = heldImplant;
         SelectedSource = selectedSource;
-        RequiresSkillcheck = requiresSkillcheck;
         Emagged = emagged;
         SlotHasImplant = slotHasImplant;
     }

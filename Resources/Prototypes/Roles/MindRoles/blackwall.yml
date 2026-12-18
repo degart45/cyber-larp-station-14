@@ -1,0 +1,13 @@
+# CyberLarp: mind role of the Blackwall viral AI.
+
+- type: entity
+  parent: BaseMindRoleAntag
+  id: MindRoleBlackwallAI
+  name: Blackwall AI Role
+  components:
+  - type: MindRole
+    antagPrototype: BlackwallAI
+    roleType: SoloAntagonist
+    exclusiveAntag: true
+  - type: RoleBriefing
+    briefing: blackwall-role-greeting

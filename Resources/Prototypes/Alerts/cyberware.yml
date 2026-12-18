@@ -11,3 +11,12 @@
   entityIcon: true
   minSeverity: 0
   maxSeverity: 2
+
+- type: alert
+  id: BlackwallRam
+  alertViewEntity: AlertBlackwallRamView
+  icons:
+  - sprite: /Textures/Interface/Alerts/generic_counter.rsi
+    state: base
+  name: alerts-blackwall-ram-name
+  description: alerts-blackwall-ram-desc

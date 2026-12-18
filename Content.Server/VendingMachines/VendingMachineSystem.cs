@@ -4,6 +4,7 @@ using Content.Server.Cargo.Systems;
 using Content.Server.VendingMachines.Components;
 using Content.Server.Vocalization.Systems;
 using Content.Shared.Cargo;
+using Content.Shared.Cyberware.Components;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Emp;
 using Content.Shared.Throwing;
@@ -54,6 +55,10 @@ public sealed partial class VendingMachineSystem : SharedVendingMachineSystem
         }
 
         var ent = Spawn(item, spawnCoordinates);
+
+        // An implant ejected from a Blackwall infected dispenser is infected too.
+        if (HasComp<ViralAiInfectedComponent>(uid) && HasComp<CyberImplantComponent>(ent))
+            EnsureComp<BlackwallInfectedImplantComponent>(ent);
 
         if (ejectComponent.ThrowNextItem)
         {

@@ -49,6 +49,24 @@ public sealed class CyberwareSheetlet : Sheetlet<NanotrasenStylesheet>
             E<Label>().Class(CyberTheme.ClassWareWarn).FontColor(CyberTheme.Warning),
             E<Label>().Class(CyberTheme.ClassWareDanger).FontColor(CyberTheme.Danger),
 
+            // Wrapped text inside the slot cards and status panel.
+            E<RichTextLabel>().Class(CyberTheme.ClassWareAccent)
+                .Prop(Label.StylePropertyFont, display11).Modulate(CyberTheme.Accent),
+            E<RichTextLabel>().Class(CyberTheme.ClassWareZone)
+                .Prop(Label.StylePropertyFont, display10).Modulate(CyberTheme.AccentDim),
+            E<RichTextLabel>().Class(CyberTheme.ClassWareText)
+                .Prop(Label.StylePropertyFont, display10).Modulate(CyberTheme.Text),
+            E<RichTextLabel>().Class(CyberTheme.ClassWareFaint)
+                .Prop(Label.StylePropertyFont, display10).Modulate(CyberTheme.TextFaint),
+            E<RichTextLabel>().Class(CyberTheme.ClassWareName)
+                .Prop(Label.StylePropertyFont, display11).Modulate(CyberTheme.Text),
+            E<RichTextLabel>().Class(CyberTheme.ClassWareDetail)
+                .Prop(Label.StylePropertyFont, display10).Modulate(CyberTheme.TextDim),
+            E<RichTextLabel>().Class(CyberTheme.ClassWareWarn)
+                .Prop(Label.StylePropertyFont, display10).Modulate(CyberTheme.Warning),
+            E<RichTextLabel>().Class(CyberTheme.ClassWareDanger)
+                .Prop(Label.StylePropertyFont, display10).Modulate(CyberTheme.Danger),
+
             // ---- neural load meter ------------------------------------------------
             E<ProgressBar>()
                 .Class(CyberTheme.ClassWareLoad)

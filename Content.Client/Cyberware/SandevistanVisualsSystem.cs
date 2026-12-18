@@ -1,6 +1,5 @@
 using System.Numerics;
 using Content.Shared.Cyberware.Components;
-using Content.Shared.Movement.Systems;
 using Content.Shared.Weapons.Melee.Events;
 using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
@@ -53,7 +52,6 @@ public sealed partial class SandevistanVisualsSystem : EntitySystem
     [Dependency] private IOverlayManager _overlay = default!;
     [Dependency] private IPlayerManager _player = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
-    [Dependency] private MovementSpeedModifierSystem _movement = default!;
 
     private readonly Dictionary<EntityUid, TrackedBody> _tracked = new();
     private readonly List<Ghost> _ghosts = new();
@@ -130,14 +128,10 @@ public sealed partial class SandevistanVisualsSystem : EntitySystem
     {
         _tracked.Remove(ent.Owner);
 
-        // The component still exists while shutdown runs, so refresh after it is really gone:
-        // the client must drop the speed boost together with the server.
-        var uid = ent.Owner;
-        Timer.Spawn(TimeSpan.Zero, () =>
-        {
-            if (!TerminatingOrDeleted(uid))
-                _movement.RefreshMovementSpeedModifiers(uid);
-        });
+        // The server refreshes the movement speed modifiers when the component shuts down,
+        // and the result arrives in the replicated MovementSpeedModifierComponent state.
+        // Refreshing them from a client timer here could dirty a networked component outside
+        // prediction (during state rollback), which trips the ResetPredictedEntities assert.
     }
 
     private void OnMeleeAttackRate(ref GetMeleeAttackRateEvent args)

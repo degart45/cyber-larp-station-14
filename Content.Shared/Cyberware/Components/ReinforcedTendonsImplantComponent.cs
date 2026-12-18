@@ -84,4 +84,20 @@ public sealed partial class ReinforcedTendonsComponent : Component
     /// <summary>Action cooldown in seconds while overclocked.</summary>
     [DataField]
     public float OverclockedCooldown = 5f;
+
+    /// <summary>Passive walk and run speed multiplier for a poor install.</summary>
+    [DataField]
+    public float PoorSpeedMultiplier = 1.05f;
+
+    /// <summary>Passive walk and run speed multiplier for a standard install.</summary>
+    [DataField]
+    public float StandardSpeedMultiplier = 1.10f;
+
+    /// <summary>Passive walk and run speed multiplier for a high quality install.</summary>
+    [DataField]
+    public float HighSpeedMultiplier = 1.15f;
+
+    /// <summary>Passive walk and run speed multiplier while overclocked.</summary>
+    [DataField]
+    public float OverclockedSpeedMultiplier = 1.22f;
 }

@@ -198,6 +198,9 @@ public sealed partial class MantisBladesSystem : EntitySystem
 
         args.Handled = true;
 
+        if (HasComp<CyberwareAbilitiesLockedComponent>(ent.Owner))
+            return;
+
         if (!TryGetImplant(ent.Comp, out var implant, out var blades, out var quality))
             return;
 
@@ -271,7 +274,10 @@ public sealed partial class MantisBladesSystem : EntitySystem
         _actions.SetUseDelay(action, TimeSpan.FromSeconds(GetUseDelay(blades, quality, overclocked)));
 
         // A poor install has a badly seated servo and can cut its own owner on extension.
-        if (quality == CyberwareQuality.Poor && _random.Prob(blades.PoorMisfireChance))
+        // An active cyberpsychosis takes only its own capped overheat tick.
+        if (!HasComp<ActiveCyberpsychoComponent>(ent.Owner)
+            && quality == CyberwareQuality.Poor
+            && _random.Prob(blades.PoorMisfireChance))
         {
             var selfDamage = new DamageSpecifier
             {

@@ -6,6 +6,7 @@ using Content.Shared.Cyberware;
 using Content.Shared.Cyberware.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
+using Content.Shared.Movement.Systems;
 using Content.Shared.Physics;
 using Content.Shared.Standing;
 using Content.Shared.StatusEffectNew;
@@ -30,6 +31,7 @@ public sealed partial class CyberLeapSystem : EntitySystem
     private static readonly EntProtoId StunId = "StatusEffectStunned";
 
     [Dependency] private ActionsSystem _actions = default!;
+    [Dependency] private SubdermalArmorSystem _armor = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private StandingStateSystem _standing = default!;
@@ -50,6 +52,9 @@ public sealed partial class CyberLeapSystem : EntitySystem
         SubscribeLocalEvent<CyberwareContainerComponent, CyberwareLeapActionEvent>(OnAction);
 
         SubscribeLocalEvent<CyberwareContainerComponent, KnockDownAttemptEvent>(OnKnockdownAttempt);
+
+        // The reinforced tendons apply their passive walk/run speed bonus on this event.
+        SubscribeLocalEvent<CyberwareContainerComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
 
         // Raised on the status effect entity, so this one has to be a global subscriber.
         SubscribeLocalEvent<StatusEffectAppliedEvent>(OnStatusEffectApplied);
@@ -118,6 +123,9 @@ public sealed partial class CyberLeapSystem : EntitySystem
             return;
 
         args.Handled = true;
+
+        if (HasComp<CyberwareAbilitiesLockedComponent>(ent.Owner))
+            return;
 
         if (HasComp<ActiveCyberLeapComponent>(ent.Owner) || HasComp<StunnedComponent>(ent.Owner))
             return;
@@ -197,6 +205,16 @@ public sealed partial class CyberLeapSystem : EntitySystem
         Dirty(uid, leap);
 
         _actions.SetUseDelay(args.Action.Owner, TimeSpan.FromSeconds(GetCooldown(tendons, quality, overclocked)));
+    }
+
+    /// <summary>Applies the passive walk/run speed bonus of the reinforced tendons.</summary>
+    private void OnRefreshSpeed(Entity<CyberwareContainerComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
+    {
+        if (TryGetImplant(ent.Comp, out var tendons, out var quality, out var overclocked))
+            args.ModifySpeed(GetPassiveSpeedMultiplier(tendons, quality, overclocked));
+
+        // Subdermal armor shares this event and this subscription.
+        _armor.ModifySpeed(ent, ref args);
     }
 
     /// <summary>Shortens every knockdown that lands on the owner.</summary>
@@ -325,6 +343,19 @@ public sealed partial class CyberLeapSystem : EntitySystem
             CyberwareQuality.Poor => tendons.PoorCooldown,
             CyberwareQuality.High => tendons.HighCooldown,
             _ => tendons.StandardCooldown,
+        };
+    }
+
+    private static float GetPassiveSpeedMultiplier(ReinforcedTendonsComponent tendons, CyberwareQuality quality, bool overclocked)
+    {
+        if (overclocked)
+            return tendons.OverclockedSpeedMultiplier;
+
+        return quality switch
+        {
+            CyberwareQuality.Poor => tendons.PoorSpeedMultiplier,
+            CyberwareQuality.High => tendons.HighSpeedMultiplier,
+            _ => tendons.StandardSpeedMultiplier,
         };
     }
 }

@@ -6,6 +6,25 @@ alerts-cyberware-load-desc = Total neural load of your installed cyberware. Clic
 cyberware-status-title = Cyberware Diagnostics
 cyberware-status-load = NEURAL LOAD
 cyberware-status-hint = Click the body icon in the status bar to open this window.
+cyberware-status-body = OPERATOR BODY
+cyberware-status-state = STATUS
+cyberware-status-load-detail = BASE { $base }% · TEMP +{ $temp }% · LIMIT { $limit }%
+cyberware-status-count = IMPLANTS: { $installed } / { $total }
+cyberware-status-slot-counter = { $used } / { $total }
+cyberware-status-slot-free = SLOT FREE
+cyberware-status-infected = BLACKWALL INFECTED · +8% LOAD
+cyberware-status-core-chip = BLACKWALL CORE CHIP
+cyberware-status-biopump = BIOPUMP · CAPSULES
+cyberware-status-load-normal = NORMAL
+cyberware-status-load-high = HIGH
+cyberware-status-load-critical = CRITICAL
+cyberware-status-status-stable = LINK: STABLE
+cyberware-status-status-overload = OVERLOAD: STAGE { $stage }
+cyberware-status-status-psycho = CYBERPSYCHOSIS: ACTIVE
+cyberware-status-status-locked = ABILITIES LOCKED
+cyberware-status-status-carrier = BLACKWALL CARRIER
+cyberware-status-status-infected = BLACKWALL INFECTION: ACTIVE
+cyberware-status-status-takeover = BODY UNDER BLACKWALL CONTROL
 
 cyberware-card-empty = NOT INSTALLED
 cyberware-card-details = { $quality } · { $load }% · { $tier }
@@ -17,28 +36,30 @@ cyberware-zone-nervous-system = NERVOUS SYSTEM
 cyberware-zone-skeleton-skin = SKELETON / SKIN
 cyberware-zone-arms = ARMS / HANDS
 cyberware-zone-legs = LEGS
+cyberware-zone-head = HEAD / NEURAL PORT
 
 cyberware-quality-poor = Poor
 cyberware-quality-standard = Standard
 cyberware-quality-high = High
 
+cyberware-implant-examine-quality = Chip quality: { $quality }
+
 cyberware-tier-civilian = CIV
 cyberware-tier-military = MIL
 
 cyberware-console-title = Ripperdoc Terminal
+cyberware-console-operation = OPERATION
 cyberware-console-load = NEURAL LOAD
 cyberware-console-patient = PATIENT: { $name }
 cyberware-console-no-patient-ui = NO PATIENT ON THE TABLE
 cyberware-console-patient-slots = PATIENT SLOTS
 cyberware-console-source-slot = Device slot
-cyberware-console-source-hand = Hand
 cyberware-console-install = Install
 cyberware-console-extract = Extract
 cyberware-console-eject-slot = Eject chip from slot
 cyberware-console-implant = { $name } · { $quality } · { $load }%
 cyberware-console-implant-none = No implant selected
 cyberware-console-forecast = Forecast: { $current } → { $forecast } / { $max }%
-cyberware-console-skillcheck = Surgical skill check active: keep the needle inside the green arc with SPACE. Escape aborts the procedure.
 cyberware-console-emagged = Access lock bypassed.
 
 cyberware-console-no-patient = No patient on the table.
@@ -96,6 +117,35 @@ ent-CyberImplantReinforcedTendons = Reinforced Leg Tendons
     .desc = A civilian implant for the legs. It shortens stuns and knockdowns and lets the wearer leap forward on the action button.
 ent-ActionCyberLeap = Cyber Leap
     .desc = Leap forward on reinforced leg tendons.
+ent-CyberImplantReflexDodger = Reflex Dodger
+    .desc = A military implant in the nervous system. It makes a short dash toward the cursor and leaves blue silhouettes.
+ent-CyberImplantBallisticCorrector = Ballistic Corrector
+    .desc = A military implant in the eyes. It draws bullet trajectories and protects the eyes from flashes if the install is not poor.
+ent-CyberImplantBiopump = Biopump
+    .desc = A civilian implant in the bloodstream with isolated capsules. It injects a capsule on heavy injury.
+ent-CyberImplantKerenzikov = Kerenzikov
+    .desc = A military implant in the nervous system. It speeds the body up for a few seconds without slowing the surroundings.
+
+ent-CyberwareReworkStation = implant rework station
+    .desc = A dark graphite soldering station with a cyan and orange indicator. Insert an implant chip and sheets of steel, glass, silver, gold or solid plasma, then start the rework to guarantee one quality step up.
+
+cyberware-rework-verb-upgrade = Upgrade implant
+cyberware-rework-verb-eject = Eject chip
+cyberware-rework-busy = The station is already working.
+cyberware-rework-slot-occupied = The slot already holds a chip.
+cyberware-rework-max = The module is upgraded to maximum.
+cyberware-rework-no-materials = Not enough materials: need { $cost }.
+cyberware-rework-cancelled = Rework interrupted.
+cyberware-rework-upgraded = Implant upgraded. New quality: { $quality }.
+cyberware-rework-examine-stock = Stored materials (sheets): steel { $steel }, glass { $glass }, silver { $silver }, gold { $gold }, solid plasma { $plasma }.
+cyberware-rework-examine-no-chip = No chip inserted.
+cyberware-rework-examine-chip = Inserted chip: quality { $quality }.
+cyberware-rework-examine-cost = Next upgrade ({ $from } → { $to }): { $cost }.
+cyberware-rework-material-steel = steel { $amount }
+cyberware-rework-material-glass = glass { $amount }
+cyberware-rework-material-silver = silver { $amount }
+cyberware-rework-material-gold = gold { $amount }
+cyberware-rework-material-plasma = solid plasma { $amount }
 
 ent-SyndicateMiniRipperdoc = mini ripperdoc
     .desc = A portable one-use ripperdoc of Syndicate make. It needs no access, but it only works while a wrench bolts it to the floor, and it burns out into scrap after one procedure.

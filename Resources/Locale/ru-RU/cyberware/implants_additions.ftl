@@ -13,3 +13,13 @@ cyberware-monowire-charges = Заряды хлыста: { $charges }/{ $max }
 cyberware-monowire-too-far = Эта точка слишком далеко.
 
 cyberware-thermal-active = Термальная оптика включена.
+
+cyberdeck-out-of-range = Цель слишком далеко.
+cyberdeck-overload-no-target = Выберите человека с установленными имплантами.
+cyberdeck-overload-no-implants = У цели нет установленных имплантов.
+cyberdeck-overload-applied = Перегрев имплантов запущен.
+cyberdeck-overload-destabilized = Нагрузка превышена: нейроинтерфейс начинает дестабилизироваться.
+cyberdeck-hack-invalid = Эту цель нельзя взломать.
+cyberdeck-hack-door = Удалённый взлом двери выполнен.
+cyberdeck-hack-locked = Удалённый взлом: способности имплантов цели отключены.
+cyberdeck-hack-ai = Удалённый взлом: RAM ИИ сожжены, ИИ замедлен, демаскирован и получил структурный урон.

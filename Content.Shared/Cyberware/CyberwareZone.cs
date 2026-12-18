@@ -15,6 +15,7 @@ public enum CyberwareZone : byte
     SkeletonSkin,
     Arms,
     Legs,
+    Head,
 }
 
 public static class CyberwareZoneExtensions

@@ -9,6 +9,7 @@
     - alertType: SuitPower
     - category: Internals
     - alertType: CyberwareLoad
+    - alertType: BlackwallRam
     - alertType: Fire
     - alertType: Handcuffed
     - alertType: Ensnared

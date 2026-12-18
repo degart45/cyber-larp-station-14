@@ -1,0 +1,109 @@
+# Blackwall breach robots. They are standalone prototypes and can be spawned without a portal.
+
+- type: entity
+  parent: MobHivebot
+  id: MobBlackwallBotMelee
+  name: Blackwall blade drone
+  description: A fast Blackwall drone with energy blades. It closes in and cuts with moderate Slash damage.
+  components:
+  - type: BlackwallRobot
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Aliens/hivebot.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: basic_attack
+      color: "#00E5FF"
+  - type: NpcFactionMember
+    factions:
+    - Blackwall
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      60: Dead
+    stateAlertDict:
+      Alive: BorgHealth
+      Dead: BorgDead
+    showOverlays: false
+  - type: MeleeWeapon
+    altDisarm: false
+    angle: 0
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+    animation: WeaponArcClaw
+    damage:
+      types:
+        Slash: 7
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 2.2
+    baseSprintSpeed: 3.4
+  - type: PointLight
+    color: "#00E5FF"
+    energy: 2
+    radius: 3
+
+- type: entity
+  parent: MobHivebotRanged
+  id: MobBlackwallBot
+  name: Blackwall combat robot
+  description: A ranged combat robot pushed out of the Blackwall breach. It obeys the core chip carrier.
+  components:
+  - type: BlackwallRobot
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Aliens/hivebot.rsi
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: ranged_attack
+      color: "#FF3B4D"
+  - type: NpcFactionMember
+    factions:
+    - Blackwall
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 0.25
+  - type: Gun
+    fireRate: 1.0
+    useKey: false
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot: /Audio/Weapons/Guns/Gunshots/smg.ogg
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      80: Dead
+    stateAlertDict:
+      Alive: BorgHealth
+      Dead: BorgDead
+    showOverlays: false
+  - type: PointLight
+    color: "#FF2030"
+    energy: 2
+    radius: 3
+
+- type: entity
+  parent: MobBlackwallBot
+  id: MobBlackwallBotElite
+  name: elite Blackwall shooter
+  description: An enhanced Blackwall shooter with a faster energy weapon and heavier armour.
+  components:
+  - type: RechargeBasicEntityAmmo
+    rechargeCooldown: 0.2
+  - type: Gun
+    fireRate: 1.25
+    useKey: false
+    selectedMode: FullAuto
+    availableModes:
+    - FullAuto
+    soundGunshot: /Audio/Weapons/Guns/Gunshots/smg.ogg
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      140: Dead
+    stateAlertDict:
+      Alive: BorgHealth
+      Dead: BorgDead
+    showOverlays: false
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 1.2
+    baseSprintSpeed: 2.2

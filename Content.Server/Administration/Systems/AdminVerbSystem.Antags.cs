@@ -14,6 +14,7 @@ using Robust.Shared.Prototypes;
 using Robust.Shared.Utility;
 using Content.Shared.Roles.Components;
 using Content.Shared.Cyberware.Components;
+using Content.Server.Cyberware;
 
 namespace Content.Server.Administration.Systems;
 
@@ -23,6 +24,7 @@ public sealed partial class AdminVerbSystem
     [Dependency] private AntagSelectionSystem _antag = default!;
     [Dependency] private OutfitSystem _outfit = default!;
     [Dependency] private ZombieSystem _zombie = default!;
+    [Dependency] private BlackwallAiSystem _blackwall = default!;
 
     [Dependency] private EntityQuery<ActorComponent> _actorQuery;
     [Dependency] private EntityQuery<HumanoidProfileComponent> _humanoidQuery;
@@ -242,6 +244,18 @@ public sealed partial class AdminVerbSystem
             Message = string.Join(": ", ninjaName, Loc.GetString("admin-verb-make-space-ninja")),
         };
         args.Verbs.Add(ninja);
+
+        var blackwallName = Loc.GetString("admin-verb-text-make-blackwall-ai");
+        Verb blackwall = new()
+        {
+            Text = blackwallName,
+            Category = VerbCategory.Antag,
+            Icon = new SpriteSpecifier.Rsi(new("/Textures/Interface/Misc/job_icons.rsi"), "Zombie"),
+            Act = () => _blackwall.MakeBlackwallAi(args.Target),
+            Impact = LogImpact.High,
+            Message = string.Join(": ", blackwallName, Loc.GetString("admin-verb-make-blackwall-ai")),
+        };
+        args.Verbs.Add(blackwall);
 
         // Cyberpsychosis marker: the hidden susceptibility can be toggled for tests and events.
         if (HasComp<CyberpsychosisSusceptibleComponent>(args.Target))

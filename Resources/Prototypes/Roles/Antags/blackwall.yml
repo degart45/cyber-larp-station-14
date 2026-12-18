@@ -1,0 +1,22 @@
+# CyberLarp: the Blackwall viral AI solo antagonist.
+
+- type: antag
+  id: BlackwallAI
+  name: roles-antag-blackwall-ai-name
+  antagonist: true
+  setPreference: true
+  objective: roles-antag-blackwall-ai-objective
+  tags:
+  - OnStation
+  - Roundstart
+
+- type: antagSpecifier
+  parent: RestrictedAntag
+  id: BlackwallAI
+  prefRoles: [ BlackwallAI ]
+  allowNonHumans: true
+  briefing:
+    text: blackwall-role-greeting
+    color: Red
+  mindRoles:
+  - MindRoleBlackwallAI

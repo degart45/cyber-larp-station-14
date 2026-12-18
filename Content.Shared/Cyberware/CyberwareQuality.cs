@@ -13,17 +13,28 @@ public enum CyberwareQuality : byte
     High,
 }
 
+/// <summary>
+/// Random quality table used when an implant is spawned without a fixed quality.
+/// </summary>
+[Serializable, NetSerializable]
+public enum CyberwareQualityGroup : byte
+{
+    Auto,
+    Civilian,
+    Military,
+    Elite,
+}
+
 public static class CyberwareQualityExtensions
 {
     /// <summary>
-    /// Neural load modifier. A poor installation taxes the body more, a high quality one less.
+    /// Neural load modifier. A poor installation taxes the body more; high quality gives no load discount.
     /// </summary>
     public static float LoadMultiplier(this CyberwareQuality quality)
     {
         return quality switch
         {
             CyberwareQuality.Poor => 1.15f,
-            CyberwareQuality.High => 0.85f,
             _ => 1f,
         };
     }

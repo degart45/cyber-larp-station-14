@@ -109,6 +109,17 @@
     Gold: 300
 
 - type: latheRecipe
+  id: CyberImplantCyberdeck
+  result: CyberImplantCyberdeck
+  categories:
+  - Medical
+  completetime: 10
+  materials:
+    Steel: 600
+    Gold: 200
+    Silver: 200
+
+- type: latheRecipe
   id: CyberImplantSandevistanRnd
   result: CyberImplantSandevistanRnd
   categories:

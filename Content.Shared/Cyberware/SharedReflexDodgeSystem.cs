@@ -1,18 +1,13 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Linq;
 using System.Numerics;
 using Content.Shared.Actions;
 using Content.Shared.Cyberware.Components;
 using Content.Shared.Mobs.Systems;
-using Content.Shared.Movement.Components;
-using Content.Shared.Physics;
 using Robust.Shared.GameObjects;
-using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
 using Robust.Shared.Physics.Systems;
-using Robust.Shared.Random;
 using Robust.Shared.Timing;
 
 namespace Content.Shared.Cyberware;
@@ -23,15 +18,11 @@ namespace Content.Shared.Cyberware;
 /// </summary>
 public sealed partial class SharedReflexDodgeSystem : EntitySystem
 {
-    private const int WallMask = (int) (CollisionGroup.Impassable | CollisionGroup.InteractImpassable);
-    private const float WallProbeDistance = 2f;
-
     [Dependency] private MobStateSystem _mobState = default!;
     [Dependency] private SharedActionsSystem _actions = default!;
     [Dependency] private SharedPhysicsSystem _physics = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IGameTiming _timing = default!;
-    [Dependency] private IRobustRandom _random = default!;
     [Dependency] private INetManager _net = default!;
 
     public override void Initialize()
@@ -77,6 +68,9 @@ public sealed partial class SharedReflexDodgeSystem : EntitySystem
 
         var user = ent.Owner;
 
+        if (HasComp<CyberwareAbilitiesLockedComponent>(user))
+            return;
+
         if (HasComp<ActiveReflexDodgeComponent>(user) || !_mobState.IsAlive(user))
             return;
 
@@ -87,51 +81,47 @@ public sealed partial class SharedReflexDodgeSystem : EntitySystem
             return;
 
         var xform = Transform(user);
+        var worldPos = _transform.GetWorldPosition(xform);
 
-        // An instant action has no world target. The body faces the cursor in normal play, so
-        // its world rotation is the direction the client used to press the button.
-        var forward = _transform.GetWorldRotation(xform).ToWorldVec();
+        // Dive straight toward the cursor point. The client puts the cursor world position
+        // into the cursor instant action request, so prediction and server agree.
+        var direction = Vector2.Zero;
 
-        if (forward.LengthSquared() < 0.001f)
-            return;
-
-        forward = Vector2.Normalize(forward);
-
-        var left = new Vector2(-forward.Y, forward.X);
-        var right = new Vector2(forward.Y, -forward.X);
-
-        Vector2 side;
-
-        if (TryComp<InputMoverComponent>(user, out var mover))
+        if (args.Target is { } target)
         {
-            var wish = _transform.GetWorldRotation(xform).RotateVec(mover.WishDir);
+            var targetMap = _transform.ToMapCoordinates(target);
 
-            if (Vector2.Dot(wish, left) > 0.3f)
-                side = left;
-            else if (Vector2.Dot(wish, right) > 0.3f)
-                side = right;
-            else
-                side = PickFreeSide(user, xform.MapID, _transform.GetWorldPosition(xform), left, right)
-                       ?? (_random.Prob(0.5f) ? left : right);
+            if (targetMap.MapId == xform.MapID)
+                direction = targetMap.Position - worldPos;
+        }
+
+        if (direction.LengthSquared() > 0.001f)
+        {
+            direction = Vector2.Normalize(direction);
         }
         else
         {
-            side = PickFreeSide(user, xform.MapID, _transform.GetWorldPosition(xform), left, right)
-                   ?? (_random.Prob(0.5f) ? left : right);
+            // Cursor sits exactly on the player: fall back to the facing direction.
+            direction = _transform.GetWorldRotation(xform).ToWorldVec();
+
+            if (direction.LengthSquared() < 0.001f)
+                return;
+
+            direction = Vector2.Normalize(direction);
         }
 
         var distance = GetDistance(dodge, quality, overclocked);
         var duration = MathF.Max(0.05f, dodge.Duration);
         var speed = distance / duration;
 
-        _physics.SetLinearVelocity(user, side * speed, body: physics);
+        _physics.SetLinearVelocity(user, direction * speed, body: physics);
 
         // Being in the air keeps pressure plates, mines and bear traps from triggering.
         _physics.SetBodyStatus(user, physics, BodyStatus.InAir);
 
         var now = _timing.CurTime;
         var active = EnsureComp<ActiveReflexDodgeComponent>(user);
-        active.Direction = side;
+        active.Direction = direction;
         active.Speed = speed;
         active.Distance = distance;
         active.StartTime = now;
@@ -145,29 +135,12 @@ public sealed partial class SharedReflexDodgeSystem : EntitySystem
 
         if (_net.IsServer)
         {
-            ent.Comp.TemporaryLoad += 15f;
+            ent.Comp.TemporaryLoad += 12f;
             ent.Comp.TemporaryLoadEnd = now + TimeSpan.FromSeconds(12);
             Dirty(user, ent.Comp);
         }
 
         _actions.SetUseDelay(args.Action.Owner, TimeSpan.FromSeconds(GetCooldown(dodge, quality, overclocked)));
-    }
-
-    private Vector2? PickFreeSide(EntityUid user, MapId mapId, Vector2 origin, Vector2 left, Vector2 right)
-    {
-        var leftBlocked = IsBlocked(user, mapId, origin, left);
-        var rightBlocked = IsBlocked(user, mapId, origin, right);
-
-        if (leftBlocked == rightBlocked)
-            return null;
-
-        return leftBlocked ? right : left;
-    }
-
-    private bool IsBlocked(EntityUid user, MapId mapId, Vector2 origin, Vector2 direction)
-    {
-        var ray = new CollisionRay(origin, direction, WallMask);
-        return _physics.IntersectRay(mapId, ray, WallProbeDistance, user, true).Any();
     }
 
     private bool TryGetImplant(

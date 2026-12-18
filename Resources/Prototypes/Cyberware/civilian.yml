@@ -9,14 +9,13 @@
   components:
   - type: Sprite
     sprite: Objects/Misc/cyberware.rsi
-    state: implant_civ
+    state: implant_subdermal_armor
   - type: Item
     size: Tiny
   - type: CyberImplant
     slotZone: SkeletonSkin
     tier: Civilian
     baseNeuralLoad: 8
-    quality: Standard
   - type: SubdermalArmor
     overclockedLoadRatio: 0.8
     tickInterval: 2
@@ -41,14 +40,13 @@
   components:
   - type: Sprite
     sprite: Objects/Misc/cyberware.rsi
-    state: implant_civ
+    state: implant_reinforced_tendons
   - type: Item
     size: Tiny
   - type: CyberImplant
     slotZone: Legs
     tier: Civilian
     baseNeuralLoad: 15
-    quality: Standard
   - type: ReinforcedTendons
     overclockedLoadRatio: 0.8
     leapTimeout: 1.2
@@ -69,6 +67,10 @@
     standardCooldown: 12
     highCooldown: 9
     overclockedCooldown: 5
+    poorSpeedMultiplier: 1.05
+    standardSpeedMultiplier: 1.10
+    highSpeedMultiplier: 1.15
+    overclockedSpeedMultiplier: 1.22
 
 - type: entity
   parent: BaseAction

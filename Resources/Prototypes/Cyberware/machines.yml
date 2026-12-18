@@ -2,7 +2,7 @@
   id: CyberwareAutodoc
   parent: BaseStructureDynamic
   name: civilian autodoc
-  description: A public autodoc. It only accepts civilian grade implants installed at standard quality.
+  description: A public autodoc. It accepts civilian grade implants, but has a 15% chance to worsen the installed chip quality by one step.
   components:
   - type: Sprite
     sprite: Structures/Machines/cyberware.rsi
@@ -40,10 +40,8 @@
           - CyberImplant
   - type: CyberwareConsole
     allowedTier: Civilian
-    standardOnly: true
-    requiresSkillcheck: true
-    installTime: 2
-    extractTime: 2
+    standardOnly: false
+    degradeChance: 0.15
   - type: ActivatableUI
     key: enum.CyberwareConsoleUiKey.Key
     singleUser: true
@@ -98,9 +96,6 @@
     allowedTier: Military
     standardOnly: false
     requiresAccess: true
-    requiresSkillcheck: true
-    installTime: 3
-    extractTime: 4
   - type: ActivatableUI
     key: enum.CyberwareConsoleUiKey.Key
     singleUser: true
@@ -132,7 +127,72 @@
     allowedTier: Military
     standardOnly: false
     requiresAccess: false
-    requiresSkillcheck: true
-    installTime: 3
-    extractTime: 4
   - type: DisposableRipperdoc
+
+- type: entity
+  id: CyberwareReworkStation
+  parent: BaseStructureDynamic
+  name: implant rework station
+  description: A dark graphite soldering station with a cyan and orange light. Insert an implant chip and sheets of steel, glass, silver, gold or plasma, then run the upgrade verb to raise the chip quality by one step.
+  components:
+  - type: Sprite
+    sprite: Structures/Machines/cyberware_rework.rsi
+    noRot: true
+    layers:
+    - state: idle
+    - state: work
+      map: ["working"]
+      visible: false
+  - type: Appearance
+  - type: GenericVisualizer
+    visuals:
+      enum.CyberwareReworkVisuals.Working:
+        working:
+          True: { visible: true }
+          False: { visible: false }
+  - type: Transform
+    anchored: true
+    noRot: true
+  - type: Anchorable
+    delay: 2
+  - type: Pullable
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-0.4,-0.4,0.4,0.4"
+        density: 190
+        mask:
+        - MachineMask
+        layer:
+        - MachineLayer
+  - type: ItemSlots
+    slots:
+      implant:
+        name: cyberware-slot-implant
+        whitelist:
+          components:
+          - CyberImplant
+  - type: MaterialStorage
+    whitelist:
+      tags:
+      - Sheet
+  - type: CyberwareReworkStation
+    implantSlotId: implant
+    upgradeTime: 4
+
+- type: entity
+  id: EffectCyberwareReworkSparks
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Effects/sparks.rsi
+    state: sparks
+    color: "#FF6B00"
+  - type: PointLight
+    color: "#FF6B00"
+    energy: 3
+    radius: 3
+  - type: TimedDespawn
+    lifetime: 0.5

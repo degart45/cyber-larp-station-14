@@ -1,0 +1,19 @@
+# CyberLarp: round antagonist rule for the Blackwall viral AI.
+
+- type: entity
+  parent: [ BaseGameRule, BaseRoundstartAntagRule ]
+  id: BlackwallAIRule
+  components:
+  - type: GameRule
+    minPlayers: 15
+  - type: AntagSpawner
+    prototype: MobBlackwallAI
+  - type: AntagRandomSpawn
+  - type: AntagSelection
+    agentName: blackwall-round-end-agent-name
+    selectionTime: PrePlayerSpawn
+    antags:
+    - !type:FixedAntagCount
+      proto: BlackwallAI
+  - type: DynamicRuleCost
+    cost: 120

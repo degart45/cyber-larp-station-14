@@ -211,7 +211,7 @@
   id: UplinkCyberwareBundleSandevistan
   name: uplink-cyberware-bundle-sandevistan-name
   description: uplink-cyberware-bundle-sandevistan-desc
-  icon: { sprite: /Textures/Objects/Misc/cyberware.rsi, state: implant_sandevistan }
+  icon: { sprite: /Textures/Objects/Misc/cyberware.rsi, state: implant_sandevistan_centcom }
   productEntity: CyberwareBundleSyndicateSandevistan
   discountCategory: rareDiscounts
   discountDownTo:

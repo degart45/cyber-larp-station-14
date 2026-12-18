@@ -210,7 +210,8 @@ public sealed partial class CyberwareSandevistanSystem : EntitySystem
         }
 
         // Neuropozyne suppresses the implant rejection, so it also blocks the shutdown damage.
-        if (protectedByDrug || endDamage == null)
+        // An active cyberpsychosis takes only its own capped overheat tick.
+        if (protectedByDrug || endDamage == null || HasComp<ActiveCyberpsychoComponent>(ent.Owner))
             return;
 
         _damage.TryChangeDamage(ent.Owner, endDamage, ignoreResistances: true);

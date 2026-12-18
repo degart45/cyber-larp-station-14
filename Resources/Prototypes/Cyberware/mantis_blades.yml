@@ -10,14 +10,13 @@
   components:
   - type: Sprite
     sprite: Objects/Misc/cyberware.rsi
-    state: implant_mil
+    state: implant_mantis_blades
   - type: Item
     size: Tiny
   - type: CyberImplant
     slotZone: Arms
     tier: Military
     baseNeuralLoad: 25
-    quality: Standard
   - type: MantisBladesImplant
     baseUseDelay: 4
     highUseDelay: 2.5

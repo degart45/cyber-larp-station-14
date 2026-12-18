@@ -10,14 +10,13 @@
   components:
   - type: Sprite
     sprite: Objects/Misc/cyberware.rsi
-    state: implant_civ
+    state: implant_biopump
   - type: Item
     size: Tiny
   - type: CyberImplant
     slotZone: Circulatory
     tier: Civilian
     baseNeuralLoad: 10
-    quality: Standard
   - type: CyberImplantBiopump
     capsuleVolume: 10
     poorCapsules: 1
@@ -34,14 +33,13 @@
   components:
   - type: Sprite
     sprite: Objects/Misc/cyberware.rsi
-    state: implant_mil
+    state: implant_pacemaker
   - type: Item
     size: Tiny
   - type: CyberImplant
     slotZone: Circulatory
     tier: Military
     baseNeuralLoad: 20
-    quality: Standard
   - type: CyberImplantPacemaker
     criticalDelay: 4
     airlossHeal: 25
@@ -62,33 +60,32 @@
   components:
   - type: Sprite
     sprite: Objects/Misc/cyberware.rsi
-    state: implant_mil
+    state: implant_monowire_whip
   - type: Item
     size: Tiny
   - type: CyberImplant
     slotZone: Arms
     tier: Military
     baseNeuralLoad: 20
-    quality: Standard
   - type: CyberImplantMonowireWhip
-    maxCharges: 6
-    range: 4
+    maxCharges: 4
+    range: 5
     radius: 1
     telegraphDelay: 0.5
-    staminaDamage: 21
-    poorHeatDamage: 5
-    standardHeatDamage: 8
-    highHeatDamage: 11
-    overclockedHeatDamage: 15
+    staminaDamage: 28
+    poorHeatDamage: 8
+    standardHeatDamage: 12
+    highHeatDamage: 16
+    overclockedHeatDamage: 22
     overclockedLoadRatio: 0.8
     poorCooldown: 3
     standardCooldown: 3
     highCooldown: 2.5
     overclockedCooldown: 1.5
-    poorRecharge: 10
-    standardRecharge: 8
-    highRecharge: 6
-    overclockedRecharge: 4
+    poorRecharge: 14
+    standardRecharge: 11.5
+    highRecharge: 9
+    overclockedRecharge: 6
 
 - type: entity
   parent: BaseCyberImplant
@@ -98,14 +95,13 @@
   components:
   - type: Sprite
     sprite: Objects/Misc/cyberware.rsi
-    state: implant_mil
+    state: implant_thermal_optics
   - type: Item
     size: Tiny
   - type: CyberImplant
     slotZone: Eyes
     tier: Military
     baseNeuralLoad: 8
-    quality: Standard
   - type: CyberImplantThermalOptics
     range: 9
     cooldown: 35
@@ -123,14 +119,13 @@
   components:
   - type: Sprite
     sprite: Objects/Misc/cyberware.rsi
-    state: implant_mil
+    state: implant_ballistic_corrector
   - type: Item
     size: Tiny
   - type: CyberImplant
     slotZone: Eyes
     tier: Military
     baseNeuralLoad: 8
-    quality: Standard
   - type: CyberImplantBallisticCorrector
     range: 14
 

@@ -11,4 +11,9 @@ admin-verb-remove-cyberpsycho-mark = Removes the hidden cyberpsychosis susceptib
 
 roles-antag-cyberpsycho-name = Cyberpsycho
 roles-antag-cyberpsycho-objective = Your chrome has taken over. Kill the targets the implant picks, or die trying to get it out.
+ent-MindRoleCyberpsycho = Cyberpsycho Role
+    .desc = Mind role of a cyberpsycho.
+cyberware-cyberpsycho-briefing = [color=#FF3B30][bold]Cyberpsycho[/bold][/color]. Your chrome has taken over: kill the targets the implant picks, or get rid of it.
+cyberware-cyberpsycho-targets = Targets assigned: { $count }.
 cyberware-cyberpsycho-target-closed = [color=#FF6B00]Target closed: the overheat briefly drops.[/color]
+cyberware-cyberpsycho-target-count = Captured targets: { $count }.

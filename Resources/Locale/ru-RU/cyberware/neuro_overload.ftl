@@ -11,4 +11,9 @@ admin-verb-remove-cyberpsycho-mark = Убирает скрытую предра�
 
 roles-antag-cyberpsycho-name = Киберпсих
 roles-antag-cyberpsycho-objective = Ваш хром взял верх. Убейте цели, которые выбрал имплант, или умрите, пытаясь от него избавиться.
+ent-MindRoleCyberpsycho = Роль киберпсих
+    .desc = Роль сознания киберпсиха.
+cyberware-cyberpsycho-briefing = [color=#FF3B30][bold]Киберпсих[/bold][/color]. Ваш хром взял верх: убейте цели, которые выбрал имплант, или избавьтесь от него.
+cyberware-cyberpsycho-targets = Назначено целей: { $count }.
 cyberware-cyberpsycho-target-closed = [color=#FF6B00]Цель устранена: перегрев ненадолго спадает.[/color]
+cyberware-cyberpsycho-target-count = Захвачено целей: { $count }.

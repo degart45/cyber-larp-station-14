@@ -6,7 +6,8 @@
   [color=#00E5FF]нейронную нагрузку[/color]. Держитесь ниже предела, иначе нейроинтерфейс начнёт разрушаться.[/italic]
 
   ## Body zones / Зоны тела
-  A body has seven implant zones:
+  A body has eight implant zones:
+  - [color=#00E5FF]Head[/color] / Голова
   - [color=#00E5FF]Eyes[/color] / Глаза
   - [color=#00E5FF]Operating system[/color] / Операционная система
   - [color=#00E5FF]Circulatory system[/color] / Кровеносная система
@@ -50,14 +51,19 @@
   are full. [bold]Capsules:[/bold] 1 at poor quality, 2 at standard, 3 at high quality. The
   pacemaker rescues you from critical condition and gives a short adrenaline boost. The monowire
   whip activates instantly on one action press toward the cursor, with no second click; it lashes
-  up to 4 tiles away.
+  up to 5 tiles away with 4 charges and deals 28 stamina damage. Heat damage is 8 / 12 / 16 / 22
+  at poor, standard, high and overclocked quality. Cooldowns are 3 / 3 / 2.5 / 1.5 seconds and
+  recharge is 14 / 11.5 / 9 / 6 seconds.
   [italic]Бионасос хранит до трёх капсул препарата по 10u. Загрузите капсулу из препарата в руке,
   и насос впрыснет её при тяжёлом уроне. У каждого слота в окне статуса есть кнопки «Вставить»
   и «Извлечь»: при извлечении вы получите бутылочку [color=#00E5FF]ChemistryEmptyBottle01[/color]
   в свободную руку или на пол, если руки заняты. [bold]Капсулы:[/bold] 1 при низком качестве,
   2 при стандартном, 3 при высоком. Кардиостимулятор вытаскивает вас из критического состояния
   и даёт короткий прилив адреналина. Моноволоконный хлыст срабатывает мгновенно по одному
-  нажатию кнопки в сторону курсора, без второго клика; дальность до 4 тайлов.[/italic]
+  нажатию кнопки в сторону курсора, без второго клика; дальность до 5 тайлов, 4 заряда и
+  28 урона выносливости. Тепловой урон: 8 / 12 / 16 / 22 при плохом, обычном, высоком качестве
+  и при перегрузке. Перезарядка способности: 3 / 3 / 2.5 / 1.5 с, восстановление заряда:
+  14 / 11.5 / 9 / 6 с.[/italic]
 
   ### Eyes / Глаза
   <Box>
@@ -92,12 +98,39 @@
     <GuideEntityEmbed Entity="CyberwareRipperdoc" Caption="Military ripperdoc / Военный рипердок"/>
     <GuideEntityEmbed Entity="SyndicateMiniRipperdoc" Caption="Syndicate mini ripperdoc / Мини-риппердок Синдиката"/>
   </Box>
-  A civilian autodoc handles civilian implants of standard quality. A military ripperdoc installs
-  military chrome. The Syndicate mini ripperdoc is a one-use portable terminal: bolt it to the
-  floor, then use it once.
-  [italic]Гражданский автодок ставит гражданские импланты стандартного качества. Военный рипердок
-  ставит военный хром. Мини-риппердок Синдиката — одноразовый переносной терминал: прикрутите его
-  к полу и используйте один раз.[/italic]
+  Every chip gets a random quality at spawn: civilian chips are 45% poor, 45% standard and
+  10% high; military and R&D chips are 42% poor, 43% standard and 15% high; Syndicate, CentComm
+  and Blackwall chips are 35% poor, 35% standard and 30% high. Installation takes a 4.5 second
+  server DoAfter and breaks if the patient stands up or moves away. The chip keeps the quality
+  it has. A civilian autodoc has a 15% chance to worsen the chip by one step; the military
+  ripperdoc and the Syndicate mini ripperdoc never worsen it. The Syndicate mini ripperdoc is a
+  one-use portable terminal: bolt it to the floor, then use it once.
+  [italic]Каждый чип получает случайное качество при спавне: гражданские — 45% плохое, 45% обычное
+  и 10% высокое; военные и НИОКР — 42% плохое, 43% обычное и 15% высокое; Синдикат, Центком
+  и Заслон — 35% плохое, 35% обычное и 30% высокое. Установка занимает 4.5 секунды обычного
+  серверного DoAfter и прерывается, если пациент встал или отошёл. Чип сохраняет своё качество.
+  Гражданский автодок с шансом 15% ухудшает качество на одну ступень; военный риппердок и
+  мини-риппердок Синдиката не ухудшают его. Мини-риппердок Синдиката — одноразовый переносной
+  терминал: прикрутите его к полу и используйте один раз.[/italic]
+
+  ## Implant rework station / Аппарат перепайки имплантов
+  <Box>
+    <GuideEntityEmbed Entity="CyberwareReworkStation" Caption="Implant rework station / Аппарат перепайки имплантов"/>
+  </Box>
+  The rework station guarantees one quality step up. Insert a chip into its slot, load sheets
+  of steel, glass, silver, gold and solid plasma, then use the Upgrade implant verb. The
+  soldering DoAfter lasts 4 seconds, consumes the materials and raises the chip quality by one
+  step. A high quality chip cannot be upgraded further. Each station appears near the medbay or
+  science anchors on the station.
+  [italic]Аппарат перепайки гарантированно поднимает качество на одну ступень. Вставьте чип в слот,
+  загрузите листы стали, стекла, серебра, золота и твёрдой плазмы, затем выберите действие
+  «Улучшить имплант». Пайка занимает 4 секунды, списывает материалы и повышает качество чипа
+  на одну ступень. Чип высокого качества улучшить дальше нельзя. Один аппарат появляется на
+  станции рядом с медицинскими или научными якорями.[/italic]
+  - [color=#00E5FF]Civilian poor → standard / Гражданский: плохое → обычное:[/color] 5 steel + 3 glass / 5 стали + 3 стекла.
+  - [color=#00E5FF]Civilian standard → high / Гражданский: обычное → высокое:[/color] 5 steel + 2 silver + 2 gold / 5 стали + 2 серебра + 2 золота.
+  - [color=#FF6B00]Military, R&D and Syndicate poor → standard / Военный, НИОКР и Синдикат: плохое → обычное:[/color] 8 steel + 4 glass + 2 silver / 8 стали + 4 стекла + 2 серебра.
+  - [color=#FF6B00]Military, R&D and Syndicate standard → high / Военный, НИОКР и Синдикат: обычное → высокое:[/color] 8 steel + 3 gold + 1 solid plasma / 8 стали + 3 золота + 1 твёрдая плазма.
 
   ## Neuropozyne / Нейропозин
   <Box>
@@ -121,17 +154,19 @@
     [color=#FF3B30][bold]CRITICAL SYNAPSE FAILURE / КРИТИЧЕСКИЙ СБОЙ СИНАПСОВ[/bold][/color]
   </Box>
   A cyberpsycho gets a solo antagonist role, up to three kill targets and Overclocked stats on
-  every implant. The critical threshold rises to 160 total damage, and slow background overheat
-  deals [color=#FF3B30]0.8 Poison/s[/color] and stops at 100 total damage. A target counts as
-  closed only when it dies or is removed (not when it falls into critical condition). Each closed
-  target removes up to [color=#00E5FF]25 Poison[/color] from the cyberpsycho once and shows a
-  short notice. When all targets are closed, a coin flip either ends the psychosis or picks new
-  targets.
+  every implant. The critical threshold rises to 160 total damage. While the psychosis is active
+  the only damage is [color=#FF3B30]+0.8 Poison once per second[/color], clipped so total damage
+  never passes 100 HP; there are no knockdowns or stuns. Entering psychosis resets the overload
+  timer and stage. A target counts as closed only when it dies or is removed (not when it falls
+  into critical condition). Each closed target removes up to [color=#00E5FF]25 Poison[/color]
+  from the cyberpsycho once and shows a short notice. When all targets are closed, a coin flip
+  either ends the psychosis or picks new targets.
   [italic]Киберпсих получает роль одиночного антагониста, до трёх целей на убийство и
-  Overclocked-характеристики всех имплантов. Порог крита поднимается до 160 урона, а фоновый
-  перегрев наносит [color=#FF3B30]0.8 урона ядом в секунду[/color] и останавливается на 100
-  единицах общего урона. Цель считается закрытой только при смерти или удалении (падение в крит
-  не считается). Каждая закрытая цель один раз снимает с киберпсиха до
+  Overclocked-характеристики всех имплантов. Порог крита поднимается до 160 урона. Пока психоз
+  активен, единственный урон — [color=#FF3B30]+0.8 яда раз в секунду[/color], с обрезкой так,
+  чтобы суммарный урон не превышал 100 HP; падений и стана нет. При входе в психоз таймер и
+  стадия перегруза сбрасываются. Цель считается закрытой только при смерти или удалении
+  (падение в крит не считается). Каждая закрытая цель один раз снимает с киберпсиха до
   [color=#00E5FF]25 яда[/color] и показывает короткое уведомление. Когда все цели закрыты,
   монетка либо снимает психоз, либо выбирает новые цели.[/italic]
 
@@ -144,4 +179,106 @@
   и сразу проверяется, поэтому персонаж немедленно переходит в критическое состояние. Предел
   нейронной нагрузки навсегда падает до [color=#00E5FF]70%[/color], а скрытая метка исчезает
   с шансом 75%.[/italic]
+
+  ## Cyberdeck / Кибердека
+  <Box>
+    <GuideEntityEmbed Entity="CyberImplantCyberdeck" Caption="Netrunner cyberdeck / Кибердека нетраннера"/>
+  </Box>
+  A cyberdeck is a military head implant (18% neural load). Its owner sees the immaterial viral
+  AI Zaslon within 10 tiles as a red glitch silhouette, gets +35% resistance to AI hacks and
+  takeover, and runs two quickhacks: implant overload and remote hack. The AI's RAM is shown as
+  an alert in the right status panel for the AI and for the cyberdeck owner.
+  [italic]Кибердека — военный имплант в голову (18% нейронагрузки). Владелец видит нематериальный
+  вирусный ИИ Заслон в радиусе 10 тайлов как красный глитч-силуэт, получает +35% к сопротивлению
+  взлому и захвату и получает два скрипта: перегрев имплантов и удалённый взлом. RAM ИИ
+  показывается алертом в правой панели статусов у ИИ и у владельца кибердеки.[/italic]
+  - [color=#00E5FF]Implant overload / Перегрев имплантов:[/color] +25% temporary load for 15 seconds; above the limit without neuropozyne this starts destabilization. / +25% временной нагрузки на 15 с; выше предела без нейропозина запускает дестабилизацию.
+  - [color=#00E5FF]Remote hack / Удалённый взлом:[/color] unbolts and opens a closed door or closes an open one. On a human with implants it blocks implant abilities for 4.5 seconds. On Zaslon, its carrier body or a temporarily captured body it burns 25 RAM, slows for 4 seconds, makes it visible to everyone for 10 seconds and deals 1 structural damage; 5 hits destroy the network form. Inside a carrier body the counter is reset and does not grow. / снимает болты и открывает закрытую дверь или закрывает открытую. Человеку с имплантами блокирует способности имплантов на 4.5 с. По Заслону, телу носителя или временно захваченному телу сжигает 25 RAM, замедляет на 4 с, делает видимым всем на 10 с и наносит 1 структурный урон; 5 попаданий уничтожают сетевую форму. В теле носителя счётчик сбрасывается и не растёт.
+
+  ## Blackwall AI: Zaslon / Вирусный ИИ Заслон
+  Zaslon is a solo antagonist: an immaterial network entity that flies through walls. Normal
+  crew cannot see it. A cyberdeck wearer sees it within 10 tiles. Remote hack reveals it to
+  everyone around for 10 seconds. Every AI skill shows a black-red code clot to everyone around
+  for 2.5 seconds; Manifestation shows it for 6 seconds.
+  [italic]Заслон — одиночный антагонист: нематериальная сетевая сущность, летающая сквозь стены.
+  Обычный экипаж её не видит. Владелец кибердеки видит её в радиусе 10 тайлов. Удалённый взлом
+  демаскирует её для всех вокруг на 10 секунд. Любой навык ИИ показывает всем вокруг
+  чёрно-красный сгусток кода на 2.5 секунды; Манифестация показывает его на 6 секунд.[/italic]
+
+  ### AI levels and RAM / Уровни ИИ и RAM
+  - [color=#FF3B30]Level 1 / Уровень 1:[/color] start. RAM fills passively (2 per second, 0 to 100). / старт. RAM копится пассивно (2 в секунду, от 0 до 100).
+  - [color=#FF6B00]Level 2 / Уровень 2:[/color] evolve for 100 RAM; max RAM 200; unlocks temporary takeover. / эволюция за 100 RAM; максимум 200 RAM; открывает временный захват.
+  - [color=#FF3B30]Level 3 / Уровень 3:[/color] evolve for 200 RAM; max RAM 300; unlocks Incarnation. / эволюция за 200 RAM; максимум 300 RAM; открывает Воплощение.
+  Manifestation triples RAM regeneration for 10 seconds.
+  [italic]Манифестация утраивает регенерацию RAM на 10 секунд.[/italic]
+
+  ### Hacking / Взлом
+  Hack costs 6 RAM and has a 4 second cooldown. It works on the target under the cursor:
+  - [color=#00E5FF]Light / Лампа:[/color] breaks the bulb, +5 RAM, 60 s cooldown per lamp. / выбивает лампу, +5 RAM, КД 60 с на лампу.
+  - [color=#00E5FF]Door / Дверь:[/color] toggles bolts or opens/closes, +8 RAM, 30 s cooldown. / болты или открытие/закрытие, +8 RAM, КД 30 с.
+  - [color=#00E5FF]Console / Консоль:[/color] disables communications, R&D and cargo consoles for 55 s, +30 RAM, 90 s cooldown. / отключает консоли связи, НИОКР и Карго на 55 с, +30 RAM, КД 90 с.
+  - [color=#00E5FF]Autodoc, ripperdoc, dispenser / Автодок, риппердок, раздатчик:[/color] infects for 60 s, +25 RAM. An implant installed through an infected machine or dispensed by an infected vendor gets [color=#FF3B30]Blackwall infected[/color]: +8% neural load and a red examine line. / заражает на 60 с, +25 RAM. Имплант, установленный через заражённый аппарат или выданный заражённым раздатчиком, получает [color=#FF3B30]заражение Заслоном[/color]: +8% нейронагрузки и красную строку в осмотре.
+  - [color=#00E5FF]Implanted human / Человек с имплантами:[/color] locks implant abilities for 4.5 s. The chance grows with neural load and drops by 35% if the target has a cyberdeck. / блокирует способности имплантов на 4.5 с. Шанс растёт с нейронагрузкой и снижается на 35%, если у цели есть кибердека.
+
+  ### Blackwall breach / Взлом БСС
+  Blackwall breach is available at every level and costs 100 RAM. It opens a breach portal at
+  the AI's position. The portal has 60 HP at level 1, 110 HP at level 2 and 200 HP at level 3,
+  has a physical hitbox and can be destroyed by damage. It summons allied Blackwall robots:
+  - [color=#FF3B30]Level 1 / Уровень 1:[/color] 1 melee drone at once; 1 ranged shooter after 6 seconds. / 1 ближний дрон сразу; 1 дальний стрелок через 6 с.
+  - [color=#FF6B00]Level 2 / Уровень 2:[/color] 1 melee drone and 1 ranged shooter at once; after 10–15 seconds one more random robot (melee or ranged). / 1 ближний дрон и 1 дальний стрелок сразу; через 10–15 с ещё один случайный робот (ближний или дальний).
+  - [color=#FF3B30]Level 3 / Уровень 3:[/color] 2 melee drones and 2 elite shooters at once; after 15 seconds 1 melee drone and 1 ranged shooter. / 2 ближних дрона и 2 усиленных стрелка сразу; через 15 с ещё 1 ближний дрон и 1 дальний стрелок.
+  There are two robot kinds: a fast melee blade drone with an energy blade and a ranged or
+  enhanced shooter. The robots are allied to the AI and to its carrier.
+  [italic]Взлом БСС доступен на любом уровне и стоит 100 RAM. Он открывает разлом на позиции ИИ.
+  У разлома 60 HP на первом уровне, 110 HP на втором и 200 HP на третьем, есть физический
+  хитбокс, и его можно разрушить уроном. Разлом призывает союзных роботов Заслона:
+  на первом уровне — 1 ближний дрон сразу и 1 дальний стрелок через 6 с; на втором — 1 ближний
+  дрон и 1 дальний стрелок сразу, через 10–15 с ещё один случайный робот; на третьем — 2 ближних
+  дрона и 2 усиленных стрелка сразу, через 15 с ещё 1 ближний дрон и 1 дальний стрелок.
+  Роботы двух видов: быстрый ближний дрон с энергетическим клинком и дальний или усиленный
+  стрелок. Роботы союзны ИИ и его носителю.[/italic]
+
+  ### Takeover and incarnation / Захват и Воплощение
+  Temporary takeover costs 60 RAM, has a 45 second cooldown and works only at levels 1-2 outside
+  a carrier body. Success gives the AI player 25–35 seconds in the target body. The old owner
+  observes as a ghost, a glitch marker appears on the body, and no chip is installed. The body
+  burns for 1.5 Heat per second. Failure destabilizes the target; a host with the cyberpsychosis
+  mark gets full cyberpsychosis.
+  [italic]Временный захват стоит 60 RAM, КД 45 с и работает только на уровнях 1–2 вне тела
+  носителя. Успех даёт игроку-ИИ 25–35 секунд в теле цели. Прежний владелец наблюдает
+  призраком, на теле появляется глитч-маркер, чип не вставляется. Тело получает 1.5 ед. тепла
+  в секунду. Провал усиливает дестабилизацию; меченый носитель получает полный киберпсихоз.[/italic]
+  At level 3, Incarnation costs 80 RAM. It targets only a dead body with implants, a body without
+  a live player with implants, or a living host that already has the
+  [color=#FF3B30]Blackwall core chip[/color] installed. A living human without the chip cannot be
+  taken. A dead body is raised with the critical threshold set to 160 HP. The core chip is
+  installed into the operating system slot, the old owner's mind becomes a ghost, and the AI
+  controls the body permanently: no overheat, critical threshold 160 damage, and all implant
+  stats are overclocked. The AI has no separate silhouette while in the carrier.
+  [italic]На третьем уровне Воплощение стоит 80 RAM. Оно выбирает только мёртвое тело с
+  имплантами, тело без живого игрока с имплантами или живого носителя, у которого уже стоит
+  [color=#FF3B30]чип ядра Заслона[/color]. Живого человека без чипа оно не захватывает. Мёртвое
+  тело поднимается с порогом крита 160 HP. Чип ядра ставится в операционную систему, сознание
+  прежнего владельца становится призраком, а ИИ получает тело навсегда: нет перегрева, порог
+  крита 160 урона, все характеристики имплантов переведены в перегрузку. В теле носителя ИИ
+  не рисуется отдельным силуэтом.[/italic]
+
+  ### Threat levels and counterplay / Уровни угрозы и противодействие
+  - [color=#00E5FF]Level 1:[/color] lights, doors, consoles, infected machines and the weak Blackwall breach (60 HP portal). / лампы, двери, консоли, заражённые аппараты и слабый Взлом БСС (разлом на 60 HP).
+  - [color=#FF6B00]Level 2:[/color] temporary takeover of implanted humans and a medium breach (110 HP portal). / временный захват людей с имплантами и средний разлом (110 HP).
+  - [color=#FF3B30]Level 3 carrier:[/color] permanent body, overclocked chrome, Incarnation and the full breach (200 HP portal, 2 melee drones and 2 elite shooters). / постоянное тело, перегруженный хром, Воплощение и полный разлом (200 HP, 2 ближних дрона и 2 усиленных стрелка).
+  Counterplay: a cyberdeck wearer can use remote hack repeatedly to burn the AI's RAM and deal
+  structural damage. Five hits destroy the network form; inside a carrier body the counter is
+  reset and does not grow. Killing the carrier body expels the AI to a weakened level 1 form and
+  returns the original owner's mind to the body. Extract the core chip at a military ripperdoc
+  (or through surgery) to finish it, then revive the original owner in medbay. An infected
+  implant keeps its mark through extraction and reinstallation, so infected chrome should be
+  replaced.
+  [italic]Противодействие: владелец кибердеки может многократно применять удалённый взлом,
+  сжигая RAM ИИ и нанося структурный урон. Пять попаданий уничтожают сетевую форму; в теле
+  носителя счётчик сбрасывается и не растёт. Убийство тела носителя изгоняет ИИ в ослабленную
+  форму первого уровня и возвращает сознание прежнего владельца в тело. Извлеките чип ядра на
+  военном риппердоке (или операцией), чтобы добить ИИ, затем воскресите прежнего владельца в
+  медбее. Заражённый имплант сохраняет метку при извлечении и пересадке, поэтому заражённый хром
+  лучше заменить.[/italic]
 </Document>

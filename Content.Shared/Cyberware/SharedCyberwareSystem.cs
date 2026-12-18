@@ -3,6 +3,7 @@ using Content.Shared.Access.Systems;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Cyberware.Components;
 using Content.Shared.Emag.Systems;
+using Content.Shared.Examine;
 using Content.Shared.Popups;
 using Content.Shared.UserInterface;
 using Robust.Shared.Containers;
@@ -24,10 +25,20 @@ public abstract partial class SharedCyberwareSystem : EntitySystem
     {
         base.Initialize();
 
+        SubscribeLocalEvent<CyberImplantComponent, ExaminedEvent>(OnImplantExamined);
         SubscribeLocalEvent<CyberwareContainerComponent, ComponentInit>(OnContainerInit);
         SubscribeLocalEvent<CyberwareContainerComponent, ComponentShutdown>(OnContainerShutdown);
         SubscribeLocalEvent<CyberwareConsoleComponent, GotEmaggedEvent>(OnConsoleEmagged);
         SubscribeLocalEvent<CyberwareConsoleComponent, ActivatableUIOpenAttemptEvent>(OnConsoleOpenAttempt);
+    }
+
+    private void OnImplantExamined(Entity<CyberImplantComponent> ent, ref ExaminedEvent args)
+    {
+        if (!args.IsInDetailsRange)
+            return;
+
+        args.PushMarkup(Loc.GetString("cyberware-implant-examine-quality",
+            ("quality", Loc.GetString(ent.Comp.Quality.LocKey()))));
     }
 
     private void OnContainerInit(Entity<CyberwareContainerComponent> ent, ref ComponentInit args)
@@ -224,12 +235,23 @@ public abstract partial class SharedCyberwareSystem : EntitySystem
 
         foreach (var net in ent.Comp.Slots.Values)
         {
-            if (TryComp<CyberImplantComponent>(GetEntity(net), out var implant))
-                load += GetLoad(implant);
+            var implantUid = GetEntity(net);
+
+            if (!TryComp<CyberImplantComponent>(implantUid, out var implant))
+                continue;
+
+            var implantLoad = GetLoad(implant);
+
+            // A Blackwall infected implant adds 8% neural load.
+            if (TryComp<BlackwallInfectedImplantComponent>(implantUid, out var infected))
+                implantLoad *= infected.LoadMultiplier;
+
+            load += implantLoad;
         }
 
-        // A cyberpsycho keeps every implant in the overclocked range until rehabilitation.
+        // A cyberpsycho and a Blackwall carrier keep every implant in the overclocked range.
         ent.Comp.CurrentLoad = HasComp<ActiveCyberpsychoComponent>(ent.Owner)
+            || HasComp<BlackwallCarrierComponent>(ent.Owner)
             ? MathF.Max(load, ent.Comp.MaxNeuralLoad)
             : load;
         Dirty(ent.Owner, ent.Comp);

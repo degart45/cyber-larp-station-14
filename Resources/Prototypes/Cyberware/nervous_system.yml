@@ -5,24 +5,23 @@
   parent: BaseCyberImplant
   id: CyberImplantReflexDodger
   name: reflex dodger implant
-  description: A military nervous system implant. It side-steps the body around the cursor and leaves blue afterimages.
+  description: A military nervous system implant. It dives toward the cursor and leaves blue afterimages.
   components:
   - type: Sprite
     sprite: Objects/Misc/cyberware.rsi
-    state: implant_mil
+    state: implant_reflex_dodger
   - type: Item
     size: Tiny
   - type: CyberImplant
     slotZone: NervousSystem
     tier: Military
     baseNeuralLoad: 12
-    quality: Standard
   - type: CyberImplantReflexDodger
     distance: 3
     highDistance: 3.5
     overclockedDistance: 3.5
     duration: 0.22
-    iframeDuration: 0.45
+    iframeDuration: 0.65
     ghostCount: 5
     poorCooldown: 5
     standardCooldown: 3.5
@@ -38,14 +37,13 @@
   components:
   - type: Sprite
     sprite: Objects/Misc/cyberware.rsi
-    state: implant_mil
+    state: implant_kerenzikov
   - type: Item
     size: Tiny
   - type: CyberImplant
     slotZone: NervousSystem
     tier: Military
     baseNeuralLoad: 18
-    quality: Standard
   - type: CyberImplantKerenzikov
     duration: 3.5
     cooldown: 16
@@ -62,7 +60,7 @@
   parent: BaseAction
   id: ActionCyberReflexDodge
   name: reflex dodge
-  description: Side-step around the cursor.
+  description: Dive toward the cursor.
   components:
   - type: Action
     itemIconStyle: NoItem

@@ -26,6 +26,6 @@
   - type: Sprite
     sprite: Objects/Misc/cyberware.rsi
     layers:
-    - state: implant_sandevistan
+    - state: implant_sandevistan_centcom
   - type: InstantAction
     event: !type:CyberwareSandevistanActionEvent

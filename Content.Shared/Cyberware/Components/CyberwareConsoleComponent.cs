@@ -1,5 +1,7 @@
+using Content.Shared.DoAfter;
 using Robust.Shared.GameObjects;
 using Robust.Shared.GameStates;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared.Cyberware.Components;
 
@@ -24,12 +26,6 @@ public sealed partial class CyberwareConsoleComponent : Component
     public bool StandardOnly = true;
 
     /// <summary>
-    /// If true, install and extract run the ring skill check instead of finishing at once.
-    /// </summary>
-    [DataField]
-    public bool RequiresSkillcheck;
-
-    /// <summary>
     /// If true, opening the terminal needs Security, Research or Medical access, or an Emag.
     /// </summary>
     [DataField]
@@ -38,11 +34,17 @@ public sealed partial class CyberwareConsoleComponent : Component
     [DataField]
     public LocId AccessDeniedMessage = "cyberware-console-access-denied";
 
+    /// <summary>
+    /// Server DoAfter duration for install and extract procedures in seconds.
+    /// </summary>
     [DataField]
-    public float InstallTime = 2f;
+    public float ProcedureTime = 4.5f;
 
+    /// <summary>
+    /// Chance that the installed chip loses one quality step. Used by the makeshift autodoc.
+    /// </summary>
     [DataField]
-    public float ExtractTime = 3f;
+    public float DegradeChance;
 
     /// <summary>
     /// Implant source selected in the terminal UI.
@@ -61,4 +63,26 @@ public sealed partial class CyberwareConsoleComponent : Component
     /// </summary>
     [ViewVariables]
     public CyberwareOperation? ActiveOperation;
+}
+
+/// <summary>
+/// One install or extract procedure running on a ripperdoc terminal.
+/// </summary>
+public sealed class CyberwareOperation
+{
+    public DoAfterId? DoAfterId;
+    public EntityUid Operator;
+    public EntityUid Patient;
+    public EntityUid? Implant;
+    public CyberwareZone Zone;
+    public CyberwareOperationKind Kind;
+}
+
+/// <summary>
+/// Kind of procedure running on a ripperdoc terminal.
+/// </summary>
+public enum CyberwareOperationKind
+{
+    Install,
+    Extract,
 }

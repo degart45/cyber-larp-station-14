@@ -7,6 +7,7 @@ using Robust.Client.GameObjects;
 using Robust.Client.Graphics;
 using Robust.Client.Player;
 using Robust.Client.ResourceManagement;
+using Robust.Client.UserInterface;
 using Robust.Shared.Enums;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Maths;
@@ -48,6 +49,8 @@ public sealed partial class CyberwareDashVisualsSystem : EntitySystem
         public TimeSpan Start;
         public TimeSpan Duration;
         public int NextIndex;
+        public Vector2 Direction;
+        public float Distance;
     }
 
     private readonly List<Ghost> _ghosts = new();
@@ -97,6 +100,8 @@ public sealed partial class CyberwareDashVisualsSystem : EntitySystem
             Duration = duration,
             // The first silhouette is spawned below at the press position.
             NextIndex = 1,
+            Direction = ent.Comp.Direction,
+            Distance = ent.Comp.Distance,
         };
 
         _dodgeTrails[ent.Owner] = trail;
@@ -130,9 +135,12 @@ public sealed partial class CyberwareDashVisualsSystem : EntitySystem
             var elapsed = (float) (now - trail.Start).TotalSeconds;
 
             while (trail.NextIndex < DodgeTrailFractions.Length
-                   && elapsed >= trail.Duration.TotalSeconds * DodgeTrailFractions[trail.NextIndex])
+                   && elapsed >= trail.Duration.TotalSeconds * trail.NextIndex / DodgeTrailFractions.Length)
             {
-                SpawnGhost(owner, DodgeTrail[trail.NextIndex % DodgeTrail.Length], xform, Vector2.Zero);
+                // Silhouettes trail behind along the dash direction.
+                var progress = (float) trail.NextIndex / DodgeTrailFractions.Length;
+                var offset = trail.Direction * (trail.Distance * progress);
+                SpawnGhost(owner, DodgeTrail[trail.NextIndex % DodgeTrail.Length], xform, offset);
                 trail.NextIndex++;
             }
 
@@ -207,7 +215,9 @@ public sealed partial class NeuroOverloadOverlay : Overlay
         if (local == null)
             return;
 
-        var stage = _entManager.TryGetComponent<NeuroOverloadComponent>(local.Value, out var overload) ? overload.Stage : 0;
+        var stage = _entManager.TryGetComponent<NeuroOverloadComponent>(local.Value, out var overload)
+            ? NeuroOverloadComponent.GetVisualStage(local.Value, overload, _entManager)
+            : 0;
         var psycho = _entManager.HasComponent<ActiveCyberpsychoComponent>(local.Value);
 
         if (stage < 2 && !psycho)
@@ -241,7 +251,7 @@ public sealed partial class CyberpsychoHudOverlay : Overlay
 {
     private static readonly Color Red = Color.FromHex("#FF3B30");
     private const float TextSize = 22f;
-    private const float TopMargin = 24f;
+    private const float TopMargin = 52f;
 
     [Dependency] private IEntityManager _entManager = default!;
     [Dependency] private IPlayerManager _player = default!;
@@ -270,9 +280,10 @@ public sealed partial class CyberpsychoHudOverlay : Overlay
         var bounds = args.ViewportBounds;
         var handle = args.ScreenHandle;
         var dimensions = handle.GetDimensions(_font, _text, 1f);
+        var uiScale = (args.ViewportControl as Control)?.UIScale ?? 1f;
         var position = new Vector2(
             (bounds.Left + bounds.Right) / 2f - dimensions.X / 2f,
-            bounds.Top + TopMargin);
+            bounds.Top + TopMargin * uiScale);
 
         handle.DrawString(_font, position, _text, 1f, Red, TextOutline.Default);
     }

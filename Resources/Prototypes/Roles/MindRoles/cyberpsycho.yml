@@ -8,3 +8,6 @@
   - type: MindRole
     antagPrototype: Cyberpsycho
     roleType: SoloAntagonist
+    exclusiveAntag: true
+  - type: RoleBriefing
+    briefing: cyberware-cyberpsycho-briefing

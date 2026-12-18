@@ -1,0 +1,324 @@
+# CyberLarp: the Blackwall viral AI "Zaslon" antagonist, its actions, effects, core chip and robots.
+
+- type: entity
+  parent: [ Incorporeal, BaseMob ]
+  id: MobBlackwallAI
+  name: Blackwall AI
+  description: An immaterial viral intelligence from beyond the Blackwall.
+  categories: [ HideSpawnMenu ]
+  components:
+  # Visible to observers, the AI itself and netrunners; normal eyes do not see it.
+  # The cyberdeck overlay also draws the red glitch silhouette for its wearer.
+  - type: Visibility
+    layer: 2
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Sprite
+    noRot: true
+    overrideContainerOcclusion: true
+    drawdepth: Ghosts
+    sprite: Cyberware/blackwall.rsi
+    state: ai
+    color: "#FF2030"
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Input
+    context: "ghost"
+  - type: Eye
+    drawFov: false
+    visMask:
+    - Normal
+    - Ghost
+  - type: ContentEye
+    maxZoom: 1.44,1.44
+  - type: Examiner
+    skipChecks: true
+  - type: MindContainer
+  - type: Actions
+  - type: NpcFactionMember
+    factions:
+    - Blackwall
+  - type: ViralAi
+    level: 1
+    stability: 100
+    maxStability: 100
+    ram: 0
+    maxRam: 100
+    passiveRegen: 2
+
+- type: entity
+  id: AlertBlackwallRamView
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Interface/Alerts/generic_counter.rsi
+    layers:
+    - map: [ "1" ]
+      state: "0"
+      color: "#FF2030"
+    - map: [ "10" ]
+      state: "0"
+      color: "#FF2030"
+    - map: [ "100" ]
+      state: "0"
+      color: "#FF2030"
+  - type: GenericCounterAlert
+    glyphWidth: 8
+    centerGlyph: true
+    hideLeadingZeroes: true
+    alertSize: 32,32
+    digitKeys:
+    - "1"
+    - "10"
+    - "100"
+
+- type: entity
+  parent: BaseCyberImplant
+  id: BlackwallCoreChip
+  name: Blackwall core chip
+  description: "A military operating system chip that hosts the Blackwall AI. Extract it at a military ripperdoc to free the body."
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/cyberware.rsi
+    state: implant_core_chip
+    color: "#FF2030"
+  - type: Item
+    size: Tiny
+  - type: CyberImplant
+    slotZone: OperatingSystem
+    tier: Military
+    baseNeuralLoad: 0
+    quality: High
+    qualityFixed: true
+  - type: BlackwallCoreChip
+
+# Actions
+
+- type: entity
+  parent: BaseAction
+  id: ActionBlackwallHack
+  name: Blackwall hack
+  description: "Contextual hack: lights and machines pay RAM; doors no longer pay RAM; living players take burn damage and lose implant abilities; R&D server, comms/ID consoles, telecom servers and APCs are channeled for RAM while Zaslon stays vulnerable. Press again or move away to stop."
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 4
+  - type: Sprite
+    sprite: Cyberware/actions/blackwall_hack.rsi
+    layers:
+    - state: icon
+  - type: TargetAction
+    range: 7
+    checkCanAccess: false
+    checkCanSee: false
+  - type: EntityTargetAction
+    event: !type:BlackwallHackActionEvent
+    canTargetSelf: false
+
+- type: entity
+  parent: BaseAction
+  id: ActionBlackwallTakeover
+  name: temporary takeover
+  description: "Take full control of a living player for 5/10/15 seconds at level 1/2/3. Costs 60 RAM. Cooldown 60 seconds. The victim stays in the body as a pinned observer and can only speak."
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 60
+  - type: Sprite
+    sprite: Cyberware/actions/blackwall_takeover.rsi
+    layers:
+    - state: icon
+  - type: TargetAction
+    range: 4
+    checkCanAccess: false
+    checkCanSee: false
+  - type: EntityTargetAction
+    event: !type:BlackwallTakeoverActionEvent
+    canTargetSelf: false
+
+- type: entity
+  parent: BaseAction
+  id: ActionBlackwallManifest
+  name: manifestation
+  description: "Show yourself as a black-red code clot to everyone around for 6 seconds and triple your RAM regeneration for 10 seconds."
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 25
+  - type: Sprite
+    sprite: Cyberware/actions/blackwall_manifest.rsi
+    layers:
+    - state: icon
+  - type: InstantAction
+    event: !type:BlackwallManifestActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionBlackwallEvolve
+  name: evolve
+  description: "Level 1 to 2 at 100 RAM, level 2 to 3 at 200 RAM. Level 3 unlocks Incarnation."
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 1
+  - type: Sprite
+    sprite: Cyberware/actions/blackwall_evolve.rsi
+    layers:
+    - state: icon
+  - type: InstantAction
+    event: !type:BlackwallEvolveActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionBlackwallIncarnate
+  name: incarnation
+  description: "Level 3 only. Permanently incarnate into a dead or soulless body with implants, or a living host with the core chip installed. Installs the core chip into the operating system slot."
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 60
+  - type: Sprite
+    sprite: Cyberware/actions/blackwall_incarnate.rsi
+    layers:
+    - state: icon
+  - type: TargetAction
+    range: 4
+    checkCanAccess: false
+    checkCanSee: false
+  - type: EntityTargetAction
+    event: !type:BlackwallIncarnateActionEvent
+    canTargetSelf: false
+
+- type: entity
+  parent: BaseAction
+  id: ActionBlackwallBreach
+  name: Blackwall breach
+  description: "Any level. Open a breach portal: level 1 is weak (60 HP, 1 melee then 1 ranged), level 2 is medium (110 HP, 1 melee + 1 ranged and one more after 10-15 s), level 3 is full (200 HP, 2 melee + 2 elite ranged and 1 of each after 15 s). Costs 100 RAM."
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 90
+  - type: Sprite
+    sprite: Cyberware/actions/blackwall_breach.rsi
+    layers:
+    - state: icon
+  - type: InstantAction
+    event: !type:BlackwallBreachActionEvent
+
+# Visual effects and robots
+
+- type: entity
+  id: EffectBlackwallClot
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: Cyberware/blackwall.rsi
+    state: clot
+    drawdepth: Ghosts
+  - type: PointLight
+    color: "#FF2030"
+    energy: 3
+    radius: 3
+  - type: TimedDespawn
+    lifetime: 2.5
+
+- type: entity
+  id: EffectBlackwallManifest
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: Cyberware/blackwall.rsi
+    state: clot
+    drawdepth: Ghosts
+  - type: PointLight
+    color: "#FF2030"
+    energy: 5
+    radius: 4
+  - type: TimedDespawn
+    lifetime: 6
+
+- type: entity
+  id: EffectBlackwallPortal
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.6
+        density: 50
+        layer:
+        - BulletImpassable
+        hard: false
+  - type: Sprite
+    noRot: true
+    sprite: Cyberware/blackwall.rsi
+    state: portal
+    drawdepth: Ghosts
+  - type: PointLight
+    color: "#FF2030"
+    energy: 8
+    radius: 6
+  - type: TimedDespawn
+    lifetime: 20
+  - type: Damageable
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: BlackwallBreachPortal
+
+- type: entity
+  id: EffectBlackwallReveal
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: Cyberware/blackwall.rsi
+    state: ai
+    drawdepth: Ghosts
+    color: "#FF2030"
+  - type: PointLight
+    color: "#FF2030"
+    energy: 5
+    radius: 5
+  - type: TimedDespawn
+    lifetime: 12
+
+- type: entity
+  id: EffectBlackwallTakeover
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: Cyberware/blackwall.rsi
+    state: clot
+    drawdepth: OverMobs
+    color: "#FF2030"
+  - type: PointLight
+    color: "#FF2030"
+    energy: 3
+    radius: 3
+
+- type: entity
+  id: EffectBlackwallChipMarker
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: Cyberware/blackwall.rsi
+    state: clot
+    drawdepth: OverMobs
+    color: "#00FF9D"
+  # Ghost visibility layer: only the AI in its own network form (and observers) can see it.
+  - type: Visibility
+    layer: 2
+

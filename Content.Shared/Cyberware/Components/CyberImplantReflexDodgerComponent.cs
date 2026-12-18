@@ -3,7 +3,7 @@ using Robust.Shared.GameObjects;
 namespace Content.Shared.Cyberware.Components;
 
 /// <summary>
-/// Reflex dodger: a military nervous system implant that side-steps the owner around the cursor.
+/// Reflex dodger: a military nervous system implant that dives the owner toward the cursor.
 /// </summary>
 [RegisterComponent]
 public sealed partial class CyberImplantReflexDodgerComponent : Component
@@ -26,7 +26,7 @@ public sealed partial class CyberImplantReflexDodgerComponent : Component
 
     /// <summary>How long projectiles and melee attacks are ignored.</summary>
     [DataField]
-    public float IframeDuration = 0.45f;
+    public float IframeDuration = 0.65f;
 
     /// <summary>How many afterimages the client leaves behind.</summary>
     [DataField]

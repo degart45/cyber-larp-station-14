@@ -35,7 +35,6 @@ public sealed partial class SubdermalArmorSystem : EntitySystem
         // component-scoped subscription for this event.
         SubscribeLocalEvent<CyberwareChangedEvent>(OnCyberwareChanged);
 
-        SubscribeLocalEvent<CyberwareContainerComponent, RefreshMovementSpeedModifiersEvent>(OnRefreshSpeed);
         SubscribeLocalEvent<CyberwareContainerComponent, DamageModifyEvent>(OnDamageModify);
     }
 
@@ -76,7 +75,11 @@ public sealed partial class SubdermalArmorSystem : EntitySystem
         _movement.RefreshMovementSpeedModifiers(ev.Patient);
     }
 
-    private void OnRefreshSpeed(Entity<CyberwareContainerComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
+    /// <summary>
+    /// Applies the armor speed penalty. Called from <see cref="CyberLeapSystem"/> so only one
+    /// system subscribes to the container speed event.
+    /// </summary>
+    public void ModifySpeed(Entity<CyberwareContainerComponent> ent, ref RefreshMovementSpeedModifiersEvent args)
     {
         if (!TryGetImplant(ent.Comp, out var armor, out var quality, out var overclocked))
             return;

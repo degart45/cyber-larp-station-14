@@ -13,3 +13,13 @@ cyberware-monowire-charges = Monowire charges: { $charges }/{ $max }
 cyberware-monowire-too-far = That point is too far.
 
 cyberware-thermal-active = Thermal optics online.
+
+cyberdeck-out-of-range = The target is too far away.
+cyberdeck-overload-no-target = Pick a human with installed implants.
+cyberdeck-overload-no-implants = The target has no installed implants.
+cyberdeck-overload-applied = Implant overload started.
+cyberdeck-overload-destabilized = Load exceeded: the neural interface starts to destabilize.
+cyberdeck-hack-invalid = This target cannot be hacked.
+cyberdeck-hack-door = Remote door hack done.
+cyberdeck-hack-locked = Remote hack: the target's implant abilities are disabled.
+cyberdeck-hack-ai = Remote hack: AI RAM burned, slowed, exposed and structurally damaged.

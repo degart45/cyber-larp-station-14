@@ -120,6 +120,9 @@ public sealed partial class KerenzikovSystem : EntitySystem
 
         args.Handled = true;
 
+        if (HasComp<CyberwareAbilitiesLockedComponent>(ent.Owner))
+            return;
+
         if (HasComp<ActiveKerenzikovComponent>(ent.Owner) || !_mobState.IsAlive(ent.Owner))
             return;
 

@@ -1,4 +1,3 @@
-using System.Diagnostics.CodeAnalysis;
 using Content.Shared.Body.Systems;
 using Content.Shared.Buckle.Components;
 using Content.Shared.Containers.ItemSlots;
@@ -6,6 +5,7 @@ using Content.Shared.Cyberware;
 using Content.Shared.Cyberware.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Systems;
+using Content.Shared.DoAfter;
 using Content.Shared.Emag.Components;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Interaction;
@@ -16,47 +16,23 @@ using Robust.Server.Audio;
 using Robust.Server.GameObjects;
 using Robust.Shared.GameObjects;
 using Robust.Shared.IoC;
-using Robust.Shared.Player;
+using Robust.Shared.Random;
+using Robust.Shared.Serialization;
 
 namespace Content.Server.Cyberware;
 
 /// <summary>
 /// Ripperdoc terminal: patient checks, implant source selection, install and extract.
-/// Every procedure runs the ring skill check for the operator; each miss hurts the patient
-/// at once, and the total miss count sets the quality of an installed chip.
+/// Every procedure runs as a server DoAfter. The chip keeps the quality rolled at spawn.
 /// </summary>
 public sealed partial class CyberwareConsoleSystem : EntitySystem
 {
-    /// <summary>Checks in one series for a civilian chip.</summary>
-    private const int CivilianChecks = 5;
-
-    /// <summary>Checks in one series for a military chip.</summary>
-    private const int MilitaryChecks = 7;
-
-    /// <summary>Needle speed for a civilian chip: 0.5 rad/s (period ~12.57s).</summary>
-    private const float CivilianAngularSpeed = 28.6467f;
-
-    /// <summary>Needle speed for a military chip: ~0.617 rad/s (period ~10.19s).</summary>
-    private const float MilitaryAngularSpeed = 35.3323f;
-
-    private const float BaseSuccessArc = 47f;
-
-    /// <summary>Self surgery is harder: narrower arc and a faster needle.</summary>
-    private const float SelfArcMultiplier = 0.7f;
-    private const float SelfSpeedMultiplier = 1.10f;
-
-    /// <summary>Damage of a botched step.</summary>
-    private const float InstallMissSlash = 5f;
-    private const float InstallMissShock = 5f;
-    private const float ExtractMissSlash = 12f;
-
     /// <summary>Damage when the procedure is aborted mid-way.</summary>
     private const float AbortDamage = 15f;
 
     /// <summary>Every extraction cuts the patient, even a clean one.</summary>
     private const float ExtractBaseDamage = 10f;
     private const float ExtractBaseBleed = 1.5f;
-    private const float ExtractBleedPerMiss = 0.5f;
 
     private const string SparkSound = "/Audio/Effects/sparks4.ogg";
 
@@ -69,6 +45,8 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
     [Dependency] private DamageableSystem _damageable = default!;
     [Dependency] private BloodstreamSystem _bloodstream = default!;
     [Dependency] private AudioSystem _audio = default!;
+    [Dependency] private SharedDoAfterSystem _doAfter = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     public override void Initialize()
     {
@@ -78,10 +56,7 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
         SubscribeLocalEvent<CyberwareConsoleComponent, UnstrappedEvent>(OnUnstrapped);
         SubscribeLocalEvent<CyberwareConsoleComponent, InteractUsingEvent>(OnInteractUsing);
         SubscribeLocalEvent<CyberwareConsoleComponent, PowerChangedEvent>(OnPowerChanged);
-
-        SubscribeNetworkEvent<CyberwareSkillcheckMissMessage>(OnSkillcheckMiss);
-        SubscribeNetworkEvent<CyberwareSkillcheckCompleteMessage>(OnSkillcheckComplete);
-        SubscribeNetworkEvent<CyberwareCancelSkillcheckMessage>(OnSkillcheckCancel);
+        SubscribeLocalEvent<CyberwareConsoleComponent, CyberwareProcedureDoAfterEvent>(OnProcedureDoAfter);
 
         Subs.BuiEvents<CyberwareConsoleComponent>(CyberwareConsoleUiKey.Key, subs =>
         {
@@ -94,10 +69,6 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
         });
     }
 
-    /// <summary>
-    /// A patient strapped to the table gets the terminal opened for them. The patient only
-    /// looks at the panel: every install or extract action checks the access again.
-    /// </summary>
     private void OnStrapped(Entity<CyberwareConsoleComponent> ent, ref StrappedEvent args)
     {
         var patient = args.Buckle.Owner;
@@ -108,12 +79,8 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
         _ui.TryOpenUi(ent.Owner, CyberwareConsoleUiKey.Key, patient);
     }
 
-    /// <summary>
-    /// Standing up aborts the procedure and keeps the panel open.
-    /// </summary>
     private void OnUnstrapped(Entity<CyberwareConsoleComponent> ent, ref UnstrappedEvent args)
     {
-        // A machine that is being deleted, for example at round end, does not hurt the patient.
         if (!TerminatingOrDeleted(ent.Owner)
             && ent.Comp.ActiveOperation is { } operation
             && operation.Patient == args.Buckle.Owner)
@@ -124,9 +91,6 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
         UpdateUi(ent);
     }
 
-    /// <summary>
-    /// Losing power in the middle of a procedure wrecks it.
-    /// </summary>
     private void OnPowerChanged(Entity<CyberwareConsoleComponent> ent, ref PowerChangedEvent args)
     {
         if (args.Powered)
@@ -136,9 +100,6 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
             AbortOperation(ent, operation);
     }
 
-    /// <summary>
-    /// Clicking the table with an implant in hand loads it into the device slot.
-    /// </summary>
     private void OnInteractUsing(Entity<CyberwareConsoleComponent> ent, ref InteractUsingEvent args)
     {
         if (args.Handled || !HasComp<CyberImplantComponent>(args.Used))
@@ -190,7 +151,6 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
 
     private void OnClosed(Entity<CyberwareConsoleComponent> ent, ref BoundUIClosedEvent args)
     {
-        // The operator walked away from the terminal: the procedure is abandoned.
         if (ent.Comp.ActiveOperation is { } operation && operation.Operator == args.Actor)
             AbortOperation(ent, operation);
 
@@ -235,7 +195,7 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
             return;
         }
 
-        StartOperation(ent, args.Actor, patient, implant, implantComp.SlotZone, CyberwareOperationKind.Install, implantComp.Tier);
+        StartOperation(ent, args.Actor, patient, implant, implantComp.SlotZone, CyberwareOperationKind.Install);
     }
 
     private void OnExtract(Entity<CyberwareConsoleComponent> ent, ref CyberwareExtractMessage args)
@@ -265,7 +225,6 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
             return;
         }
 
-        // A spine integrated chip cannot be pulled out of a living patient.
         if (TryComp<CyberImplantSandevistanComponent>(implant, out var sandevistan)
             && sandevistan.CannotExtractAlive
             && !_mobState.IsDead(patient))
@@ -274,21 +233,16 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
             return;
         }
 
-        StartOperation(ent, args.Actor, patient, implant, args.Zone, CyberwareOperationKind.Extract, implantComp.Tier);
+        StartOperation(ent, args.Actor, patient, implant, args.Zone, CyberwareOperationKind.Extract);
     }
 
-    /// <summary>
-    /// Locks the device and starts the skill check series for the operator only.
-    /// Devices without the skill check finish at once.
-    /// </summary>
     private void StartOperation(
         Entity<CyberwareConsoleComponent> ent,
         EntityUid user,
         EntityUid patient,
         EntityUid implant,
         CyberwareZone zone,
-        CyberwareOperationKind kind,
-        CyberwareTier tier)
+        CyberwareOperationKind kind)
     {
         if (ent.Comp.ActiveOperation != null)
         {
@@ -303,124 +257,66 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
             Implant = implant,
             Zone = zone,
             Kind = kind,
-            TotalChecks = tier == CyberwareTier.Military ? MilitaryChecks : CivilianChecks,
         };
-
-        if (!ent.Comp.RequiresSkillcheck)
-        {
-            FinishOperation(ent, operation, 0);
-            return;
-        }
 
         ent.Comp.ActiveOperation = operation;
         ent.Comp.CurrentUser = user;
         UpdateUi(ent);
 
-        var selfOperation = operation.Operator == operation.Patient;
-        var baseSpeed = tier == CyberwareTier.Military ? MilitaryAngularSpeed : CivilianAngularSpeed;
-        var speed = baseSpeed * (selfOperation ? SelfSpeedMultiplier : 1f);
-        var arc = BaseSuccessArc * (selfOperation ? SelfArcMultiplier : 1f);
+        var doAfter = new DoAfterArgs(
+            EntityManager,
+            operation.Operator,
+            ent.Comp.ProcedureTime,
+            new CyberwareProcedureDoAfterEvent(),
+            ent.Owner,
+            target: operation.Patient,
+            used: ent.Owner)
+        {
+            BreakOnMove = true,
+            BreakOnDamage = true,
+            NeedHand = false,
+            DistanceThreshold = 1.8f,
+            RequireCanInteract = true,
+        };
 
-        RaiseNetworkEvent(
-            new CyberwareStartSkillcheckMessage(
-                GetNetEntity(ent.Owner),
-                operation.TotalChecks,
-                selfOperation,
-                speed,
-                arc,
-                operation.Kind,
-                operation.Zone),
-            user);
-    }
-
-    private void OnSkillcheckMiss(CyberwareSkillcheckMissMessage msg, EntitySessionEventArgs args)
-    {
-        if (!TryGetOperatorOperation(msg.Console, args.SenderSession, out var ent, out var operation))
+        if (!_doAfter.TryStartDoAfter(doAfter, out var doAfterId))
+        {
+            ent.Comp.ActiveOperation = null;
+            UpdateUi(ent);
             return;
-
-        operation.MissCount++;
-
-        var damage = new DamageSpecifier();
-
-        if (operation.Kind == CyberwareOperationKind.Install)
-        {
-            damage.DamageDict["Slash"] = InstallMissSlash;
-            damage.DamageDict["Shock"] = InstallMissShock;
-        }
-        else
-        {
-            damage.DamageDict["Slash"] = ExtractMissSlash;
         }
 
-        _damageable.TryChangeDamage(operation.Patient, damage, ignoreResistances: true);
-        _audio.PlayPvs(SparkSound, ent.Owner);
+        operation.DoAfterId = doAfterId;
     }
 
-    private void OnSkillcheckComplete(CyberwareSkillcheckCompleteMessage msg, EntitySessionEventArgs args)
+    private void OnProcedureDoAfter(Entity<CyberwareConsoleComponent> ent, ref CyberwareProcedureDoAfterEvent args)
     {
-        if (!TryGetOperatorOperation(msg.Console, args.SenderSession, out var ent, out var operation))
+        if (ent.Comp.ActiveOperation is not { } operation)
             return;
 
-        FinishOperation(ent, operation, Math.Max(0, msg.MissCount));
-    }
-
-    private void OnSkillcheckCancel(CyberwareCancelSkillcheckMessage msg, EntitySessionEventArgs args)
-    {
-        if (!TryGetOperatorOperation(msg.Console, args.SenderSession, out var ent, out var operation))
-            return;
-
-        AbortOperation(ent, operation);
-    }
-
-    private bool TryGetOperatorOperation(
-        NetEntity console,
-        ICommonSession session,
-        out Entity<CyberwareConsoleComponent> ent,
-        [NotNullWhen(true)] out CyberwareOperation? operation)
-    {
-        operation = null;
-
-        if (!TryGetEntity(console, out var uid)
-            || !TryComp<CyberwareConsoleComponent>(uid, out var comp))
+        if (args.Cancelled)
         {
-            ent = default;
-            return false;
+            AbortOperation(ent, operation);
+            return;
         }
 
-        ent = (uid.Value, comp);
-
-        if (session.AttachedEntity is not { } user)
-            return false;
-
-        if (comp.ActiveOperation is not { } active || active.Operator != user)
-            return false;
-
-        operation = active;
-        return true;
+        FinishOperation(ent, operation);
     }
 
-    /// <summary>
-    /// Runs the procedure end and sends the terminal back to a ready state.
-    /// </summary>
-    private void FinishOperation(Entity<CyberwareConsoleComponent> ent, CyberwareOperation operation, int missCount)
+    private void FinishOperation(Entity<CyberwareConsoleComponent> ent, CyberwareOperation operation)
     {
         ent.Comp.ActiveOperation = null;
 
         if (operation.Kind == CyberwareOperationKind.Install)
-            FinishInstall(ent, operation, missCount);
+            FinishInstall(ent, operation);
         else
-            FinishExtract(ent, operation, missCount);
+            FinishExtract(ent, operation);
 
         UpdateUi(ent);
 
-        // A one-use terminal burns out after its first procedure, successful or not.
         ConsumeDisposable(ent);
     }
 
-    /// <summary>
-    ///     Burns a one-use terminal to scrap: sparks, a warning to everyone nearby, one sheet
-    ///     of steel left on the tile.
-    /// </summary>
     private void ConsumeDisposable(Entity<CyberwareConsoleComponent> ent)
     {
         if (!TryComp<DisposableRipperdocComponent>(ent.Owner, out var disposable) || disposable.Consumed)
@@ -439,7 +335,7 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
         Spawn(disposable.DebrisPrototype, coords);
     }
 
-    private void FinishInstall(Entity<CyberwareConsoleComponent> ent, CyberwareOperation operation, int missCount)
+    private void FinishInstall(Entity<CyberwareConsoleComponent> ent, CyberwareOperation operation)
     {
         var patient = operation.Patient;
 
@@ -450,27 +346,30 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
         if (!_cyberware.CanInsertImplant(patient, implant, out _))
             return;
 
-        // Clean hands mean a high quality install, three or more misses ruin the chip.
-        implantComp.Quality = missCount switch
+        if (ent.Comp.DegradeChance > 0f
+            && implantComp.Quality != CyberwareQuality.Poor
+            && _random.Prob(ent.Comp.DegradeChance))
         {
-            0 => CyberwareQuality.High,
-            <= 2 => CyberwareQuality.Standard,
-            _ => CyberwareQuality.Poor,
-        };
+            implantComp.Quality = implantComp.Quality == CyberwareQuality.High
+                ? CyberwareQuality.Standard
+                : CyberwareQuality.Poor;
+        }
 
         Dirty(implant, implantComp);
 
         if (!_cyberware.TryInsertImplant(patient, implant))
             return;
 
+        if (HasComp<ViralAiInfectedComponent>(ent.Owner))
+            EnsureComp<BlackwallInfectedImplantComponent>(implant);
+
         _popup.PopupEntity(Loc.GetString("cyberware-console-installed"), ent, operation.Operator);
     }
 
-    private void FinishExtract(Entity<CyberwareConsoleComponent> ent, CyberwareOperation operation, int missCount)
+    private void FinishExtract(Entity<CyberwareConsoleComponent> ent, CyberwareOperation operation)
     {
         var patient = operation.Patient;
 
-        // The patient can die or be revived during the procedure, so check again.
         if (TryComp<CyberwareContainerComponent>(patient, out var patientContainer)
             && patientContainer.Slots.TryGetValue(operation.Zone, out var net)
             && TryComp<CyberImplantSandevistanComponent>(GetEntity(net), out var sandevistan)
@@ -487,15 +386,12 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
             return;
         }
 
-        // Every extraction cuts the patient open, so the wound always bleeds afterwards.
         var damage = new DamageSpecifier { DamageDict = { ["Slash"] = ExtractBaseDamage } };
 
-        // Pulling a spine integrated chip out of a corpse wrecks the body.
         if (TryComp<CyberImplantSandevistanComponent>(implant, out var chip))
         {
             damage.DamageDict["Slash"] = ExtractBaseDamage + chip.ExtractBruteDamage;
 
-            // A poorly installed chip only leaves physical wounds instead of burning cells.
             if (TryComp<CyberImplantComponent>(implant, out var implantComp)
                 && implantComp.Quality == CyberwareQuality.Poor)
             {
@@ -504,20 +400,19 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
         }
 
         _damageable.TryChangeDamage(patient, damage, ignoreResistances: true);
-        _bloodstream.TryModifyBleedAmount(patient, ExtractBaseBleed + ExtractBleedPerMiss * missCount);
+        _bloodstream.TryModifyBleedAmount(patient, ExtractBaseBleed);
 
         _itemSlots.TryInsert(ent.Owner, CyberwareConsoleComponent.ImplantSlotId, implant, operation.Operator);
 
         _popup.PopupEntity(Loc.GetString("cyberware-console-extracted"), ent, operation.Operator);
     }
 
-    /// <summary>
-    /// Drops the procedure, hurts the patient for the interrupted surgery and tells the
-    /// operator to close the ring.
-    /// </summary>
     private void AbortOperation(Entity<CyberwareConsoleComponent> ent, CyberwareOperation operation)
     {
         ent.Comp.ActiveOperation = null;
+
+        if (operation.DoAfterId is { } doAfterId)
+            _doAfter.Cancel(doAfterId);
 
         if (Exists(operation.Patient))
         {
@@ -528,7 +423,6 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
         if (Exists(operation.Operator))
         {
             _popup.PopupEntity(Loc.GetString("cyberware-console-operation-cancelled"), ent, operation.Operator, PopupType.MediumCaution);
-            RaiseNetworkEvent(new CyberwareCancelSkillcheckMessage(GetNetEntity(ent.Owner)), operation.Operator);
         }
 
         UpdateUi(ent);
@@ -589,7 +483,6 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
             slotImplant,
             heldImplant,
             ent.Comp.SelectedSource,
-            ent.Comp.RequiresSkillcheck,
             HasComp<EmaggedComponent>(ent.Owner),
             slotHasImplant);
     }
@@ -684,3 +577,6 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
         return true;
     }
 }
+
+[Serializable, NetSerializable]
+public sealed partial class CyberwareProcedureDoAfterEvent : SimpleDoAfterEvent;

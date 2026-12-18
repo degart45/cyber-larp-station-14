@@ -153,6 +153,9 @@ public sealed partial class MonowireWhipSystem : EntitySystem
         if (TerminatingOrDeleted(user))
             return;
 
+        if (HasComp<CyberwareAbilitiesLockedComponent>(user))
+            return;
+
         if (!TryGetImplant(ent.Comp, out var whip, out var quality, out var overclocked))
             return;
 
@@ -280,6 +283,10 @@ public sealed partial class MonowireWhipSystem : EntitySystem
         foreach (var (victim, _) in _lookup.GetEntitiesInRange<MobStateComponent>(target, radius))
         {
             if (victim == user)
+                continue;
+
+            // An active cyberpsychosis takes only its own capped overheat tick.
+            if (HasComp<ActiveCyberpsychoComponent>(victim))
                 continue;
 
             _stamina.TakeStaminaDamage(victim, staminaDamage, source: user);

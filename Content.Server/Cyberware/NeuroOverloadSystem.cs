@@ -40,6 +40,7 @@ public sealed partial class NeuroOverloadSystem : EntitySystem
     private const float StageOneSeconds = 30f;
     private const float StageTwoSeconds = 60f;
     private const float StageThreeDamage = 9f;
+    private const float MaxTotalDamage = 100f;
     private const float OverheatDamage = 0.8f;
     private const float TargetClosurePoisonHeal = 25f;
     private const float PsychoCritThreshold = 160f;
@@ -56,6 +57,9 @@ public sealed partial class NeuroOverloadSystem : EntitySystem
 
     /// <summary>Status effect that ignores the damage-based movement slowdown.</summary>
     private static readonly EntProtoId Adrenaline = "StatusEffectAdrenaline";
+
+    private static readonly EntProtoId KnockdownEffect = "StatusEffectKnockdown";
+    private static readonly EntProtoId StunEffect = "StatusEffectStunned";
 
     [Dependency] private IChatManager _chat = default!;
     [Dependency] private CyberwareSystem _cyberware = default!;
@@ -95,6 +99,7 @@ public sealed partial class NeuroOverloadSystem : EntitySystem
     private readonly Dictionary<EntityUid, HashSet<EntityUid>> _countedTargets = new();
 
     private float _accumulator;
+    private float _overheatAccumulator;
 
     public override void Initialize()
     {
@@ -114,6 +119,14 @@ public sealed partial class NeuroOverloadSystem : EntitySystem
         TickPsychosis(now);
         ClearNormalLoadStages();
 
+        _overheatAccumulator += frameTime;
+
+        if (_overheatAccumulator >= 1f)
+        {
+            _overheatAccumulator -= 1f;
+            TickPsychoOverheat();
+        }
+
         _accumulator += frameTime;
 
         if (_accumulator < 1f)
@@ -124,10 +137,12 @@ public sealed partial class NeuroOverloadSystem : EntitySystem
         var query = EntityQueryEnumerator<CyberwareContainerComponent>();
         while (query.MoveNext(out var uid, out var container))
         {
-            if (TerminatingOrDeleted(uid) || !_mobState.IsAlive(uid))
+            // While a cyberpsychosis is active, overload stages and their damage
+            // must not run and kill the player again.
+            if (HasComp<ActiveCyberpsychoComponent>(uid))
                 continue;
 
-            if (HasComp<ActiveCyberpsychoComponent>(uid))
+            if (TerminatingOrDeleted(uid) || !_mobState.IsAlive(uid))
                 continue;
 
             var load = container.CurrentLoad + container.TemporaryLoad;
@@ -172,6 +187,10 @@ public sealed partial class NeuroOverloadSystem : EntitySystem
 
     private void ApplyStage(EntityUid uid, int stage, TimeSpan now)
     {
+        // During an active cyberpsychosis the stage damage must not run.
+        if (HasComp<ActiveCyberpsychoComponent>(uid))
+            return;
+
         var previous = _stage.GetValueOrDefault(uid);
 
         var marker = EnsureComp<NeuroOverloadComponent>(uid);
@@ -212,6 +231,23 @@ public sealed partial class NeuroOverloadSystem : EntitySystem
         };
 
         _damageable.TryChangeDamage(uid, damage, ignoreResistances: true);
+    }
+
+    /// <summary>
+    /// Starts destabilization on demand (the cyberdeck overload script). The next one second
+    /// tick applies the first overload stage if the load is still above the limit.
+    /// </summary>
+    public void ForceOverload(EntityUid uid)
+    {
+        _overload[uid] = MathF.Max(_overload.GetValueOrDefault(uid), StageOneSeconds - 1f);
+    }
+
+    /// <summary>
+    /// Starts full cyberpsychosis at once. Used by a failed Blackwall takeover on a marked host.
+    /// </summary>
+    public void ForcePsychosis(EntityUid uid)
+    {
+        ActivatePsychosis(uid);
     }
 
     private void ResetBody(EntityUid uid)
@@ -263,6 +299,22 @@ public sealed partial class NeuroOverloadSystem : EntitySystem
 
         AddComp<ActiveCyberpsychoComponent>(uid);
 
+        // Reset the overload timer and stage so the counter does not
+        // start at 60+ seconds after the psychosis ends.
+        _overload[uid] = 0f;
+        _stage[uid] = 0;
+        _nextBeat.Remove(uid);
+
+        // Drop any overload knockdown or stun so the psycho moves freely.
+        _statusEffects.TryRemoveStatusEffect(uid, KnockdownEffect);
+        _statusEffects.TryRemoveStatusEffect(uid, StunEffect);
+
+        // Keep the overload marker for the whole psychosis so visual systems can read it,
+        // but reset its damage stage to zero. Visual systems treat active psychosis as stage 3.
+        var marker = EnsureComp<NeuroOverloadComponent>(uid);
+        marker.Stage = 0;
+        Dirty(uid, marker);
+
         // A cyberpsycho moves at full speed: the adrenaline status effect has
         // IgnoreSlowOnDamage, which nullifies the damage-based movement penalty.
         _statusEffects.TryAddStatusEffectDuration(uid, Adrenaline, null);
@@ -277,7 +329,6 @@ public sealed partial class NeuroOverloadSystem : EntitySystem
         }
 
         SendChat(uid, Loc.GetString("cyberware-cyberpsycho-start"));
-        _stage[uid] = 3;
 
         StartAntag(uid);
     }
@@ -293,7 +344,7 @@ public sealed partial class NeuroOverloadSystem : EntitySystem
             if (!HasComp<DamageableComponent>(uid))
                 continue;
 
-            var total = _damageable.GetTotalDamage(uid).Float();
+            float total = _damageable.GetTotalDamage(uid).Float();
 
             // Falling into deep critical condition ends the psychosis for good.
             if (total >= psycho.CriticalThreshold || !_mobState.IsAlive(uid))
@@ -303,16 +354,36 @@ public sealed partial class NeuroOverloadSystem : EntitySystem
             }
 
             TickPsychoTargets(uid, now);
+        }
+    }
 
-            if (!HasComp<ActiveCyberpsychoComponent>(uid))
+    /// <summary>
+    /// The only damage of an active psychosis: once per second +0.8 Poison while total damage
+    /// is below 100. The last tick is clipped so the psychosis never pushes past 100 damage.
+    /// </summary>
+    private void TickPsychoOverheat()
+    {
+        var query = EntityQueryEnumerator<ActiveCyberpsychoComponent>();
+        while (query.MoveNext(out var uid, out var psycho))
+        {
+            if (TerminatingOrDeleted(uid) || !HasComp<DamageableComponent>(uid))
                 continue;
 
-            // Slow overheat damage (0.8 Poison/s), but it stops before the psycho kills itself.
-            if (total < psycho.OverheatFloor)
-            {
-                var damage = new DamageSpecifier { DamageDict = { ["Poison"] = psycho.OverheatDamage } };
-                _damageable.TryChangeDamage(uid, damage, ignoreResistances: true);
-            }
+            if (!_mobState.IsAlive(uid))
+                continue;
+
+            var total = _damageable.GetTotalDamage(uid).Float();
+
+            if (total >= MaxTotalDamage)
+                continue;
+
+            var amount = MathF.Min(OverheatDamage, MaxTotalDamage - total);
+
+            if (amount <= 0f)
+                continue;
+
+            var damage = new DamageSpecifier { DamageDict = { ["Poison"] = amount } };
+            _damageable.TryChangeDamage(uid, damage, ignoreResistances: true);
         }
     }
 
@@ -468,16 +539,25 @@ public sealed partial class NeuroOverloadSystem : EntitySystem
             if (objectives.Count >= MaxPsychoTargets)
                 break;
 
-            if (_objectives.TryCreateObjective(mindId, mind, CyberpsychoObjective) is not { } objective)
+            // TryAddObjective creates the objective through the objectives system and adds
+            // it to the mind, so it is replicated to the client.
+            if (!_mind.TryAddObjective(mindId, mind, CyberpsychoObjective))
                 continue;
 
+            // The objective was just appended to the mind's objective list.
+            var objective = mind.Objectives[mind.Objectives.Count - 1];
             _target.SetTarget(objective, targetUid);
-            _mind.AddObjective(mindId, mind, objective);
             objectives.Add(objective);
         }
 
         _psychoObjectives[uid] = objectives;
         _nextTargetCheck[uid] = _timing.CurTime + TimeSpan.FromSeconds(TargetCheckInterval);
+
+        // When fewer than three living humanoids are nearby, say how many were captured.
+        if (objectives.Count < MaxPsychoTargets)
+        {
+            SendChat(uid, Loc.GetString("cyberware-cyberpsycho-target-count", ("count", objectives.Count)));
+        }
     }
 
     /// <summary>Removes the assigned objectives from the mind and the world.</summary>
@@ -573,7 +653,7 @@ public sealed partial class NeuroOverloadSystem : EntitySystem
 
     private void OnExamined(Entity<NeuroOverloadComponent> ent, ref ExaminedEvent args)
     {
-        if (ent.Comp.Stage <= 0)
+        if (ent.Comp.Stage <= 0 && !HasComp<ActiveCyberpsychoComponent>(ent.Owner))
             return;
 
         if (!HasComp<ActiveCyberpsychoComponent>(ent.Owner)
