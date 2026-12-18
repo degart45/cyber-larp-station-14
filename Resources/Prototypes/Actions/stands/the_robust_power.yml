@@ -1,0 +1,148 @@
+# Common stand actions
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandGravityImpulse
+  name: Gravity impulse
+  description: Pushes everything away from the stand or from the owner.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 5
+  - type: Sprite
+    sprite: Mobs/Stands/robust_power.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandGravityImpulseEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandGravityPull
+  name: Gravity pull
+  description: Pulls the chosen object to the stand.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+  - type: Sprite
+    sprite: Mobs/Stands/robust_power.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 10
+  - type: WorldTargetAction
+    event: !type:StandGravityPullEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandGravityPush
+  name: Gravity push
+  description: Pushes the chosen object away from the stand.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+  - type: Sprite
+    sprite: Mobs/Stands/robust_power.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 10
+  - type: WorldTargetAction
+    event: !type:StandGravityPushEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandZeroGravity
+  name: Zero gravity
+  description: Removes gravity from a target for one minute. Can target yourself.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 10
+  - type: Sprite
+    sprite: Mobs/Stands/robust_power.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: EntityTargetAction
+    event: !type:StandZeroGravityEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandGravityAnomaly
+  name: Gravity anomaly
+  description: Creates a gravity anomaly. Repeat to destroy it.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 2
+  - type: Sprite
+    sprite: Mobs/Stands/robust_power.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandGravityAnomalyEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandFlight
+  name: Flight
+  description: Lets the stand fly like a space dragon or a jetpack.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+  - type: Sprite
+    sprite: Mobs/Stands/robust_power.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandFlightEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandMagboots
+  name: Magnetic grip
+  description: Gives the stand the effect of magboots without slowdown.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+  - type: Sprite
+    sprite: Mobs/Stands/robust_power.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandMagbootsEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandSpaceMove
+  name: Space movement
+  description: Lets the stand move in space by ignoring gravity.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+  - type: Sprite
+    sprite: Mobs/Stands/robust_power.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandSpaceMoveEvent
+
+# Falled from heaven actions

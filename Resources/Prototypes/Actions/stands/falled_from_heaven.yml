@@ -1,0 +1,73 @@
+- type: entity
+  parent: BaseAction
+  id: ActionStandPortal
+  name: Create portal
+  description: Opens a portal at the cursor. Open a second one to link them. Repeat to close.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+  - type: Sprite
+    sprite: Mobs/Stands/fallen_from_heaven.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:StandPortalEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandSpacePortal
+  name: Portal to space
+  description: Opens a portal to space at the cursor and pulls everyone in.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 5
+  - type: Sprite
+    sprite: Mobs/Stands/fallen_from_heaven.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:StandSpacePortalEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandBluespace
+  name: Bluespace jump
+  description: Moves the stand to the chosen point on any grid.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 3
+  - type: Sprite
+    sprite: Mobs/Stands/fallen_from_heaven.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandBluespaceEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandSpawnInjector
+  name: Portal injector
+  description: Pulls the awakening injector out of a portal.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 10
+  - type: Sprite
+    sprite: Mobs/Stands/fallen_from_heaven.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandSpawnInjectorEvent

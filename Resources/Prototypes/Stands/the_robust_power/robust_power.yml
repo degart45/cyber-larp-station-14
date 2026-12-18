@@ -1,0 +1,62 @@
+- type: entity
+  parent: MobStandBase
+  id: MobStandRobustPower
+  name: The robust power
+  description: A purple holoparasite stand that controls gravity.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: Mobs/Stands/robust_power.rsi
+    layers:
+    - state: base
+      map: ["enum.DamageStateVisualLayers.Base"]
+    - state: flare
+      shader: unshaded
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Critical
+      400: Dead
+  - type: MeleeWeapon
+    hidden: false
+    altDisarm: false
+    animation: WeaponArcFist
+    attackRate: 1.8
+    autoAttack: true
+    soundHit:
+      collection: Punch
+    damage:
+      types:
+        Blunt: 12
+  - type: Stand
+    kind: RobustPower
+    maxRange: 10
+    viewRange: 10
+    moveSpeed: 5
+    meleeDamage: 12
+    meleeCooldown: 1.2
+
+- type: entity
+  parent: MobStandRobustPower
+  id: MobStandRobustPowerDwarf
+  name: The robust power
+  components:
+  - type: Sprite
+    scale: 1,0.72
+
+- type: entity
+  parent: BaseItem
+  id: StandInjectorRobustPower
+  name: The robust power injector
+  description: Binds the gravity stand "The robust power" to your body.
+  categories: [ Stands ]
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Medical/hypospray.rsi
+    state: combat_hypo
+  - type: StandInjector
+    kind: RobustPower

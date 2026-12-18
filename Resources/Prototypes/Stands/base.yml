@@ -1,0 +1,93 @@
+- type: entity
+  abstract: true
+  parent: BaseMob
+  id: MobStandBase
+  save: false
+  name: stand
+  description: A spectral guardian bound to its master.
+  categories: [ Stands ]
+  components:
+  - type: Stand
+  - type: Physics
+    bodyType: KinematicController
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.35
+        density: 50
+        mask: []
+        layer: []
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 5
+    baseSprintSpeed: 7
+  - type: MobState
+  - type: Speech
+  - type: CombatMode
+  - type: ComplexInteraction
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Examiner
+  - type: Pullable
+  - type: Puller
+  - type: Inventory
+    templateId: holoclown
+  - type: Hands
+    startingHands:
+      hand_left:
+        location: Left
+      hand_right:
+        location: Right
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - StunImmune
+    - SlowImmune
+
+- type: entity
+  parent: BasePortal
+  id: StandPortal
+  name: stand portal
+  categories: [ Stands ]
+  components:
+  - type: Sprite
+    layers:
+    - state: portal-blue
+  - type: PointLight
+    color: SkyBlue
+  - type: Portal
+    canTeleportToOtherMaps: true
+    randomTeleport: false
+
+- type: entity
+  id: StandGravityAnomaly
+  name: gravity anomaly
+  categories: [ Stands ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.5
+        hard: false
+        mask: []
+        layer: []
+  - type: Sprite
+    noRot: true
+    sprite: Structures/Specific/anomaly.rsi
+    layers:
+    - state: anom2
+  - type: PointLight
+    radius: 5
+    energy: 20
+    color: "#1e070e"
+    castShadows: false
+  - type: GravityAnomaly
+    maxGravityWellRange: 8
+  - type: GravityWell
+    maxRange: 8
+    baseRadialAcceleration: 6

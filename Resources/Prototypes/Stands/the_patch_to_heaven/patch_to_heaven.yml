@@ -1,0 +1,54 @@
+- type: entity
+  parent: MobStandBase
+  id: MobStandPatchToHeaven
+  name: The patch to heaven
+  description: The fully awakened white god form of the stand.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: Mobs/Stands/patch_to_heaven.rsi
+    scale: 1.5,1.5
+    layers:
+    - state: base
+      map: ["enum.DamageStateVisualLayers.Base"]
+    - state: flare
+      shader: unshaded
+  - type: MobState
+    allowedStates:
+    - Alive
+  - type: MeleeWeapon
+    hidden: false
+    altDisarm: false
+    animation: WeaponArcFist
+    attackRate: 1.8
+    range: 2.0
+    autoAttack: true
+    soundHit:
+      collection: Punch
+    damage:
+      types:
+        Slash: 40
+  - type: UserInterface
+    interfaces:
+      enum.TeleportLocationUiKey.Key:
+        type: TeleportLocationsBoundUserInterface
+  - type: TeleportLocations
+    name: stand-bluespace-panel
+    teleportEffect: WizardSmoke
+    closeAfterTeleport: true
+    blacklist:
+      tags:
+      - TeleportScrollWarpBlacklist
+  - type: MovementIgnoreGravity
+  - type: CanMoveInAir
+  - type: Stand
+    kind: PatchToHeaven
+    maxRange: 0
+    viewRange: 40
+    moveSpeed: 8
+    meleeDamage: 40
+    meleeDamageType: Slash
+    meleeCooldown: 0.5
+    attackRange: 1.8
+    flying: true

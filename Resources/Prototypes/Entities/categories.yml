@@ -46,3 +46,7 @@
   id: XenoArtifactTriggers
   name: entity-category-name-xeno-artifact-triggers
   hideSpawnMenu: true
+
+- type: entityCategory
+  id: Stands
+  name: entity-category-name-stands

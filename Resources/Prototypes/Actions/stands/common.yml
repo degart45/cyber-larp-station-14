@@ -1,0 +1,53 @@
+- type: entity
+  parent: BaseAction
+  id: ActionStandSummon
+  name: Summon stand
+  description: Summons the stand or sends it back.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 2
+  - type: Sprite
+    sprite: Mobs/Stands/robust_power.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandSummonEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandControl
+  name: Control stand
+  description: Takes control of the stand or returns to your body.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+  - type: Sprite
+    sprite: Mobs/Stands/robust_power.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandControlEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandTarget
+  name: Set target
+  description: Tells the stand which target to attack.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+  - type: Sprite
+    sprite: Mobs/Stands/fallen_from_heaven.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+  - type: EntityTargetAction
+    event: !type:StandTargetEvent
+
+# The robust power actions

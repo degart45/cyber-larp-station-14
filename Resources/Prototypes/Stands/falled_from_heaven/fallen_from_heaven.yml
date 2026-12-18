@@ -1,0 +1,87 @@
+- type: entity
+  parent: MobStandBase
+  id: MobStandFallenFromHeaven
+  name: Falled from heaven
+  description: A black holoparasite stand with portal rifts.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: Mobs/Stands/fallen_from_heaven.rsi
+    layers:
+    - state: base
+      map: ["enum.DamageStateVisualLayers.Base"]
+    - state: flare
+      shader: unshaded
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Critical
+      400: Dead
+  - type: MeleeWeapon
+    hidden: false
+    altDisarm: false
+    animation: WeaponArcFist
+    attackRate: 1.8
+    autoAttack: true
+    soundHit:
+      collection: Punch
+    damage:
+      types:
+        Blunt: 6
+  - type: UserInterface
+    interfaces:
+      enum.TeleportLocationUiKey.Key:
+        type: TeleportLocationsBoundUserInterface
+  - type: TeleportLocations
+    name: stand-bluespace-panel
+    teleportEffect: WizardSmoke
+    closeAfterTeleport: true
+    blacklist:
+      tags:
+      - TeleportScrollWarpBlacklist
+  - type: Stand
+    kind: FalledFromHeaven
+    maxRange: 0
+    viewRange: 40
+    moveSpeed: 6
+    meleeDamage: 6
+    meleeCooldown: 0.35
+
+- type: entity
+  parent: MobStandFallenFromHeaven
+  id: MobStandFallenFromHeavenDwarf
+  name: Falled from heaven
+  components:
+  - type: Sprite
+    scale: 1,0.72
+
+- type: entity
+  parent: BaseItem
+  id: StandInjectorFallenFromHeaven
+  name: Falled from heaven injector
+  description: Binds the portal stand "Falled from heaven" to your body.
+  categories: [ Stands ]
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Medical/hypospray.rsi
+    state: combat_hypo
+  - type: StandInjector
+    kind: FalledFromHeaven
+
+- type: entity
+  parent: BaseItem
+  id: StandPatchInjector
+  name: The patch to heaven injector
+  description: Awakens the Falled from heaven stand into its god form.
+  categories: [ Stands ]
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Medical/hypospray.rsi
+    state: combat_hypo
+  - type: StandInjector
+    kind: FalledFromHeaven
+    isPatchInjector: true
