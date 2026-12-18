@@ -5,6 +5,7 @@ using Content.Server.Actions;
 using Content.Server.Doors.Systems;
 using Content.Shared.Cyberware;
 using Content.Shared.Cyberware.Components;
+using Content.Shared.Eye;
 using Content.Shared.Doors.Components;
 using Content.Shared.Popups;
 using Robust.Shared.GameObjects;
@@ -30,6 +31,7 @@ public sealed partial class CyberdeckSystem : EntitySystem
     [Dependency] private NeuroOverloadSystem _overload = default!;
     [Dependency] private NeuropozyneSystem _neuropozyne = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
+    [Dependency] private SharedEyeSystem _eye = default!;
     [Dependency] private SharedTransformSystem _transform = default!;
     [Dependency] private IGameTiming _timing = default!;
 
@@ -45,6 +47,7 @@ public sealed partial class CyberdeckSystem : EntitySystem
         SubscribeLocalEvent<CyberwareChangedEvent>(OnCyberwareChanged);
         SubscribeLocalEvent<CyberwareContainerComponent, CyberdeckOverloadActionEvent>(OnOverload);
         SubscribeLocalEvent<CyberwareContainerComponent, CyberdeckRemoteHackActionEvent>(OnRemoteHack);
+        SubscribeLocalEvent<CyberdeckUserComponent, GetVisMaskEvent>(OnCyberdeckUserGetVis);
     }
 
     public override void Update(float frameTime)
@@ -79,6 +82,11 @@ public sealed partial class CyberdeckSystem : EntitySystem
             : 1f;
     }
 
+    private void OnCyberdeckUserGetVis(Entity<CyberdeckUserComponent> ent, ref GetVisMaskEvent args)
+    {
+        args.VisibilityMask |= (int) VisibilityFlags.Ghost;
+    }
+
     private void OnCyberwareChanged(CyberwareChangedEvent ev)
     {
         if (TerminatingOrDeleted(ev.Patient))
@@ -96,6 +104,7 @@ public sealed partial class CyberdeckSystem : EntitySystem
         if (!TryGetImplant(ent.Comp, out var deck, out _))
         {
             RemComp<CyberdeckUserComponent>(ent.Owner);
+            _eye.RefreshVisibilityMask(ent.Owner);
             return;
         }
 
@@ -103,6 +112,7 @@ public sealed partial class CyberdeckSystem : EntitySystem
         user.SightRange = deck.SightRange;
         user.HackResistanceMultiplier = deck.HackResistanceMultiplier;
         Dirty(ent.Owner, user);
+        _eye.RefreshVisibilityMask(ent.Owner);
     }
 
     private void SyncActions(Entity<CyberwareContainerComponent> ent)

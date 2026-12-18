@@ -20,6 +20,15 @@ public abstract partial class SharedTeleportLocationsSystem : EntitySystem
     [Dependency] private SharedTransformSystem _xform = default!;
 
     protected const string TeleportDelay = "TeleportDelay";
+
+    public void SetTeleportTarget(EntityUid uid, EntityUid target)
+    {
+        if (TryComp<TeleportLocationsComponent>(uid, out var comp))
+        {
+            comp.TeleportTarget = target;
+            Dirty(uid, comp);
+        }
+    }
     protected const string TeleportFailedDelay = "TeleportFailedDelay";
 
     public override void Initialize()
@@ -49,7 +58,9 @@ public abstract partial class SharedTeleportLocationsSystem : EntitySystem
             return;
 
         var comp = ent.Comp;
-        var originEnt = args.Actor;
+        var originEnt = comp.TeleportTarget != EntityUid.Invalid && Exists(comp.TeleportTarget)
+            ? comp.TeleportTarget
+            : args.Actor;
         var telePointXForm = Transform(telePointEnt.Value);
 
         // Spawn effect even if the target is unsafe - the failure is funny.
