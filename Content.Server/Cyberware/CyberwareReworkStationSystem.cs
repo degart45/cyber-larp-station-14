@@ -381,5 +381,3 @@ public sealed partial class CyberwareReworkStationSystem : EntitySystem
     }
 }
 
-[Serializable, NetSerializable]
-public sealed partial class CyberwareReworkDoAfterEvent : SimpleDoAfterEvent;

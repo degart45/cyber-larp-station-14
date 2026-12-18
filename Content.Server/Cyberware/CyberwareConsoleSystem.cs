@@ -578,5 +578,3 @@ public sealed partial class CyberwareConsoleSystem : EntitySystem
     }
 }
 
-[Serializable, NetSerializable]
-public sealed partial class CyberwareProcedureDoAfterEvent : SimpleDoAfterEvent;
