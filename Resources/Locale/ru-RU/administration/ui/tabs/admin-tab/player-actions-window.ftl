@@ -7,3 +7,4 @@ admin-player-actions-window-event-log = Запись ивентов
 admin-player-actions-window-admin-logs = Админ логи
 admin-player-actions-window-admin-fax = Админ факс
 admin-player-actions-window-admin-chat = Админ чат
+admin-player-actions-window-give-dignity = Выдать достоинство

@@ -9,6 +9,7 @@ using Content.Server.Prayer;
 using Content.Server.Silicons.Laws;
 using Content.Shared.Administration;
 using Content.Shared.Administration.Systems;
+using Content.Shared.Body.Components;
 using Content.Shared.Chemistry.Components.SolutionManager;
 using Content.Shared.Chemistry.EntitySystems;
 using Content.Shared.Configurable;
@@ -105,6 +106,17 @@ namespace Content.Server.Administration.Systems
                 mark.Act = () => _toolshed.InvokeCommand(player, "=> $marked", new List<EntityUid> {args.Target}, out _);
                 mark.Impact = LogImpact.Low;
                 args.Verbs.Add(mark);
+
+                if (HasComp<BloodstreamComponent>(args.Target))
+                {
+                    args.Verbs.Add(new Verb
+                    {
+                        Text = Loc.GetString("admin-verbs-give-dignity"),
+                        Category = VerbCategory.Admin,
+                        Act = () => _console.ExecuteCommand(player, $"givedignity {GetNetEntity(args.Target)}"),
+                        Impact = LogImpact.Low
+                    });
+                }
 
                 if (TryComp(args.Target, out ActorComponent? targetActor))
                 {

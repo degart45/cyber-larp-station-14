@@ -1,0 +1,12 @@
+agent-beacon-deployed = Агент готов и ждёт приказов.
+agent-order-issued = Приказ: { $order }
+agent-order-follow = Следовать за мной
+agent-order-follow-desc = Агент следует за командиром.
+agent-order-hold = Держать позицию
+agent-order-hold-desc = Агент остаётся на текущем месте.
+agent-order-move = Двигаться сюда
+agent-order-move-desc = Агент идёт в указанную точку.
+agent-order-attack = Атаковать цель
+agent-order-attack-desc = Агент атакует выбранную цель.
+agent-order-dismiss = Отозвать
+agent-order-dismiss-desc = Убирает агента.

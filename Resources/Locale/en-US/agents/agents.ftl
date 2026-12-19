@@ -1,0 +1,12 @@
+agent-beacon-deployed = The agent is ready and awaits your orders.
+agent-order-issued = Order: { $order }
+agent-order-follow = Follow me
+agent-order-follow-desc = Follows the commander.
+agent-order-hold = Hold position
+agent-order-hold-desc = Stays at the current position.
+agent-order-move = Move here
+agent-order-move-desc = Moves to the chosen point.
+agent-order-attack = Attack target
+agent-order-attack-desc = Attacks the chosen target.
+agent-order-dismiss = Dismiss
+agent-order-dismiss-desc = Removes the agent from service.

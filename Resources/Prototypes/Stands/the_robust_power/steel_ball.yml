@@ -1,0 +1,18 @@
+- type: entity
+  parent: BaseItem
+  id: StandSteelBall
+  name: steel ball
+  description: A spinning steel ball that grants The robust power. It deals heavy damage when thrown.
+  categories: [ Stands ]
+  components:
+  - type: Sprite
+    sprite: Objects/Fun/Balls/steel_ball.rsi
+    state: icon
+  - type: Item
+    size: Small
+  - type: StandSteelBall
+  - type: DamageOtherOnHit
+    damage:
+      types:
+        Blunt: 40
+

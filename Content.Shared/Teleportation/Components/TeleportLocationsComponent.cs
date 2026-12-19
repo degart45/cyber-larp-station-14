@@ -60,10 +60,10 @@ public sealed partial class TeleportLocationsComponent : Component
     public EntityWhitelist? Blacklist;
 
     /// <summary>
-    /// Entity that should be teleported when a destination is chosen. Defaults to the actor.
+    /// If set, teleports this entity instead of the user who opened the UI.
     /// </summary>
     [DataField]
-    public EntityUid TeleportTarget = EntityUid.Invalid;
+    public EntityUid? TeleportTarget;
 }
 
 /// <summary>

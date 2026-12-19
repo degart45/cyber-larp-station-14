@@ -48,6 +48,7 @@
   - type: Sprite
     scale: 1,0.72
 
+
 - type: entity
   parent: BaseItem
   id: StandInjectorRobustPower

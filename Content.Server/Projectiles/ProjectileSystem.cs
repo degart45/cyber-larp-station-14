@@ -3,6 +3,7 @@ using Content.Server.Destructible;
 using Content.Server.Effects;
 using Content.Server.Weapons.Ranged.Systems;
 using Content.Shared.Camera;
+using Content.Shared.Cyberware.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Systems;
@@ -37,6 +38,15 @@ public sealed partial class ProjectileSystem : SharedProjectileSystem
             return;
 
         var target = args.OtherEntity;
+
+        // Allied Blackwall robots let each other's projectiles fly through.
+        if (HasComp<BlackwallRobotComponent>(target)
+            && component.Shooter is { } shooter
+            && HasComp<BlackwallRobotComponent>(shooter))
+        {
+            return;
+        }
+
         // it's here so this check is only done once before possible hit
         var attemptEv = new ProjectileReflectAttemptEvent(uid, component, false);
         RaiseLocalEvent(target, ref attemptEv);

@@ -19,19 +19,31 @@ public sealed partial class BlackwallBreachPortalComponent : Component
 
     /// <summary>Hit points of the portal.</summary>
     [DataField]
-    public float MaxHp = 60f;
+    public float MaxHp = 50f;
 
-    /// <summary>Second wave: melee robots still to spawn.</summary>
+    /// <summary>Melee robots this portal keeps alive.</summary>
+    [DataField]
+    public int QuotaMelee;
+
+    /// <summary>Ranged robots this portal keeps alive.</summary>
+    [DataField]
+    public int QuotaRanged;
+
+    /// <summary>Elite robots this portal keeps alive.</summary>
+    [DataField]
+    public int QuotaElite;
+
+    /// <summary>Second wave: melee robots to add to the quota.</summary>
     [DataField]
     public int Wave2Melee;
 
-    /// <summary>Second wave: ranged robots still to spawn.</summary>
+    /// <summary>Second wave: ranged robots to add to the quota.</summary>
     [DataField]
     public int Wave2Ranged;
 
-    /// <summary>True when the second wave ranged robots are elite variants.</summary>
+    /// <summary>Second wave: elite robots to add to the quota.</summary>
     [DataField]
-    public bool Wave2Elite;
+    public int Wave2Elite;
 
     /// <summary>Time of the second wave; TimeSpan.Zero when there is no second wave.</summary>
     [DataField]

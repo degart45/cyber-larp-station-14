@@ -1,0 +1,111 @@
+- type: entity
+  abstract: true
+  save: false
+  parent: BaseMob
+  id: MobAgentBase
+  name: agent
+  description: A deployable agent that follows orders from its commander.
+  categories: [ Stands ]
+  components:
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: MobState
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      100: Critical
+      200: Dead
+  - type: Physics
+    bodyType: KinematicController
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.35
+        density: 50
+        mask: []
+        layer: []
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 4
+    baseSprintSpeed: 5
+  - type: CombatMode
+  - type: Pullable
+  - type: Tag
+    tags:
+    - CannotSuicide
+    - StunImmune
+  - type: Sprite
+    drawdepth: Mobs
+  - type: Agent
+    orders:
+    - AgentOrderFollow
+    - AgentOrderHold
+    - AgentOrderMove
+    - AgentOrderAttack
+    - AgentOrderDismiss
+    moveSpeed: 5
+    followDistance: 2
+    attackRange: 1.2
+    meleeDamage: 10
+    meleeDamageType: Blunt
+    meleeCooldown: 1
+
+- type: entity
+  parent: MobAgentBase
+  id: MobAgentMedic
+  name: medical agent
+  description: A deployable medical agent under your command.
+  categories: [ Stands ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Silicon/Bots/medibot.rsi
+    state: medibot
+  - type: Agent
+    meleeDamage: 6
+
+- type: entity
+  parent: MobAgentBase
+  id: MobAgentUtility
+  name: utility agent
+  description: A deployable utility agent under your command.
+  categories: [ Stands ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Silicon/Bots/cleanbot.rsi
+    state: cleanbot
+  - type: Agent
+    meleeDamage: 8
+
+- type: entity
+  parent: BaseItem
+  abstract: true
+  id: AgentBeaconBase
+  categories: [ Stands ]
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Medical/hypospray.rsi
+    state: combat_hypo
+  - type: AgentBeacon
+
+- type: entity
+  parent: AgentBeaconBase
+  id: AgentBeaconMedic
+  name: medical agent beacon
+  description: Deploys a medical agent bound to you. Use it in hand.
+  categories: [ Stands ]
+  components:
+  - type: AgentBeacon
+    agent: MobAgentMedic
+
+- type: entity
+  parent: AgentBeaconBase
+  id: AgentBeaconUtility
+  name: utility agent beacon
+  description: Deploys a utility agent bound to you. Use it in hand.
+  categories: [ Stands ]
+  components:
+  - type: AgentBeacon
+    agent: MobAgentUtility

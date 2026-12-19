@@ -32,6 +32,64 @@ public sealed partial class StandOwnerComponent : Component
     /// </summary>
     [DataField]
     public bool ForeverLost;
+
+    // Effects saved when the stand is recalled and restored on the next summon.
+    [DataField]
+    public bool HasSavedEffects;
+
+    [DataField]
+    public bool SavedFlying;
+
+    [DataField]
+    public bool SavedSpaceMove;
+
+    [DataField]
+    public bool SavedMagboots;
+
+    [DataField]
+    public EntityUid? SavedTarget;
+
+    [DataField]
+    public EntityUid? SavedFirstPortal;
+
+    [DataField]
+    public EntityUid? SavedSecondPortal;
+
+    [DataField]
+    public EntityUid? SavedSpacePortal;
+
+    [DataField]
+    public EntityUid? SavedSpaceExitPortal;
+
+    [DataField]
+    public EntityUid? SavedGravityAnomaly;
+
+    [DataField]
+    public EntityUid? SavedZeroGTarget;
+
+    [DataField]
+    public TimeSpan SavedZeroGEnd;
+}
+
+[RegisterComponent]
+public sealed partial class DignityComponent : Component
+{
+}
+
+[RegisterComponent]
+public sealed partial class StandDrinkProgressComponent : Component
+{
+    /// <summary>
+    /// Total amount of JuiceThatMakesYouWeh drunk over this body's lifetime.
+    /// </summary>
+    [DataField]
+    public float WehJuiceConsumed;
+
+    /// <summary>
+    /// The 50 unit reward was already given.
+    /// </summary>
+    [DataField]
+    public bool RewardGranted;
 }
 
 [RegisterComponent]
@@ -88,12 +146,6 @@ public sealed partial class StandComponent : Component
 
     [DataField]
     public float MeleeCooldown = 1f;
-
-    /// <summary>
-    /// Distance at which the stand can hit its target.
-    /// </summary>
-    [DataField]
-    public float AttackRange = 1.2f;
 
     [DataField]
     public TimeSpan NextAttackTime;

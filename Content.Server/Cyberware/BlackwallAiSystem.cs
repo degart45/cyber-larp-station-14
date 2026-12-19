@@ -32,6 +32,7 @@ using Content.Shared.Light.Components;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
+using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Movement.Components;
 using Content.Shared.Movement.Systems;
@@ -132,6 +133,16 @@ public sealed partial class BlackwallAiSystem : EntitySystem
     private const float LevelTwoRam = 100f;
     private const float LevelThreeRam = 200f;
 
+    private const int MaxLiveMeleeBots = 6;
+    private const int MaxLiveRangedBots = 3;
+    private const int MaxLiveEliteBots = 1;
+    private const float CloseMeleeRange = 1.2f;
+    private const float CloseMeleeStaminaDamage = 25f;
+    private const float CloseMeleeCooldownSeconds = 1.5f;
+    private const float PortalLevelOneHp = 50f;
+    private const float PortalLevelTwoHp = 85f;
+    private const float PortalLevelThreeHp = 140f;
+
     [Dependency] private ActionsSystem _actions = default!;
     [Dependency] private CyberwareSystem _cyberware = default!;
     [Dependency] private CyberdeckSystem _cyberdeck = default!;
@@ -154,6 +165,8 @@ public sealed partial class BlackwallAiSystem : EntitySystem
     [Dependency] private MovementSpeedModifierSystem _movement = default!;
     [Dependency] private ApcSystem _apc = default!;
     [Dependency] private ResearchSystem _research = default!;
+    [Dependency] private SharedStaminaSystem _stamina = default!;
+    [Dependency] private EntityLookupSystem _lookup = default!;
 
     /// <summary>Granted action entities, keyed by holder and action prototype.</summary>
     private readonly Dictionary<(EntityUid Holder, string Proto), EntityUid> _granted = new();
@@ -307,7 +320,43 @@ public sealed partial class BlackwallAiSystem : EntitySystem
             _damageable.TryChangeDamage(uid, damage, ignoreResistances: true);
         }
 
-        // Breach portal: destroy on damage, spawn the second wave and despawn.
+        // Breach portal: destroy on damage, spawn the second wave and maintain robot limits.
+        var liveBots = new Dictionary<EntityUid, (int Melee, int Ranged, int Elite)>();
+        var liveMelee = 0;
+        var liveRanged = 0;
+        var liveElite = 0;
+        var botQuery = EntityQueryEnumerator<BlackwallRobotComponent>();
+        while (botQuery.MoveNext(out var botUid, out var robot))
+        {
+            if (TerminatingOrDeleted(botUid) || _mobState.IsDead(botUid))
+                continue;
+
+            switch (robot.Kind)
+            {
+                case BlackwallRobotKind.Melee:
+                    liveMelee++;
+                    break;
+                case BlackwallRobotKind.Ranged:
+                    liveRanged++;
+                    break;
+                case BlackwallRobotKind.Elite:
+                    liveElite++;
+                    break;
+            }
+
+            if (robot.Portal is not { } sourcePortal)
+                continue;
+
+            liveBots.TryGetValue(sourcePortal, out var counts);
+
+            liveBots[sourcePortal] = robot.Kind switch
+            {
+                BlackwallRobotKind.Melee => (counts.Melee + 1, counts.Ranged, counts.Elite),
+                BlackwallRobotKind.Ranged => (counts.Melee, counts.Ranged + 1, counts.Elite),
+                _ => (counts.Melee, counts.Ranged, counts.Elite + 1),
+            };
+        }
+
         var portalQuery = EntityQueryEnumerator<BlackwallBreachPortalComponent>();
         while (portalQuery.MoveNext(out var uid, out var portal))
         {
@@ -320,18 +369,58 @@ public sealed partial class BlackwallAiSystem : EntitySystem
                 continue;
             }
 
-            if (portal.NextWave == TimeSpan.Zero || now < portal.NextWave)
+            if (portal.NextWave != TimeSpan.Zero && now >= portal.NextWave)
+            {
+                portal.NextWave = TimeSpan.Zero;
+                portal.QuotaMelee += portal.Wave2Melee;
+                portal.QuotaRanged += portal.Wave2Ranged;
+                portal.QuotaElite += portal.Wave2Elite;
+                portal.Wave2Melee = 0;
+                portal.Wave2Ranged = 0;
+                portal.Wave2Elite = 0;
+            }
+
+            liveBots.TryGetValue(uid, out var current);
+            var portalCoords = Transform(uid).Coordinates;
+            var index = current.Melee + current.Ranged + current.Elite;
+
+            while (current.Melee < portal.QuotaMelee && liveMelee < MaxLiveMeleeBots)
+            {
+                SpawnPortalBot(uid, MeleeBotPrototype, portalCoords, index++);
+                current.Melee++;
+                liveMelee++;
+            }
+
+            while (current.Ranged < portal.QuotaRanged && liveRanged < MaxLiveRangedBots)
+            {
+                SpawnPortalBot(uid, RangedBotPrototype, portalCoords, index++);
+                current.Ranged++;
+                liveRanged++;
+            }
+
+            while (current.Elite < portal.QuotaElite && liveElite < MaxLiveEliteBots)
+            {
+                SpawnPortalBot(uid, EliteBotPrototype, portalCoords, index++);
+                current.Elite++;
+                liveElite++;
+            }
+        }
+
+        // Ranged Blackwall robots strike enemies at point-blank range with stamina damage.
+        var meleeQuery = EntityQueryEnumerator<BlackwallRobotComponent>();
+        while (meleeQuery.MoveNext(out var robotUid, out var robotComp))
+        {
+            if (robotComp.Kind == BlackwallRobotKind.Melee
+                || TerminatingOrDeleted(robotUid)
+                || _mobState.IsDead(robotUid)
+                || now < robotComp.NextMelee)
                 continue;
 
-            portal.NextWave = TimeSpan.Zero;
-            var portalCoords = Transform(uid).Coordinates;
-            var index = 0;
+            if (!TryFindCloseTarget(robotUid, out var victim))
+                continue;
 
-            for (var i = 0; i < portal.Wave2Melee; i++)
-                SpawnPortalBot(MeleeBotPrototype, portalCoords, index++);
-
-            for (var i = 0; i < portal.Wave2Ranged; i++)
-                SpawnPortalBot(portal.Wave2Elite ? EliteBotPrototype : RangedBotPrototype, portalCoords, index++);
+            _stamina.TakeStaminaDamage(victim, CloseMeleeStaminaDamage, source: robotUid);
+            robotComp.NextMelee = now + TimeSpan.FromSeconds(CloseMeleeCooldownSeconds);
         }
 
         // Temporary deck slow on the AI or on its host body.
@@ -998,37 +1087,25 @@ public sealed partial class BlackwallAiSystem : EntitySystem
         portalComp.Level = level;
         portalComp.MaxHp = level switch
         {
-            1 => 60f,
-            2 => 110f,
-            _ => 200f,
+            1 => PortalLevelOneHp,
+            2 => PortalLevelTwoHp,
+            _ => PortalLevelThreeHp,
         };
-
-        var coords = Transform(portal).Coordinates;
-        var botIndex = 0;
 
         switch (level)
         {
             case 1:
-                SpawnPortalBot(MeleeBotPrototype, coords, botIndex++);
-                portalComp.Wave2Ranged = 1;
-                portalComp.NextWave = now + TimeSpan.FromSeconds(6);
+                portalComp.QuotaMelee = 1;
                 break;
             case 2:
-                SpawnPortalBot(MeleeBotPrototype, coords, botIndex++);
-                SpawnPortalBot(RangedBotPrototype, coords, botIndex++);
-                if (_random.Prob(0.5f))
-                    portalComp.Wave2Melee = 1;
-                else
-                    portalComp.Wave2Ranged = 1;
-                portalComp.NextWave = now + TimeSpan.FromSeconds(_random.Next(10, 16));
+                portalComp.QuotaMelee = 1;
+                portalComp.QuotaRanged = 1;
                 break;
             default:
-                for (var i = 0; i < 2; i++)
-                    SpawnPortalBot(MeleeBotPrototype, coords, botIndex++);
-                for (var i = 0; i < 2; i++)
-                    SpawnPortalBot(EliteBotPrototype, coords, botIndex++);
+                portalComp.QuotaMelee = 1;
+                portalComp.QuotaRanged = 1;
+                portalComp.QuotaElite = 1;
                 portalComp.Wave2Melee = 1;
-                portalComp.Wave2Ranged = 1;
                 portalComp.NextWave = now + TimeSpan.FromSeconds(15);
                 break;
         }
@@ -1039,11 +1116,40 @@ public sealed partial class BlackwallAiSystem : EntitySystem
         _popup.PopupEntity(Loc.GetString("blackwall-breach-open"), performer, PopupType.LargeCaution);
     }
 
-    private void SpawnPortalBot(EntProtoId proto, EntityCoordinates coords, int index)
+    private void SpawnPortalBot(EntityUid portal, EntProtoId proto, EntityCoordinates coords, int index)
     {
         var x = (index % 2 == 0 ? -0.5f : 0.5f) + (index >= 2 ? (index % 2 == 0 ? -0.2f : 0.2f) : 0f);
         var y = (index / 2) * 0.35f;
-        Spawn(proto, coords.Offset(new Vector2(x, y)));
+        var bot = Spawn(proto, coords.Offset(new Vector2(x, y)));
+        var robot = EnsureComp<BlackwallRobotComponent>(bot);
+        robot.Portal = portal;
+    }
+
+    private bool TryFindCloseTarget(EntityUid bot, out EntityUid target)
+    {
+        target = default;
+
+        if (!TryComp<NpcFactionMemberComponent>(bot, out var ownFaction))
+            return false;
+
+        foreach (var (candidate, _) in _lookup.GetEntitiesInRange<MobStateComponent>(Transform(bot).Coordinates, CloseMeleeRange))
+        {
+            if (candidate == bot
+                || TerminatingOrDeleted(candidate)
+                || !_mobState.IsAlive(candidate)
+                || HasComp<BlackwallRobotComponent>(candidate)
+                || !HasComp<StaminaComponent>(candidate))
+                continue;
+
+            if (TryComp<NpcFactionMemberComponent>(candidate, out var otherFaction)
+                && _factions.IsEntityFriendly((bot, ownFaction), (candidate, otherFaction)))
+                continue;
+
+            target = candidate;
+            return true;
+        }
+
+        return false;
     }
 
     #endregion

@@ -20,15 +20,6 @@ public abstract partial class SharedTeleportLocationsSystem : EntitySystem
     [Dependency] private SharedTransformSystem _xform = default!;
 
     protected const string TeleportDelay = "TeleportDelay";
-
-    public void SetTeleportTarget(EntityUid uid, EntityUid target)
-    {
-        if (TryComp<TeleportLocationsComponent>(uid, out var comp))
-        {
-            comp.TeleportTarget = target;
-            Dirty(uid, comp);
-        }
-    }
     protected const string TeleportFailedDelay = "TeleportFailedDelay";
 
     public override void Initialize()
@@ -37,6 +28,16 @@ public abstract partial class SharedTeleportLocationsSystem : EntitySystem
 
         SubscribeLocalEvent<TeleportLocationsComponent, ActivatableUIOpenAttemptEvent>(OnUiOpenAttempt);
         SubscribeLocalEvent<TeleportLocationsComponent, TeleportLocationDestinationMessage>(OnTeleportToLocationRequest);
+    }
+
+    /// <summary>
+    /// Makes the teleport panel move another entity instead of the user who opened it.
+    /// </summary>
+    public void SetTeleportTarget(EntityUid uid, EntityUid target, TeleportLocationsComponent? comp = null)
+    {
+        if (!Resolve(uid, ref comp))
+            return;
+        comp.TeleportTarget = target;
     }
 
     protected bool IsDelayed(EntityUid entityUid)
@@ -58,9 +59,7 @@ public abstract partial class SharedTeleportLocationsSystem : EntitySystem
             return;
 
         var comp = ent.Comp;
-        var originEnt = comp.TeleportTarget != EntityUid.Invalid && Exists(comp.TeleportTarget)
-            ? comp.TeleportTarget
-            : args.Actor;
+        var originEnt = comp.TeleportTarget ?? args.Actor;
         var telePointXForm = Transform(telePointEnt.Value);
 
         // Spawn effect even if the target is unsafe - the failure is funny.
@@ -72,7 +71,7 @@ public abstract partial class SharedTeleportLocationsSystem : EntitySystem
             // Prevent spamming effects if the target is obstructed.
             _delay.TryResetDelay(ent.Owner, true, id: TeleportFailedDelay);
 
-            HandleTeleportDestinationObstructed(originEnt);
+            HandleTeleportDestinationObstructed(args.Actor);
 
             return;
         }

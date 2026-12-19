@@ -29,7 +29,7 @@ ent-ActionBlackwallEvolve = evolve
 ent-ActionBlackwallIncarnate = incarnation
     .desc = Level 3 only. Permanently incarnate into a dead or soulless body with implants, or a living host with the core chip installed. Installs the core chip into the operating system slot.
 ent-ActionBlackwallBreach = Blackwall breach
-    .desc = Any level. Open a breach portal: level 1 is weak (60 HP, 1 melee then 1 ranged), level 2 is medium (110 HP, 1 melee + 1 ranged and one more after 10-15 s), level 3 is full (200 HP, 2 melee + 2 elite ranged and 1 of each after 15 s). Costs 100 RAM.
+    .desc = Any level. Open a breach portal for 20 s: level 1 is weak (50 HP, 1 melee), level 2 is medium (85 HP, 1 melee + 1 ranged), level 3 is full (140 HP, 1 melee + 2 ranged and 1 more melee after 15 s). The portal replaces dead robots while it lives. Limits: 6 melee, 3 ranged, 1 elite. Costs 100 RAM.
 
 admin-verb-text-make-blackwall-ai = Make player Blackwall AI
 admin-verb-make-blackwall-ai = Turns the player into the Blackwall viral AI with its antagonist role.

@@ -1,0 +1,35 @@
+# Agent order prototypes. Add new orders here and in Actions/agents.yml.
+- type: agentOrder
+  id: AgentOrderFollow
+  name: agent-order-follow
+  description: agent-order-follow-desc
+  action: ActionAgentOrderFollow
+  kind: Follow
+
+- type: agentOrder
+  id: AgentOrderHold
+  name: agent-order-hold
+  description: agent-order-hold-desc
+  action: ActionAgentOrderHold
+  kind: Hold
+
+- type: agentOrder
+  id: AgentOrderMove
+  name: agent-order-move
+  description: agent-order-move-desc
+  action: ActionAgentOrderMove
+  kind: Move
+
+- type: agentOrder
+  id: AgentOrderAttack
+  name: agent-order-attack
+  description: agent-order-attack-desc
+  action: ActionAgentOrderAttack
+  kind: Attack
+
+- type: agentOrder
+  id: AgentOrderDismiss
+  name: agent-order-dismiss
+  description: agent-order-dismiss-desc
+  action: ActionAgentOrderDismiss
+  kind: Dismiss

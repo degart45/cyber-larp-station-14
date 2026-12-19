@@ -1,0 +1,90 @@
+- type: entity
+  parent: BaseAction
+  id: ActionAgentOrderFollow
+  name: "Agent: follow me"
+  description: Orders your agents to follow you.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+  - type: Sprite
+    sprite: Mobs/Stands/robust_power.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:AgentOrderActionEvent { order: AgentOrderFollow }
+
+- type: entity
+  parent: BaseAction
+  id: ActionAgentOrderHold
+  name: "Agent: hold position"
+  description: Orders your agents to stay where they are.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+  - type: Sprite
+    sprite: Mobs/Stands/robust_power.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:AgentOrderActionEvent { order: AgentOrderHold }
+
+- type: entity
+  parent: BaseAction
+  id: ActionAgentOrderMove
+  name: "Agent: move here"
+  description: Orders your agents to move to the chosen point.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+  - type: Sprite
+    sprite: Mobs/Stands/robust_power.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 30
+  - type: WorldTargetAction
+    event: !type:AgentOrderWorldActionEvent { order: AgentOrderMove }
+
+- type: entity
+  parent: BaseAction
+  id: ActionAgentOrderAttack
+  name: "Agent: attack target"
+  description: Orders your agents to attack the chosen target.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+  - type: Sprite
+    sprite: Mobs/Stands/robust_power.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 20
+  - type: EntityTargetAction
+    event: !type:AgentOrderTargetActionEvent { order: AgentOrderAttack }
+
+- type: entity
+  parent: BaseAction
+  id: ActionAgentOrderDismiss
+  name: "Agent: dismiss"
+  description: Removes your agents from service.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+  - type: Sprite
+    sprite: Mobs/Stands/robust_power.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:AgentOrderActionEvent { order: AgentOrderDismiss }

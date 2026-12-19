@@ -52,8 +52,12 @@ public sealed partial class MainMenuStatusSystem : EntitySystem
             }
         }
 
+        var channel = args.SenderSession.Channel;
+        if (!channel.IsConnected)
+            return;
+
         var response = new MainMenuStatusResponseEvent(online, payload, endpoint);
-        RaiseNetworkEvent(response, args.SenderSession.Channel);
+        RaiseNetworkEvent(response, channel);
     }
 
     private async Task<(string Endpoint, string Payload, bool Online)> ResolveAsync(string address)

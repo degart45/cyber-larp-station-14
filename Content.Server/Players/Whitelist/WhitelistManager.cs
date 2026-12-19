@@ -45,9 +45,7 @@ public sealed partial class WhitelistManager : IPostInjectInit
     {
         if (!_whitelistStatus.TryGetValue(userId, out var whitelistStatus))
         {
-            _sawmill.Error("{Player} is either not connected, or the database failed to load their whitelist status. Stack trace:\\n{StackTrace}",
-                userId,
-                Environment.StackTrace);
+            _sawmill.Debug("Whitelist status is not loaded yet for {Player}; treating as not whitelisted.", userId);
             return false;
         }
 

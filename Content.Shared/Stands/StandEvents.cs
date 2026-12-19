@@ -1,4 +1,7 @@
+using System;
 using Content.Shared.Actions;
+using Content.Shared.DoAfter;
+using Robust.Shared.Serialization;
 
 namespace Content.Shared.Stands;
 
@@ -31,3 +34,6 @@ public sealed partial class StandSpacePortalEvent : WorldTargetActionEvent;
 public sealed partial class StandBluespaceEvent : InstantActionEvent;
 
 public sealed partial class StandSpawnInjectorEvent : InstantActionEvent;
+
+[Serializable, NetSerializable]
+public sealed partial class StandSteelBallWoundEvent : SimpleDoAfterEvent;

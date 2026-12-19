@@ -8,12 +8,10 @@
     drawdepth: Mobs
     noRot: true
     sprite: Mobs/Stands/patch_to_heaven.rsi
-    scale: 1.5,1.5
+    scale: 1.25,1.25
     layers:
     - state: base
       map: ["enum.DamageStateVisualLayers.Base"]
-    - state: flare
-      shader: unshaded
   - type: MobState
     allowedStates:
     - Alive
@@ -22,7 +20,6 @@
     altDisarm: false
     animation: WeaponArcFist
     attackRate: 1.8
-    range: 2.0
     autoAttack: true
     soundHit:
       collection: Punch
@@ -50,5 +47,4 @@
     meleeDamage: 40
     meleeDamageType: Slash
     meleeCooldown: 0.5
-    attackRange: 1.8
     flying: true

@@ -1,12 +1,38 @@
 # Blackwall breach robots. They are standalone prototypes and can be spawned without a portal.
 
 - type: entity
+  parent: BaseBullet
+  id: BlackwallBlasterBolt
+  name: Blackwall blaster bolt
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    noRot: false
+    sprite: Cyberware/blackwall_blaster_bolt.rsi
+    layers:
+    - state: bolt
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    color: "#FF3B30"
+    radius: 2.0
+    energy: 1.5
+  - type: Projectile
+    impactEffect: BulletImpactEffectOrangeDisabler
+    damage:
+      types:
+        Heat: 11
+    soundHit:
+      path: /Audio/Weapons/Guns/Hits/bullet_hit.ogg
+
+- type: entity
   parent: MobHivebot
   id: MobBlackwallBotMelee
   name: Blackwall blade drone
   description: A fast Blackwall drone with energy blades. It closes in and cuts with moderate Slash damage.
   components:
   - type: BlackwallRobot
+    kind: Melee
   - type: Sprite
     drawdepth: Mobs
     sprite: Mobs/Aliens/hivebot.rsi
@@ -33,7 +59,7 @@
     animation: WeaponArcClaw
     damage:
       types:
-        Slash: 7
+        Slash: 7.5
   - type: MovementSpeedModifier
     baseWalkSpeed: 2.2
     baseSprintSpeed: 3.4
@@ -43,12 +69,13 @@
     radius: 3
 
 - type: entity
-  parent: MobHivebotRanged
+  parent: MobHivebot
   id: MobBlackwallBot
   name: Blackwall combat robot
-  description: A ranged combat robot pushed out of the Blackwall breach. It obeys the core chip carrier.
+  description: A ranged combat robot pushed out of the Blackwall breach. It obeys the core chip carrier and strikes point-blank targets to drain their stamina.
   components:
   - type: BlackwallRobot
+    kind: Ranged
   - type: Sprite
     drawdepth: Mobs
     sprite: Mobs/Aliens/hivebot.rsi
@@ -59,23 +86,45 @@
   - type: NpcFactionMember
     factions:
     - Blackwall
-  - type: RechargeBasicEntityAmmo
-    rechargeCooldown: 0.25
+  - type: HTN
+    rootTask:
+      task: SimpleRangedHostileCompound
+    blackboard:
+      NavSmash: !type:Bool
+        true
+  - type: BatteryAmmoProvider
+    proto: BlackwallBlasterBolt
+    fireCost: 100
+  - type: Battery
+    maxCharge: 1000
+    startingCharge: 1000
+  - type: BatterySelfRecharger
+    autoRechargeRate: 500
   - type: Gun
-    fireRate: 1.0
+    projectileSpeed: 20
+    fireRate: 0.9
     useKey: false
-    selectedMode: FullAuto
+    selectedMode: SemiAuto
     availableModes:
-    - FullAuto
-    soundGunshot: /Audio/Weapons/Guns/Gunshots/smg.ogg
+    - SemiAuto
+    soundGunshot: /Audio/Weapons/Guns/Gunshots/laser.ogg
+  - type: MeleeWeapon
+    altDisarm: false
+    angle: 0
+    animation: WeaponArcPunch
+    damage:
+      types: {}
   - type: MobThresholds
     thresholds:
       0: Alive
-      80: Dead
+      70: Dead
     stateAlertDict:
       Alive: BorgHealth
       Dead: BorgDead
     showOverlays: false
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 1.0
+    baseSprintSpeed: 2.0
   - type: PointLight
     color: "#FF2030"
     energy: 2
@@ -85,17 +134,20 @@
   parent: MobBlackwallBot
   id: MobBlackwallBotElite
   name: elite Blackwall shooter
-  description: An enhanced Blackwall shooter with a faster energy weapon and heavier armour.
+  description: An enhanced Blackwall shooter with a faster blaster and heavier armour.
   components:
-  - type: RechargeBasicEntityAmmo
-    rechargeCooldown: 0.2
+  - type: BlackwallRobot
+    kind: Elite
+  - type: BatterySelfRecharger
+    autoRechargeRate: 700
   - type: Gun
-    fireRate: 1.25
+    projectileSpeed: 20
+    fireRate: 1.2
     useKey: false
-    selectedMode: FullAuto
+    selectedMode: SemiAuto
     availableModes:
-    - FullAuto
-    soundGunshot: /Audio/Weapons/Guns/Gunshots/smg.ogg
+    - SemiAuto
+    soundGunshot: /Audio/Weapons/Guns/Gunshots/laser.ogg
   - type: MobThresholds
     thresholds:
       0: Alive

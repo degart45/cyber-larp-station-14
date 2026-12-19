@@ -12,6 +12,7 @@ admin-verbs-freeze-and-mute = Заморозить и заглушить
 admin-verbs-unfreeze = Разморозить
 admin-verbs-camera = Открыть камеру
 admin-verbs-camera-description = Открыть окно камеры, следящее за выбранной сущностью.
+admin-verbs-give-dignity = Выдать достоинство
 admin-verbs-erase = Стереть
 admin-verbs-erase-description = Удаляет игрока из раунда и манифеста членов экипажа, а также удаляет все его сообщения в чате.
     Их вещи упадут на землю.
