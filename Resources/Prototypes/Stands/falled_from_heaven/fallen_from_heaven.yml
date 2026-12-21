@@ -11,8 +11,6 @@
     layers:
     - state: base
       map: ["enum.DamageStateVisualLayers.Base"]
-    - state: flare
-      shader: unshaded
   - type: Damageable
   - type: Injurable
     damageContainer: Biological
@@ -50,14 +48,6 @@
     moveSpeed: 6
     meleeDamage: 6
     meleeCooldown: 0.35
-
-- type: entity
-  parent: MobStandFallenFromHeaven
-  id: MobStandFallenFromHeavenDwarf
-  name: Falled from heaven
-  components:
-  - type: Sprite
-    scale: 1,0.72
 
 - type: entity
   parent: BaseItem

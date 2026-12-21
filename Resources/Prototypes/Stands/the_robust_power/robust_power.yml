@@ -11,8 +11,6 @@
     layers:
     - state: base
       map: ["enum.DamageStateVisualLayers.Base"]
-    - state: flare
-      shader: unshaded
   - type: Damageable
   - type: Injurable
     damageContainer: Biological
@@ -39,15 +37,6 @@
     moveSpeed: 5
     meleeDamage: 12
     meleeCooldown: 1.2
-
-- type: entity
-  parent: MobStandRobustPower
-  id: MobStandRobustPowerDwarf
-  name: The robust power
-  components:
-  - type: Sprite
-    scale: 1,0.72
-
 
 - type: entity
   parent: BaseItem

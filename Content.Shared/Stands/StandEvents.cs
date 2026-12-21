@@ -33,6 +33,10 @@ public sealed partial class StandSpacePortalEvent : WorldTargetActionEvent;
 
 public sealed partial class StandBluespaceEvent : InstantActionEvent;
 
+public sealed partial class StandDivineLightEvent : InstantActionEvent;
+
+public sealed partial class StandJudgmentEvent : WorldTargetActionEvent;
+
 public sealed partial class StandSpawnInjectorEvent : InstantActionEvent;
 
 [Serializable, NetSerializable]

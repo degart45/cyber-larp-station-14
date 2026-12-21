@@ -21,6 +21,7 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 5
     baseSprintSpeed: 7
+  - type: MovementAlwaysTouching
   - type: MobState
   - type: Speech
   - type: CombatMode
@@ -51,13 +52,33 @@
   categories: [ Stands ]
   components:
   - type: Sprite
+    noRot: true
+    sprite: Effects/stand_portal.rsi
     layers:
-    - state: portal-blue
+    - state: opening
   - type: PointLight
-    color: SkyBlue
+    color: "#9a6bff"
+    radius: 4
+    energy: 2
   - type: Portal
     canTeleportToOtherMaps: true
     randomTeleport: false
+
+- type: entity
+  parent: StandPortal
+  id: StandGodPortal
+  name: divine portal
+  categories: [ Stands ]
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: Effects/stand_god_portal.rsi
+    layers:
+    - state: opening
+  - type: PointLight
+    color: "#ffd76a"
+    radius: 5
+    energy: 3
 
 - type: entity
   id: StandGravityAnomaly

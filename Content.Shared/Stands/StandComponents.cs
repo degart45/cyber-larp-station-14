@@ -183,3 +183,16 @@ public sealed partial class StandComponent : Component
     [DataField]
     public bool Transferring;
 }
+
+/// <summary>
+/// Played on a stand portal so it shows the opening animation once and then loops.
+/// </summary>
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
+public sealed partial class StandPortalOpeningComponent : Component
+{
+    [DataField, AutoNetworkedField]
+    public TimeSpan EndTime;
+
+    [DataField, AutoNetworkedField]
+    public string LoopState = "portal";
+}

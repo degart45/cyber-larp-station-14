@@ -1,6 +1,7 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server.Chat.Systems;
+using Content.Server.Lightning;
 using Content.Server.Mind;
 using Content.Server.Singularity.Components;
 using Content.Shared.Actions;
@@ -8,6 +9,7 @@ using Content.Shared.Actions.Components;
 using Content.Shared.Atmos.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.Gravity;
+using Content.Shared.Ghost.Components;
 using Content.Shared.Body.Components;
 using Content.Shared.CombatMode;
 using Content.Shared.Damage;
@@ -16,9 +18,11 @@ using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
+using Content.Shared.Maps;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
+using Content.Shared.MouseRotator;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
 using Content.Shared.Humanoid;
@@ -34,6 +38,7 @@ using Content.Shared.Throwing;
 using Content.Shared.UserInterface;
 using Content.Shared.Weapons.Melee;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Containers;
 using Robust.Shared.Physics;
@@ -65,10 +70,14 @@ public sealed partial class StandSystem : EntitySystem
     [Dependency] private SharedCombatModeSystem _combat = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedGravitySystem _gravity = default!;
+    [Dependency] private SharedMapSystem _mapSystem = default!;
+    [Dependency] private TurfSystem _turf = default!;
+    [Dependency] private LightningSystem _lightning = default!;
 
     private const string PortalProto = "StandPortal";
+    private const string GodPortalProto = "StandGodPortal";
     private const string GravityAnomalyProto = "StandGravityAnomaly";
-    private const string PatchInjectorProto = "StandPatchInjector";
+    private const float SpacePortalBreachRadius = 1.2f;
     private const string WehJuiceReagent = "JuiceThatMakesYouWeh";
     private const float WehJuiceThreshold = 50f;
 
@@ -84,6 +93,7 @@ public sealed partial class StandSystem : EntitySystem
         SubscribeLocalEvent<MobStateComponent, IngestingEvent>(OnIngesting);
         SubscribeLocalEvent<StandComponent, DamageChangedEvent>(OnStandDamage);
         SubscribeLocalEvent<StandComponent, BeforeDamageChangedEvent>(OnBeforeStandDamage);
+        SubscribeLocalEvent<MouseRotatorComponent, ComponentStartup>(OnStandMouseRotatorStartup);
         SubscribeLocalEvent<StandComponent, IsWeightlessEvent>(OnStandIsWeightless);
 
         // Common actions can be used by the master and by the stand itself (when controlled).
@@ -121,6 +131,15 @@ public sealed partial class StandSystem : EntitySystem
         SubscribeLocalEvent<StandOwnerComponent, StandSpaceMoveEvent>((uid, _, args) => HandleSpaceMove(uid, args));
         SubscribeLocalEvent<StandComponent, StandSpaceMoveEvent>((uid, _, args) => HandleSpaceMove(uid, args));
 
+        // The patch to heaven (god).
+        SubscribeLocalEvent<StandOwnerComponent, StandDivineLightEvent>((uid, _, args) => HandleDivineLight(uid, args));
+        SubscribeLocalEvent<StandComponent, StandDivineLightEvent>((uid, _, args) => HandleDivineLight(uid, args));
+
+        SubscribeLocalEvent<StandOwnerComponent, StandJudgmentEvent>((uid, _, args) => HandleJudgment(uid, args));
+        SubscribeLocalEvent<StandComponent, StandJudgmentEvent>((uid, _, args) => HandleJudgment(uid, args));
+
+        SubscribeLocalEvent<StandSpaceBreachComponent, ComponentShutdown>(OnSpaceBreachShutdown);
+
         // Falled from heaven (portals).
         SubscribeLocalEvent<StandOwnerComponent, StandPortalEvent>((uid, _, args) => HandlePortal(uid, args));
         SubscribeLocalEvent<StandComponent, StandPortalEvent>((uid, _, args) => HandlePortal(uid, args));
@@ -130,9 +149,6 @@ public sealed partial class StandSystem : EntitySystem
 
         SubscribeLocalEvent<StandOwnerComponent, StandBluespaceEvent>((uid, _, args) => HandleBluespace(uid, args));
         SubscribeLocalEvent<StandComponent, StandBluespaceEvent>((uid, _, args) => HandleBluespace(uid, args));
-
-        SubscribeLocalEvent<StandOwnerComponent, StandSpawnInjectorEvent>((uid, _, args) => HandleSpawnInjector(uid, args));
-        SubscribeLocalEvent<StandComponent, StandSpawnInjectorEvent>((uid, _, args) => HandleSpawnInjector(uid, args));
     }
 
     private void OnInjectorUse(EntityUid uid, StandInjectorComponent injector, UseInHandEvent args)
@@ -145,25 +161,7 @@ public sealed partial class StandSystem : EntitySystem
         if (injector.IsPatchInjector)
         {
             args.Handled = true;
-            if (!TryComp<StandOwnerComponent>(user, out var owner) || owner.Kind != StandKind.FalledFromHeaven || !HasComp<HumanoidProfileComponent>(user))
-            {
-                _popup.PopupEntity(owner is { Kind: StandKind.PatchToHeaven }
-                    ? "The patch to heaven is already awake."
-                    : "The injector rejects you.", user, user);
-                return;
-            }
-
-            EntityUid? oldStand = null;
-            StandComponent? oldComp = null;
-            if (owner.Stand is { } s && !Deleted(s) && TryComp<StandComponent>(s, out var sc))
-            {
-                oldStand = s;
-                oldComp = sc;
-            }
-
-            // The injector awakens the god form right away.
-            Awaken(oldStand, oldComp, owner, user);
-            QueueDel(uid);
+            _popup.PopupEntity("The injector rejects you. Only death can awaken the stand.", user, user);
             return;
         }
 
@@ -239,6 +237,8 @@ public sealed partial class StandSystem : EntitySystem
         owner.Awakened = false;
         owner.ForeverLost = false;
         GrantActions(user, StandKind.RobustPower);
+        // The steel ball is consumed and becomes part of The robust power.
+        QueueDel(uid);
         _popup.PopupEntity("Стальной шар раскрывает The robust power!", user, user);
     }
 
@@ -326,17 +326,16 @@ public sealed partial class StandSystem : EntitySystem
                     "ActionStandPortal",
                     "ActionStandSpacePortal",
                     "ActionStandBluespace",
-                    "ActionStandSpawnInjector",
                 });
                 break;
             case StandKind.PatchToHeaven:
                 ids.AddRange(new[]
                 {
-                    "ActionStandGravityImpulse",
-                    "ActionStandFlight",
                     "ActionStandPortal",
                     "ActionStandSpacePortal",
                     "ActionStandBluespace",
+                    "ActionStandDivineLight",
+                    "ActionStandJudgment",
                 });
                 break;
         }
@@ -411,15 +410,13 @@ public sealed partial class StandSystem : EntitySystem
 
     private EntityUid SpawnStand(EntityUid master, StandOwnerComponent owner)
     {
-        var dwarf = MetaData(master).EntityPrototype?.ID == "MobDwarf";
         var proto = owner.Kind switch
         {
-            StandKind.FalledFromHeaven => dwarf ? "MobStandFallenFromHeavenDwarf" : "MobStandFallenFromHeaven",
+            StandKind.FalledFromHeaven => "MobStandFallenFromHeaven",
             StandKind.PatchToHeaven => "MobStandPatchToHeaven",
-            _ => dwarf ? "MobStandRobustPowerDwarf" : "MobStandRobustPower",
+            _ => "MobStandRobustPower",
         };
 
-        // A dwarf master gets a squished stand too.
         var stand = Spawn(proto, _transform.GetMapCoordinates(master));
         var comp = Comp<StandComponent>(stand);
         comp.Master = master;
@@ -549,6 +546,12 @@ public sealed partial class StandSystem : EntitySystem
             return;
 
         EnsureComp<MovementIgnoreGravityComponent>(target);
+        if (TryComp<MovementIgnoreGravityComponent>(target, out var mig))
+        {
+            mig.Weightless = true;
+            Dirty(target, mig);
+        }
+        _gravity.RefreshWeightless(target);
         _popup.PopupEntity("Gravity lost for a minute.", target, target);
 
         var query = EntityQueryEnumerator<StandComponent>();
@@ -636,7 +639,9 @@ public sealed partial class StandSystem : EntitySystem
         if (comp.Flying)
         {
             EnsureComp<CanMoveInAirComponent>(stand);
-            EnsureComp<MovementIgnoreGravityComponent>(stand);
+            var migFly = EnsureComp<MovementIgnoreGravityComponent>(stand);
+            migFly.Weightless = true;
+            Dirty(stand, migFly);
             if (TryComp<PhysicsComponent>(stand, out var physics))
                 _physics.SetBodyStatus(stand, physics, BodyStatus.InAir);
         }
@@ -648,7 +653,11 @@ public sealed partial class StandSystem : EntitySystem
         }
 
         if (comp.SpaceMove || comp.Flying)
-            EnsureComp<MovementIgnoreGravityComponent>(stand);
+        {
+            var migSpace = EnsureComp<MovementIgnoreGravityComponent>(stand);
+            migSpace.Weightless = true;
+            Dirty(stand, migSpace);
+        }
         else
             RemComp<MovementIgnoreGravityComponent>(stand);
 
@@ -684,7 +693,8 @@ public sealed partial class StandSystem : EntitySystem
             return;
         }
 
-        var portal = Spawn(PortalProto, args.Target);
+        var portal = Spawn(comp.Kind == StandKind.PatchToHeaven ? GodPortalProto : PortalProto, args.Target);
+        MarkPortalOpening(portal);
         if (comp.FirstPortal is not { } first || Deleted(first))
         {
             comp.FirstPortal = portal;
@@ -696,6 +706,23 @@ public sealed partial class StandSystem : EntitySystem
             _link.TryLink(first, portal, true);
             _popup.PopupEntity("Second portal opened.", performer, performer);
         }
+    }
+
+    private void MarkPortalOpening(EntityUid portal)
+    {
+        var opening = EnsureComp<StandPortalOpeningComponent>(portal);
+        opening.EndTime = _timing.CurTime + TimeSpan.FromSeconds(0.3);
+        Dirty(portal, opening);
+    }
+
+    private void OnStandMouseRotatorStartup(EntityUid uid, MouseRotatorComponent comp, ComponentStartup args)
+    {
+        if (!HasComp<StandComponent>(uid))
+            return;
+
+        // Stands have 8-direction sprites, so they can aim at diagonal angles in combat mode.
+        comp.Simple4DirMode = false;
+        Dirty(uid, comp);
     }
 
     private void HandleSpacePortal(EntityUid performer, StandSpacePortalEvent args)
@@ -715,19 +742,127 @@ public sealed partial class StandSystem : EntitySystem
             return;
         }
 
-        var entry = Spawn(PortalProto, args.Target);
+        var portalProto = comp.Kind == StandKind.PatchToHeaven ? GodPortalProto : PortalProto;
+        var entry = Spawn(portalProto, args.Target);
+        MarkPortalOpening(entry);
+        TearHull(entry);
         var entryPos = _transform.GetMapCoordinates(entry);
-        var exit = Spawn(PortalProto, new MapCoordinates(entryPos.Position + new Vector2(800f, 800f), entryPos.MapId));
+        var exit = Spawn(portalProto, new MapCoordinates(entryPos.Position + new Vector2(800f, 800f), entryPos.MapId));
+        MarkPortalOpening(exit);
         _link.TryLink(entry, exit, true);
 
         // Pull everyone nearby into the portal.
         var well = EnsureComp<GravityWellComponent>(entry);
-        well.MaxRange = 6f;
-        well.BaseRadialAcceleration = 9f;
+        well.MaxRange = 7f;
+        well.BaseRadialAcceleration = 12f;
 
         comp.SpacePortal = entry;
         comp.SpaceExitPortal = exit;
-        _popup.PopupEntity("A portal to space tears open.", performer, performer);
+        _popup.PopupEntity("A portal to space tears the hull open.", performer, performer);
+    }
+
+    private void TearHull(EntityUid portal)
+    {
+        var xform = Transform(portal);
+        if (xform.GridUid is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var grid))
+            return;
+
+        var worldPos = _transform.GetWorldPosition(xform);
+        var tiles = _mapSystem.GetTilesIntersecting(gridUid, grid, new Circle(worldPos, SpacePortalBreachRadius)).ToArray();
+        if (tiles.Length == 0)
+            return;
+
+        var breach = EnsureComp<StandSpaceBreachComponent>(portal);
+        var toRemove = new List<(Vector2i, Tile)>();
+
+        foreach (var tileRef in tiles)
+        {
+            if (tileRef.Tile.IsEmpty || _turf.IsSpace(tileRef))
+                continue;
+
+            toRemove.Add((tileRef.GridIndices, Tile.Empty));
+            breach.RemovedTiles.Add((gridUid, tileRef.GridIndices, tileRef.Tile));
+        }
+
+        if (toRemove.Count == 0)
+            return;
+
+        // Removing the hull tiles opens the room to space: the atmospherics simulation starts a real decompression.
+        _mapSystem.SetTiles(gridUid, grid, toRemove);
+    }
+
+    private void OnSpaceBreachShutdown(EntityUid uid, StandSpaceBreachComponent breach, ComponentShutdown args)
+    {
+        RestoreHull(breach);
+    }
+
+    private void RestoreHull(StandSpaceBreachComponent breach)
+    {
+        if (breach.RemovedTiles.Count == 0)
+            return;
+
+        foreach (var group in breach.RemovedTiles.GroupBy(t => t.GridUid))
+        {
+            if (Deleted(group.Key) || !TryComp<MapGridComponent>(group.Key, out var grid))
+                continue;
+
+            var toRestore = new List<(Vector2i, Tile)>();
+            foreach (var (_, indices, originalTile) in group)
+            {
+                if (_mapSystem.TryGetTile(grid, indices, out var current) && current.IsEmpty)
+                    toRestore.Add((indices, originalTile));
+            }
+
+            if (toRestore.Count > 0)
+                _mapSystem.SetTiles(group.Key, grid, toRestore);
+        }
+
+        breach.RemovedTiles.Clear();
+    }
+
+    private void HandleDivineLight(EntityUid performer, StandDivineLightEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out _, out var master, out _, out _))
+            return;
+
+        // The divine light heals only the stand owner.
+        var healed = false;
+        if (!Deleted(master) && HasComp<DamageableComponent>(master) && HasComp<MobStateComponent>(master) && !_mobState.IsDead(master))
+        {
+            _damageable.ClearAllDamage(master);
+            healed = true;
+        }
+
+        _popup.PopupEntity(healed ? "Divine light restores you." : "No one answers the light.", performer, performer);
+    }
+
+    private void HandleJudgment(EntityUid performer, WorldTargetActionEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out var stand, out var master, out _, out var comp))
+            return;
+
+        var center = comp != null && !Deleted(stand) ? stand : master;
+        var centerPos = _transform.GetMapCoordinates(center);
+        var targetPos = _transform.ToMapCoordinates(args.Target);
+        if (targetPos.MapId != centerPos.MapId)
+            return;
+
+        var targets = 0;
+        foreach (var ent in _lookup.GetEntitiesInRange(targetPos, 1.5f))
+        {
+            if (ent == center || ent == master || Deleted(ent) || !HasComp<DamageableComponent>(ent))
+                continue;
+
+            _lightning.ShootLightning(center, ent, "SuperchargedLightning");
+            targets++;
+            if (targets >= 3)
+                break;
+        }
+
+        if (targets == 0)
+            _popup.PopupEntity("The judgment finds no one.", performer, performer);
     }
 
     private void HandleBluespace(EntityUid performer, StandBluespaceEvent args)
@@ -748,18 +883,7 @@ public sealed partial class StandSystem : EntitySystem
         _ui.TryOpenUi(stand, TeleportLocationUiKey.Key, performer);
     }
 
-    private void HandleSpawnInjector(EntityUid performer, StandSpawnInjectorEvent args)
-    {
-        args.Handled = true;
-        if (!TryResolve(performer, out var stand, out _, out _, out var comp) || comp == null)
-            return;
-
-        var origin = !Deleted(stand) ? stand : comp.Master;
-        Spawn(PatchInjectorProto, _transform.GetMapCoordinates(origin));
-        _popup.PopupEntity("An injector falls out of the portal.", performer, performer);
-    }
-
-        private void OnBeforeStandDamage(EntityUid uid, StandComponent comp, ref BeforeDamageChangedEvent args)
+    private void OnBeforeStandDamage(EntityUid uid, StandComponent comp, ref BeforeDamageChangedEvent args)
     {
         if (comp.Kind == StandKind.PatchToHeaven)
             return;
@@ -927,46 +1051,6 @@ public sealed partial class StandSystem : EntitySystem
         ClearSavedEffects(owner);
     }
 
-    private void Awaken(EntityUid? oldStand, StandComponent? oldComp, StandOwnerComponent owner, EntityUid master)
-    {
-        var pos = oldStand is { } os && !Deleted(os)
-            ? _transform.GetMapCoordinates(os)
-            : _transform.GetMapCoordinates(master);
-        var patch = Spawn("MobStandPatchToHeaven", pos);
-        var comp = Comp<StandComponent>(patch);
-        comp.Master = master;
-        comp.Kind = StandKind.PatchToHeaven;
-
-        owner.Kind = StandKind.PatchToHeaven;
-        owner.Awakened = true;
-        owner.Stand = patch;
-
-        if (oldComp is { Controlled: true, ControllerMind: { } mindId })
-        {
-            comp.Controlled = true;
-            comp.ControllerMind = mindId;
-            _mind.TransferTo(mindId, patch, ghostCheckOverride: true);
-        }
-
-        GrantActions(patch, StandKind.PatchToHeaven);
-        if (oldStand is { } old && !Deleted(old) && TryComp<ActionsComponent>(old, out var oldActions))
-        {
-            foreach (var actionId in oldActions.Actions.ToArray())
-            {
-                _actions.RemoveAction(old, actionId);
-                QueueDel(actionId);
-            }
-        }
-        if (oldComp != null)
-            Cleanup(oldComp);
-        if (oldStand is { } old2 && !Deleted(old2))
-            QueueDel(old2);
-
-        AnnouncePatchAwakened();
-        if (!Deleted(master))
-            _popup.PopupEntity("The patch to heaven has awakened.", master, master);
-    }
-
     private void AnnouncePatchAwakened()
     {
         _chat.DispatchGlobalAnnouncement(
@@ -1049,17 +1133,16 @@ public sealed partial class StandSystem : EntitySystem
                 }
             }
 
-            // Target chase.
-            if (comp.Target is { } target)
+            // Target chase. The target stays until it is deleted, the stand is recalled
+            // or the master assigns another target.
+            // While the master controls the stand directly, the auto-chase and auto-attack
+            // must not fight for control of the same entity.
+            if (!comp.Controlled && comp.Target is { } target)
             {
-                if (Deleted(target) || _mobState.IsDead(target))
-                {
+                if (Deleted(target))
                     comp.Target = null;
-                }
                 else
-                {
                     Chase(uid, comp, target, frameTime);
-                }
             }
         }
 
@@ -1083,12 +1166,111 @@ public sealed partial class StandSystem : EntitySystem
 
             CleanupOnDeath(ownerUid, standOwner);
         }
+
+        // The awakened stand waits in the owner's mind and returns once the owner is alive again.
+        var mindQuery = EntityQueryEnumerator<StandOwnerComponent, MindComponent>();
+        while (mindQuery.MoveNext(out var mindUid, out var mindOwner, out var mind))
+        {
+            if (Deleted(mindUid) || mind.OwnedEntity is not { } owned || Deleted(owned))
+                continue;
+
+            if (!HasComp<MobStateComponent>(owned) || !_mobState.IsAlive(owned))
+                continue;
+
+            if (HasComp<StandComponent>(owned) || HasComp<StandOwnerComponent>(owned) || HasComp<GhostComponent>(owned))
+                continue;
+
+            RestoreStandFromMind(mindUid, mindOwner, owned);
+        }
+    }
+
+    private void AscendOnDeath(EntityUid master, StandOwnerComponent owner)
+    {
+        if (Deleted(master) || owner.Kind != StandKind.FalledFromHeaven)
+            return;
+
+        // The stand awakens and moves into the owner's mind.
+        if (owner.Stand is { } stand && !Deleted(stand) && TryComp<StandComponent>(stand, out var standComp))
+            DespawnStand(stand, standComp, owner, false);
+
+        CleanupSavedEffects(owner);
+
+        if (TryComp<ActionsComponent>(master, out var actions))
+        {
+            foreach (var actionId in actions.Actions.ToArray())
+            {
+                _actions.RemoveAction(master, actionId);
+                QueueDel(actionId);
+            }
+        }
+
+        EntityUid? mindId = null;
+        if (TryComp<MindContainerComponent>(master, out var mindContainer) &&
+            mindContainer.Mind is { } mind && !Deleted(mind))
+        {
+            mindId = mind;
+        }
+
+        var progress = EnsureComp<StandDrinkProgressComponent>(mindId ?? master);
+        progress.RewardGranted = true;
+
+        owner.Kind = StandKind.PatchToHeaven;
+        owner.Awakened = true;
+        owner.ForeverLost = false;
+        owner.Stand = null;
+
+        if (mindId is { } mindUid)
+        {
+            var mindOwner = EnsureComp<StandOwnerComponent>(mindUid);
+            mindOwner.Kind = StandKind.PatchToHeaven;
+            mindOwner.Awakened = true;
+            mindOwner.ForeverLost = false;
+            mindOwner.Stand = null;
+            mindOwner.HasSavedEffects = false;
+            mindOwner.SavedFlying = false;
+            mindOwner.SavedSpaceMove = false;
+            mindOwner.SavedMagboots = false;
+            mindOwner.SavedTarget = null;
+            mindOwner.SavedFirstPortal = null;
+            mindOwner.SavedSecondPortal = null;
+            mindOwner.SavedSpacePortal = null;
+            mindOwner.SavedSpaceExitPortal = null;
+            mindOwner.SavedGravityAnomaly = null;
+            mindOwner.SavedZeroGTarget = null;
+            mindOwner.SavedZeroGEnd = default;
+
+            RemComp<StandOwnerComponent>(master);
+        }
+
+        AnnouncePatchAwakened();
+        if (!Deleted(master))
+            _popup.PopupEntity("The patch to heaven has awakened.", master, master);
+    }
+
+    private void RestoreStandFromMind(EntityUid mindUid, StandOwnerComponent mindOwner, EntityUid body)
+    {
+        var owner = EnsureComp<StandOwnerComponent>(body);
+        owner.Kind = mindOwner.Kind;
+        owner.Awakened = mindOwner.Awakened;
+        owner.ForeverLost = mindOwner.ForeverLost;
+        owner.Stand = null;
+        owner.HasSavedEffects = false;
+
+        RemComp<StandOwnerComponent>(mindUid);
+        GrantActions(body, owner.Kind);
+        _popup.PopupEntity("The patch to heaven answers your call.", body, body);
     }
 
     private void CleanupOnDeath(EntityUid master, StandOwnerComponent owner)
     {
         if (Deleted(master))
             return;
+
+        if (owner.Kind == StandKind.FalledFromHeaven)
+        {
+            AscendOnDeath(master, owner);
+            return;
+        }
 
         if (owner.Stand is { } stand && !Deleted(stand) && TryComp<StandComponent>(stand, out var standComp))
             DespawnStand(stand, standComp, owner, false);
@@ -1123,10 +1305,7 @@ public sealed partial class StandSystem : EntitySystem
         var targetPos = _transform.GetMapCoordinates(target);
 
         if (standPos.MapId != targetPos.MapId)
-        {
-            comp.Target = null;
             return;
-        }
 
         if (Deleted(comp.Master))
             return;
@@ -1134,11 +1313,9 @@ public sealed partial class StandSystem : EntitySystem
         var delta = targetPos.Position - standPos.Position;
         var dist = delta.Length();
 
-        if (dist > comp.ViewRange)
-        {
-            comp.Target = null;
-            return;
-        }
+        // Always face the target instead of looking down.
+        if (dist > 0.01f)
+            _transform.SetWorldRotation(uid, delta.ToWorldAngle());
 
         if (dist > 1f)
         {

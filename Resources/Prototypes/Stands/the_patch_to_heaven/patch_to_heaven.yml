@@ -8,7 +8,7 @@
     drawdepth: Mobs
     noRot: true
     sprite: Mobs/Stands/patch_to_heaven.rsi
-    scale: 1.25,1.25
+    scale: 2,2
     layers:
     - state: base
       map: ["enum.DamageStateVisualLayers.Base"]

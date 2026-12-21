@@ -1,0 +1,38 @@
+# The patch to heaven (god) actions
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandDivineLight
+  name: Divine light
+  description: Heals only the stand owner in a burst of light.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 15
+  - type: Sprite
+    sprite: Mobs/Stands/patch_to_heaven.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandDivineLightEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandJudgment
+  name: Judgment
+  description: Calls holy lightning down on the target area.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 8
+  - type: Sprite
+    sprite: Mobs/Stands/patch_to_heaven.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:StandJudgmentEvent
