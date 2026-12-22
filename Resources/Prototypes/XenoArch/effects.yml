@@ -890,7 +890,6 @@
       deleteSpawnerAfterSpawn: false
       table: !type:GroupSelector
         children:
-        - id: MobMouse
         - id: MobPig
         - id: MobParrot
         - id: MobKangaroo

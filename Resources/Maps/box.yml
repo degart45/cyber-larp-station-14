@@ -78025,13 +78025,6 @@ entities:
     - type: Transform
       parent: 8364
       pos: 49.5,11.5
-- proto: CockroachTimedSpawner
-  entities:
-  - uid: 2579
-    components:
-    - type: Transform
-      parent: 8364
-      pos: 86.5,-34.5
 - proto: ComfyChair
   entities:
   - uid: 460
@@ -136634,43 +136627,6 @@ entities:
           Oxygen: 5.001885
           Nitrogen: 18.816614
         immutable: False
-- proto: MouseTimedSpawner
-  entities:
-  - uid: 420
-    components:
-    - type: Transform
-      parent: 8364
-      pos: 52.5,7.5
-  - uid: 4541
-    components:
-    - type: Transform
-      parent: 8364
-      pos: 68.5,9.5
-  - uid: 10603
-    components:
-    - type: Transform
-      parent: 8364
-      pos: -27.5,-52.5
-  - uid: 10852
-    components:
-    - type: Transform
-      parent: 8364
-      pos: 81.5,-40.5
-  - uid: 22764
-    components:
-    - type: Transform
-      parent: 8364
-      pos: 15.5,-35.5
-  - uid: 22770
-    components:
-    - type: Transform
-      parent: 8364
-      pos: 12.5,4.5
-  - uid: 22921
-    components:
-    - type: Transform
-      parent: 8364
-      pos: -21.5,6.5
 - proto: Multitool
   entities:
   - uid: 5623
@@ -155538,28 +155494,6 @@ entities:
     - type: Transform
       parent: 8364
       pos: 30.5,-5.5
-- proto: SpawnMobMouse
-  entities:
-  - uid: 745
-    components:
-    - type: Transform
-      parent: 8364
-      pos: 49.5,8.5
-  - uid: 14617
-    components:
-    - type: Transform
-      parent: 8364
-      pos: -53.5,-16.5
-  - uid: 15609
-    components:
-    - type: Transform
-      parent: 8364
-      pos: -31.5,-56.5
-  - uid: 20933
-    components:
-    - type: Transform
-      parent: 8364
-      pos: 80.5,-32.5
 - proto: SpawnMobPollyParrot
   entities:
   - uid: 8712

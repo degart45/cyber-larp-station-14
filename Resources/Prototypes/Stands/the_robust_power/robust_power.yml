@@ -39,6 +39,52 @@
     meleeCooldown: 1.2
 
 - type: entity
+  parent: MobStandBase
+  id: MobStandRobustPowerRequiem
+  name: The robust power requiem
+  description: The awakened gravity stand. It bends space, lifts the floor, and crushes everything in orbit.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: Mobs/Stands/robust_power.rsi
+    scale: 1.25,1.25
+    layers:
+    - state: base
+      map: ["enum.DamageStateVisualLayers.Base"]
+  - type: PointLight
+    radius: 4
+    energy: 2.5
+    color: "#8a4dff"
+    castShadows: false
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      250: Critical
+      500: Dead
+  - type: MeleeWeapon
+    hidden: false
+    altDisarm: false
+    animation: WeaponArcFist
+    attackRate: 1.8
+    autoAttack: true
+    soundHit:
+      collection: Punch
+    damage:
+      types:
+        Blunt: 16
+  - type: Stand
+    kind: RobustPowerRequiem
+    maxRange: 10
+    viewRange: 12
+    moveSpeed: 6
+    meleeDamage: 16
+    meleeCooldown: 1.0
+
+- type: entity
   parent: BaseItem
   id: StandInjectorRobustPower
   name: The robust power injector

@@ -1,0 +1,92 @@
+# The sonic echo actions (holoparasite)
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAcousticJump
+  name: Acoustic jump
+  description: Teleports the stand through the radio network to an intercom or headset near the cursor.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 12
+  - type: Sprite
+    sprite: Mobs/Stands/holoparasite.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:StandAcousticJumpEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandSoundCannon
+  name: Sound cannon
+  description: Fires a focused sound wave that deals blunt damage and slightly pushes the target.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 2
+  - type: Sprite
+    sprite: Mobs/Stands/holoparasite.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:StandSoundCannonEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandSoundClap
+  name: Sound clap
+  description: A sharp sound burst around the stand that knocks nearby creatures down and makes them drop their items.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 6
+  - type: Sprite
+    sprite: Mobs/Stands/holoparasite.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandSoundClapEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandUltrasound
+  name: Ultrasound
+  description: A wave around the stand that disorients creatures and silences radios for a few seconds.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 15
+  - type: Sprite
+    sprite: Mobs/Stands/holoparasite.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandUltrasoundEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandSoundStrike
+  name: Sound strike
+  description: A powerful blast around the awakened stand that deals heavy blunt damage and throws enemies away.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 15
+  - type: Sprite
+    sprite: Mobs/Stands/holoparasite_awakened.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandSoundStrikeEvent

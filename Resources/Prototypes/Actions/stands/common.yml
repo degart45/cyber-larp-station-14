@@ -47,7 +47,29 @@
     - state: icon
       map: ["enum.ActionVisuals.Icon"]
   - type: TargetAction
+    checkCanAccess: false
+    range: 0
   - type: EntityTargetAction
     event: !type:StandTargetEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandBlock
+  name: Block
+  description: The stand guards the chosen target and takes hits instead of it. The robust power guards only itself.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+  - type: Sprite
+    sprite: Mobs/Stands/robust_power.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: EntityTargetAction
+    event: !type:StandBlockEvent
 
 # The robust power actions

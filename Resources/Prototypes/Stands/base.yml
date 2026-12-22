@@ -24,6 +24,7 @@
   - type: MovementAlwaysTouching
   - type: MobState
   - type: Speech
+  - type: Emoting
   - type: CombatMode
   - type: ComplexInteraction
   - type: Clickable
@@ -112,3 +113,8 @@
   - type: GravityWell
     maxRange: 8
     baseRadialAcceleration: 6
+  - type: StandGravityAnomaly
+    livingCheckRange: 8
+    pushRange: 8
+    pushStrength: 10
+    pushInterval: 3

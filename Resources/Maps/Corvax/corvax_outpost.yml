@@ -59011,39 +59011,6 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -8.5,-35.5
-- proto: CockroachTimedSpawner
-  entities:
-  - uid: 6449
-    components:
-    - type: Transform
-      parent: 2
-      rot: 3.141592653589793 rad
-      pos: -52.5,27.5
-  - uid: 6450
-    components:
-    - type: Transform
-      parent: 2
-      pos: -14.5,12.5
-  - uid: 6451
-    components:
-    - type: Transform
-      parent: 2
-      pos: -28.5,-2.5
-  - uid: 6452
-    components:
-    - type: Transform
-      parent: 2
-      pos: 30.5,-48.5
-  - uid: 6453
-    components:
-    - type: Transform
-      parent: 2
-      pos: 31.5,38.5
-  - uid: 6454
-    components:
-    - type: Transform
-      parent: 2
-      pos: 26.5,-17.5
 - proto: ComfyChair
   entities:
   - uid: 6455
@@ -95298,23 +95265,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -32.734325,45.41456
-- proto: MouseTimedSpawner
-  entities:
-  - uid: 11541
-    components:
-    - type: Transform
-      parent: 2
-      pos: -8.5,33.5
-  - uid: 11542
-    components:
-    - type: Transform
-      parent: 2
-      pos: -66.5,-22.5
-  - uid: 11543
-    components:
-    - type: Transform
-      parent: 2
-      pos: -22.5,-26.5
 - proto: Multitool
   entities:
   - uid: 11544
@@ -107268,13 +107218,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 14.5,-42.5
-- proto: SpawnMobCockroach
-  entities:
-  - uid: 13432
-    components:
-    - type: Transform
-      parent: 2
-      pos: -2.5,-40.5
 - proto: SpawnMobCorgi
   entities:
   - uid: 13433
@@ -107324,28 +107267,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -23.5,-7.5
-- proto: SpawnMobMouse
-  entities:
-  - uid: 13440
-    components:
-    - type: Transform
-      parent: 2
-      pos: -5.5,9.5
-  - uid: 13441
-    components:
-    - type: Transform
-      parent: 2
-      pos: -26.5,-4.5
-  - uid: 13442
-    components:
-    - type: Transform
-      parent: 2
-      pos: 26.5,-10.5
-  - uid: 13443
-    components:
-    - type: Transform
-      parent: 2
-      pos: -3.5,-32.5
 - proto: SpawnMobPossumMorty
   entities:
   - uid: 13444

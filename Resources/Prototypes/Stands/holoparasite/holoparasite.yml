@@ -1,0 +1,129 @@
+- type: entity
+  parent: MobStandBase
+  id: MobStandHoloparasite
+  name: The sonic echo
+  description: A holoparasite stand that hears every movement and turns sound into a weapon.
+  categories: [ Stands ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: Mobs/Stands/holoparasite.rsi
+    layers:
+    - state: base
+      map: ["enum.DamageStateVisualLayers.Base"]
+  - type: StandEchoLocation
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Critical
+      400: Dead
+  - type: MeleeWeapon
+    hidden: false
+    altDisarm: false
+    animation: WeaponArcFist
+    attackRate: 1.8
+    autoAttack: true
+    soundHit:
+      collection: Punch
+    damage:
+      types:
+        Blunt: 8
+  - type: Stand
+    kind: Holoparasite
+    maxRange: 10
+    viewRange: 14
+    moveSpeed: 6
+    meleeDamage: 8
+    meleeCooldown: 0.8
+
+- type: entity
+  parent: MobStandBase
+  id: MobStandHoloparasiteAwakened
+  name: The resonant requiem
+  description: The awakened sonic echo. Its voice shatters walls and minds.
+  categories: [ Stands ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: Mobs/Stands/holoparasite_awakened.rsi
+    scale: 1.25,1.25
+    layers:
+    - state: base
+      map: ["enum.DamageStateVisualLayers.Base"]
+  - type: StandEchoLocation
+  - type: PointLight
+    radius: 3
+    energy: 1.5
+    color: "#5ce1ff"
+    castShadows: false
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Critical
+      400: Dead
+  - type: MeleeWeapon
+    hidden: false
+    altDisarm: false
+    animation: WeaponArcFist
+    attackRate: 1.8
+    autoAttack: true
+    soundHit:
+      collection: Punch
+    damage:
+      types:
+        Blunt: 14
+  - type: Stand
+    kind: HoloparasiteAwakened
+    maxRange: 10
+    viewRange: 16
+    moveSpeed: 7
+    meleeDamage: 14
+    meleeCooldown: 0.6
+
+- type: entity
+  parent: BaseItem
+  id: StandInjectorHoloparasite
+  name: The sonic echo injector
+  description: Binds the sound stand "The sonic echo" to your body.
+  categories: [ Stands ]
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Medical/hypospray.rsi
+    state: combat_hypo
+  - type: StandInjector
+    kind: Holoparasite
+
+- type: entity
+  parent: BaseBullet
+  id: StandSoundProjectile
+  name: sound wave
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    noRot: false
+    sprite: Effects/stand_sound_wave.rsi
+    layers:
+    - state: wave
+      shader: unshaded
+  - type: PointLight
+    radius: 2
+    energy: 1.5
+    color: "#66e0ff"
+    castShadows: false
+  - type: Projectile
+    impactEffect: BulletImpactEffect
+    damage:
+      types:
+        Blunt: 16
+    soundHit:
+      collection: Punch
+  - type: StandSoundProjectile
+    knockback: 5

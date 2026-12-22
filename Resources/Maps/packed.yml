@@ -78406,13 +78406,6 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 71.5,-4.5
-- proto: MouseTimedSpawner
-  entities:
-  - uid: 12800
-    components:
-    - type: Transform
-      parent: 2
-      pos: 4.5,-29.5
 - proto: Multitool
   entities:
   - uid: 4976
@@ -89389,33 +89382,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 38.5,-10.5
-- proto: SpawnMobMouse
-  entities:
-  - uid: 12324
-    components:
-    - type: Transform
-      parent: 2
-      pos: 13.5,18.5
-  - uid: 12327
-    components:
-    - type: Transform
-      parent: 2
-      pos: 73.5,-15.5
-  - uid: 12799
-    components:
-    - type: Transform
-      parent: 2
-      pos: 81.5,7.5
-  - uid: 12801
-    components:
-    - type: Transform
-      parent: 2
-      pos: 1.5,-7.5
-  - uid: 14926
-    components:
-    - type: Transform
-      parent: 2
-      pos: -14.5,-22.5
 - proto: SpawnMobPollyParrot
   entities:
   - uid: 9259

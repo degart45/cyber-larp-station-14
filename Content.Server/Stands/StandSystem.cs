@@ -1,13 +1,19 @@
 using System.Linq;
 using System.Numerics;
 using Content.Server.Chat.Systems;
+using Content.Server.Drunk;
+using Content.Server.Jittering;
 using Content.Server.Lightning;
 using Content.Server.Mind;
+using Content.Server.Power.Components;
+using Content.Server.Projectiles;
 using Content.Server.Singularity.Components;
+using Content.Server.Stunnable;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Atmos.Components;
 using Content.Shared.DoAfter;
+using Content.Shared.Eye;
 using Content.Shared.Gravity;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Body.Components;
@@ -28,7 +34,11 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Humanoid;
 using Content.Shared.Movement.Components;
 using Content.Shared.Nutrition;
+using Content.Shared.Physics;
 using Content.Shared.Popups;
+using Content.Shared.Projectiles;
+using Content.Shared.Radio;
+using Content.Shared.Radio.Components;
 using Content.Shared.Slippery;
 using Content.Shared.Stands;
 using Content.Shared.Teleportation;
@@ -37,12 +47,15 @@ using Content.Shared.Teleportation.Systems;
 using Content.Shared.Throwing;
 using Content.Shared.UserInterface;
 using Content.Shared.Weapons.Melee;
+using Robust.Shared.Audio;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.Map;
 using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Containers;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Events;
 using Robust.Shared.Physics.Systems;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Timing;
@@ -73,11 +86,64 @@ public sealed partial class StandSystem : EntitySystem
     [Dependency] private SharedMapSystem _mapSystem = default!;
     [Dependency] private TurfSystem _turf = default!;
     [Dependency] private LightningSystem _lightning = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private DrunkSystem _drunk = default!;
+    [Dependency] private JitteringSystem _jittering = default!;
+    [Dependency] private StunSystem _stun = default!;
+    [Dependency] private IPrototypeManager _prototype = default!;
+    [Dependency] private ProjectileSystem _projectiles = default!;
+    [Dependency] private SharedEyeSystem _eye = default!;
 
     private const string PortalProto = "StandPortal";
     private const string GodPortalProto = "StandGodPortal";
     private const string GravityAnomalyProto = "StandGravityAnomaly";
+    private const string PatchToHeavenProto = "MobStandPatchToHeaven";
+    private const string HoloparasiteProto = "MobStandHoloparasite";
+    private const string HoloparasiteAwakenedProto = "MobStandHoloparasiteAwakened";
+    private const string RobustPowerRequiemProto = "MobStandRobustPowerRequiem";
+    private const string SoundProjectileProto = "StandSoundProjectile";
     private const float SpacePortalBreachRadius = 1.2f;
+    private const float AcousticLeashSeconds = 20f;
+    private static readonly SoundPathSpecifier AcousticJumpSound = new("/Audio/Effects/sparks4.ogg");
+    private static readonly SoundPathSpecifier SoundCannonSound = new("/Audio/Weapons/Guns/Gunshots/bang.ogg");
+    private static readonly SoundPathSpecifier SoundClapSound = new("/Audio/Items/airhorn.ogg");
+    private static readonly SoundPathSpecifier UltrasoundSound = new("/Audio/Effects/Screech/changeling_screech_strong.ogg");
+    private static readonly SoundPathSpecifier SoundStrikeSound = new("/Audio/Effects/Screech/changeling_screech_strong.ogg");
+    private static readonly SoundPathSpecifier AwakenSound = new("/Audio/Effects/chime.ogg");
+    private static readonly ProtoId<DamageTypePrototype> BluntDamageType = "Blunt";
+    private static readonly SoundPathSpecifier BlockSound = new("/Audio/Weapons/block_metal1.ogg");
+
+    private static readonly string[] StandActionPrototypes =
+    {
+        "ActionStandSummon",
+        "ActionStandControl",
+        "ActionStandTarget",
+        "ActionStandBlock",
+        "ActionStandGravityImpulse",
+        "ActionStandGravityPull",
+        "ActionStandGravityPush",
+        "ActionStandZeroGravity",
+        "ActionStandGravityAnomaly",
+        "ActionStandFlight",
+        "ActionStandMagboots",
+        "ActionStandSpaceMove",
+        "ActionStandGravityOrbit",
+        "ActionStandPortal",
+        "ActionStandSpacePortal",
+        "ActionStandBluespace",
+        "ActionStandDivineLight",
+        "ActionStandJudgment",
+        "ActionStandSacredNova",
+        "ActionStandAcousticJump",
+        "ActionStandSoundCannon",
+        "ActionStandSoundClap",
+        "ActionStandUltrasound",
+        "ActionStandSoundStrike",
+    };
+
+    private readonly List<RadioSilenceZone> _radioSilence = new();
+
+    private readonly record struct RadioSilenceZone(MapId MapId, Vector2 Position, float Radius, TimeSpan EndTime);
     private const string WehJuiceReagent = "JuiceThatMakesYouWeh";
     private const float WehJuiceThreshold = 50f;
 
@@ -95,6 +161,8 @@ public sealed partial class StandSystem : EntitySystem
         SubscribeLocalEvent<StandComponent, BeforeDamageChangedEvent>(OnBeforeStandDamage);
         SubscribeLocalEvent<MouseRotatorComponent, ComponentStartup>(OnStandMouseRotatorStartup);
         SubscribeLocalEvent<StandComponent, IsWeightlessEvent>(OnStandIsWeightless);
+        SubscribeLocalEvent<StandComponent, PreventCollideEvent>(OnStandPreventCollide);
+        SubscribeLocalEvent<StandGuardedComponent, BeforeDamageChangedEvent>(OnGuardedDamage);
 
         // Common actions can be used by the master and by the stand itself (when controlled).
         SubscribeLocalEvent<StandOwnerComponent, StandSummonEvent>((uid, _, args) => HandleSummon(uid, args));
@@ -105,6 +173,9 @@ public sealed partial class StandSystem : EntitySystem
 
         SubscribeLocalEvent<StandOwnerComponent, StandTargetEvent>((uid, _, args) => HandleTarget(uid, args));
         SubscribeLocalEvent<StandComponent, StandTargetEvent>((uid, _, args) => HandleTarget(uid, args));
+
+        SubscribeLocalEvent<StandOwnerComponent, StandBlockEvent>((uid, _, args) => HandleBlock(uid, args));
+        SubscribeLocalEvent<StandComponent, StandBlockEvent>((uid, _, args) => HandleBlock(uid, args));
 
         // The robust power (gravity).
         SubscribeLocalEvent<StandOwnerComponent, StandGravityImpulseEvent>((uid, _, args) => HandleGravityImpulse(uid, args));
@@ -122,6 +193,9 @@ public sealed partial class StandSystem : EntitySystem
         SubscribeLocalEvent<StandOwnerComponent, StandGravityAnomalyEvent>((uid, _, args) => HandleGravityAnomaly(uid, args));
         SubscribeLocalEvent<StandComponent, StandGravityAnomalyEvent>((uid, _, args) => HandleGravityAnomaly(uid, args));
 
+        SubscribeLocalEvent<StandOwnerComponent, StandGravityOrbitEvent>((uid, _, args) => HandleGravityOrbit(uid, args));
+        SubscribeLocalEvent<StandComponent, StandGravityOrbitEvent>((uid, _, args) => HandleGravityOrbit(uid, args));
+
         SubscribeLocalEvent<StandOwnerComponent, StandFlightEvent>((uid, _, args) => HandleFlight(uid, args));
         SubscribeLocalEvent<StandComponent, StandFlightEvent>((uid, _, args) => HandleFlight(uid, args));
 
@@ -138,7 +212,18 @@ public sealed partial class StandSystem : EntitySystem
         SubscribeLocalEvent<StandOwnerComponent, StandJudgmentEvent>((uid, _, args) => HandleJudgment(uid, args));
         SubscribeLocalEvent<StandComponent, StandJudgmentEvent>((uid, _, args) => HandleJudgment(uid, args));
 
+        SubscribeLocalEvent<StandOwnerComponent, StandSacredNovaEvent>((uid, _, args) => HandleSacredNova(uid, args));
+        SubscribeLocalEvent<StandComponent, StandSacredNovaEvent>((uid, _, args) => HandleSacredNova(uid, args));
+        SubscribeLocalEvent<StandOwnerComponent, GetVisMaskEvent>(OnStandOwnerGetVisMask);
+        SubscribeLocalEvent<StandOwnerComponent, ComponentShutdown>(OnStandOwnerShutdown);
+
         SubscribeLocalEvent<StandSpaceBreachComponent, ComponentShutdown>(OnSpaceBreachShutdown);
+        SubscribeLocalEvent<StandOrbitComponent, ComponentShutdown>(OnOrbitShutdown);
+        SubscribeLocalEvent<StandAwakeningHonkerComponent, UseInHandEvent>(OnAwakeningHonkerUse);
+        SubscribeLocalEvent<StandUpgradeArrowComponent, UseInHandEvent>(OnUpgradeArrowUse);
+        SubscribeLocalEvent<StandSoundProjectileComponent, ProjectileHitEvent>(OnSoundProjectileHit);
+        SubscribeLocalEvent<RadioSendAttemptEvent>(OnRadioSendAttempt);
+        SubscribeLocalEvent<RadioReceiveAttemptEvent>(OnRadioReceiveAttempt);
 
         // Falled from heaven (portals).
         SubscribeLocalEvent<StandOwnerComponent, StandPortalEvent>((uid, _, args) => HandlePortal(uid, args));
@@ -149,6 +234,22 @@ public sealed partial class StandSystem : EntitySystem
 
         SubscribeLocalEvent<StandOwnerComponent, StandBluespaceEvent>((uid, _, args) => HandleBluespace(uid, args));
         SubscribeLocalEvent<StandComponent, StandBluespaceEvent>((uid, _, args) => HandleBluespace(uid, args));
+
+        // Holoparasite (sound stand).
+        SubscribeLocalEvent<StandOwnerComponent, StandAcousticJumpEvent>((uid, _, args) => HandleAcousticJump(uid, args));
+        SubscribeLocalEvent<StandComponent, StandAcousticJumpEvent>((uid, _, args) => HandleAcousticJump(uid, args));
+
+        SubscribeLocalEvent<StandOwnerComponent, StandSoundCannonEvent>((uid, _, args) => HandleSoundCannon(uid, args));
+        SubscribeLocalEvent<StandComponent, StandSoundCannonEvent>((uid, _, args) => HandleSoundCannon(uid, args));
+
+        SubscribeLocalEvent<StandOwnerComponent, StandSoundClapEvent>((uid, _, args) => HandleSoundClap(uid, args));
+        SubscribeLocalEvent<StandComponent, StandSoundClapEvent>((uid, _, args) => HandleSoundClap(uid, args));
+
+        SubscribeLocalEvent<StandOwnerComponent, StandUltrasoundEvent>((uid, _, args) => HandleUltrasound(uid, args));
+        SubscribeLocalEvent<StandComponent, StandUltrasoundEvent>((uid, _, args) => HandleUltrasound(uid, args));
+
+        SubscribeLocalEvent<StandOwnerComponent, StandSoundStrikeEvent>((uid, _, args) => HandleSoundStrike(uid, args));
+        SubscribeLocalEvent<StandComponent, StandSoundStrikeEvent>((uid, _, args) => HandleSoundStrike(uid, args));
     }
 
     private void OnInjectorUse(EntityUid uid, StandInjectorComponent injector, UseInHandEvent args)
@@ -303,11 +404,13 @@ public sealed partial class StandSystem : EntitySystem
             "ActionStandSummon",
             "ActionStandControl",
             "ActionStandTarget",
+            "ActionStandBlock",
         };
 
         switch (kind)
         {
             case StandKind.RobustPower:
+            case StandKind.RobustPowerRequiem:
                 ids.AddRange(new[]
                 {
                     "ActionStandGravityImpulse",
@@ -319,6 +422,8 @@ public sealed partial class StandSystem : EntitySystem
                     "ActionStandMagboots",
                     "ActionStandSpaceMove",
                 });
+                if (kind == StandKind.RobustPowerRequiem)
+                    ids.Add("ActionStandGravityOrbit");
                 break;
             case StandKind.FalledFromHeaven:
                 ids.AddRange(new[]
@@ -336,12 +441,47 @@ public sealed partial class StandSystem : EntitySystem
                     "ActionStandBluespace",
                     "ActionStandDivineLight",
                     "ActionStandJudgment",
+                    "ActionStandSacredNova",
+                });
+                break;
+            case StandKind.Holoparasite:
+                ids.AddRange(new[]
+                {
+                    "ActionStandAcousticJump",
+                    "ActionStandSoundCannon",
+                    "ActionStandSoundClap",
+                    "ActionStandUltrasound",
+                });
+                break;
+            case StandKind.HoloparasiteAwakened:
+                ids.AddRange(new[]
+                {
+                    "ActionStandAcousticJump",
+                    "ActionStandSoundCannon",
+                    "ActionStandSoundClap",
+                    "ActionStandUltrasound",
+                    "ActionStandSoundStrike",
                 });
                 break;
         }
 
+        var existing = new HashSet<string>();
+        if (TryComp<ActionsComponent>(target, out var actionsComp))
+        {
+            foreach (var actionUid in actionsComp.Actions)
+            {
+                if (Deleted(actionUid))
+                    continue;
+                if (MetaData(actionUid).EntityPrototype?.ID is { } existingId)
+                    existing.Add(existingId);
+            }
+        }
+
         foreach (var id in ids)
-            _actions.AddAction(target, id);
+        {
+            if (!existing.Contains(id))
+                _actions.AddAction(target, id);
+        }
     }
 
     private bool TryResolve(EntityUid performer, out EntityUid stand, out EntityUid master,
@@ -358,6 +498,11 @@ public sealed partial class StandSystem : EntitySystem
             stand = performer;
             master = sc.Master;
             TryComp(master, out owner);
+            if (sc.Exhausted)
+            {
+                _popup.PopupEntity("The stand is exhausted and cannot act.", performer, performer);
+                return false;
+            }
             return !Deleted(master);
         }
 
@@ -367,6 +512,11 @@ public sealed partial class StandSystem : EntitySystem
             master = performer;
             if (oc.Stand is { } s && !Deleted(s) && TryComp<StandComponent>(s, out var sc2))
             {
+                if (sc2.Exhausted)
+                {
+                    _popup.PopupEntity("The stand is exhausted and cannot act.", performer, performer);
+                    return false;
+                }
                 stand = s;
                 comp = sc2;
             }
@@ -413,7 +563,10 @@ public sealed partial class StandSystem : EntitySystem
         var proto = owner.Kind switch
         {
             StandKind.FalledFromHeaven => "MobStandFallenFromHeaven",
-            StandKind.PatchToHeaven => "MobStandPatchToHeaven",
+            StandKind.PatchToHeaven => PatchToHeavenProto,
+            StandKind.Holoparasite => HoloparasiteProto,
+            StandKind.HoloparasiteAwakened => HoloparasiteAwakenedProto,
+            StandKind.RobustPowerRequiem => RobustPowerRequiemProto,
             _ => "MobStandRobustPower",
         };
 
@@ -425,6 +578,11 @@ public sealed partial class StandSystem : EntitySystem
 
         RestoreSavedEffects(stand, comp, owner);
         ApplyStandEffects(stand, comp);
+        if (owner.Kind is StandKind.Holoparasite or StandKind.HoloparasiteAwakened)
+        {
+            EnsureComp<StandEchoLocationComponent>(stand);
+            EnsureComp<StandEchoLocationComponent>(master);
+        }
         GrantActions(stand, owner.Kind);
         _popup.PopupEntity("The stand appears.", master, master);
         return stand;
@@ -476,6 +634,164 @@ public sealed partial class StandSystem : EntitySystem
 
         comp.Target = args.Target;
         _popup.PopupEntity($"Target set: {MetaData(args.Target).EntityName}", performer, performer);
+    }
+
+    private void HandleBlock(EntityUid performer, StandBlockEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out var stand, out _, out _, out var comp) || comp == null || Deleted(stand))
+            return;
+
+        EntityUid target;
+        if (comp.Kind is StandKind.RobustPower or StandKind.RobustPowerRequiem)
+        {
+            // The robust power cannot select a target: it guards only itself.
+            target = stand;
+            if (comp.BlockTarget == stand)
+            {
+                ClearBlock(stand, comp);
+                _popup.PopupEntity("The stand lowers its guard.", performer, performer);
+                return;
+            }
+        }
+        else
+        {
+            target = args.Target;
+            if (Deleted(target))
+                return;
+
+            if (comp.BlockTarget == target)
+            {
+                ClearBlock(stand, comp);
+                _popup.PopupEntity("The stand lowers its guard.", performer, performer);
+                return;
+            }
+        }
+
+        SetBlockTarget(stand, comp, target);
+        _popup.PopupEntity(target == stand
+            ? "The stand guards itself."
+            : $"The stand guards {MetaData(target).EntityName}.", performer, performer);
+    }
+
+    private void SetBlockTarget(EntityUid stand, StandComponent comp, EntityUid target)
+    {
+        var old = comp.BlockTarget;
+        if (old is { } oldTarget && !Deleted(oldTarget) && oldTarget != stand)
+        {
+            if (TryComp<StandGuardedComponent>(oldTarget, out var oldGuard) && oldGuard.Stand == stand)
+                RemComp<StandGuardedComponent>(oldTarget);
+        }
+
+        comp.BlockTarget = target;
+        comp.CurrentBlockHealth = comp.BlockHealth;
+
+        if (target != stand && !Deleted(target))
+        {
+            var guard = EnsureComp<StandGuardedComponent>(target);
+            guard.Stand = stand;
+        }
+    }
+
+    private void ClearBlock(EntityUid stand, StandComponent comp)
+    {
+        if (comp.BlockTarget is { } old && !Deleted(old) && old != stand)
+        {
+            if (TryComp<StandGuardedComponent>(old, out var guard) && guard.Stand == stand)
+                RemComp<StandGuardedComponent>(old);
+        }
+
+        comp.BlockTarget = null;
+    }
+
+    private void AbsorbGuardDamage(EntityUid stand, StandComponent comp, DamageSpecifier damage)
+    {
+        if (Deleted(stand) || comp.BlockTarget == null || comp.Exhausted)
+            return;
+
+        if (comp.CurrentBlockHealth <= 0f)
+            comp.CurrentBlockHealth = comp.BlockHealth;
+
+        float total = 0f;
+        foreach (var amount in damage.DamageDict.Values)
+            total += amount.Float();
+
+        comp.CurrentBlockHealth -= total;
+        _audio.PlayPvs(BlockSound, stand);
+
+        if (comp.CurrentBlockHealth <= 0f)
+        {
+            comp.CurrentBlockHealth = 0f;
+            ExhaustStand(stand, comp);
+            _popup.PopupEntity("The stand is exhausted and cannot act.", stand, stand);
+        }
+    }
+
+    private void ExhaustStand(EntityUid stand, StandComponent comp)
+    {
+        comp.Exhausted = true;
+        ClearBlock(stand, comp);
+
+        if (comp.Controlled)
+        {
+            var mindId = comp.ControllerMind;
+            comp.Controlled = false;
+            comp.ControllerMind = null;
+            if (mindId is { } mind && !Deleted(comp.Master))
+                _mind.TransferTo(mind, comp.Master, ghostCheckOverride: true);
+        }
+
+        if (TryComp<CombatModeComponent>(stand, out var combatMode) && combatMode.IsInCombatMode)
+            _combat.SetInCombatMode(stand, false, combatMode);
+
+        if (TryComp<PhysicsComponent>(stand, out var physics))
+            _physics.SetLinearVelocity(stand, Vector2.Zero, body: physics);
+    }
+
+    private void UpdateBlockPosition(EntityUid stand, StandComponent comp, EntityUid protectedTarget)
+    {
+        if (Deleted(stand))
+            return;
+
+        var anchor = protectedTarget != stand && !Deleted(protectedTarget) ? protectedTarget : comp.Master;
+        if (Deleted(anchor))
+            return;
+
+        var anchorPos = _transform.GetMapCoordinates(anchor);
+        var rot = _transform.GetWorldRotation(anchor);
+        var front = anchorPos.Position + rot.ToWorldVec();
+        _transform.SetMapCoordinates(stand, new MapCoordinates(front, anchorPos.MapId));
+        _transform.SetWorldRotation(stand, rot);
+    }
+
+    private void OnGuardedDamage(EntityUid uid, StandGuardedComponent guard, ref BeforeDamageChangedEvent args)
+    {
+        if (args.Cancelled || args.Damage.Empty)
+            return;
+
+        var stand = guard.Stand;
+        if (Deleted(stand) || !TryComp<StandComponent>(stand, out var comp) || comp.BlockTarget != uid)
+        {
+            RemComp<StandGuardedComponent>(uid);
+            return;
+        }
+
+        // The guard barrier takes the hit instead of the protected entity.
+        args.Cancelled = true;
+        AbsorbGuardDamage(stand, comp, args.Damage);
+    }
+
+    private void OnStandPreventCollide(EntityUid uid, StandComponent comp, ref PreventCollideEvent args)
+    {
+        if (comp.BlockTarget is not { } protectedTarget)
+            return;
+
+        if (!TryComp<ProjectileComponent>(args.OtherEntity, out var projectile) || projectile.Shooter is not { } shooter)
+            return;
+
+        // The protected entity (and the stand owner) can shoot through the stand.
+        if (shooter == protectedTarget || shooter == comp.Master)
+            args.Cancelled = true;
     }
 
     private void HandleGravityImpulse(EntityUid performer, StandGravityImpulseEvent args)
@@ -584,6 +900,156 @@ public sealed partial class StandSystem : EntitySystem
         var anomaly = Spawn(GravityAnomalyProto, _transform.GetMapCoordinates(origin));
         comp.GravityAnomaly = anomaly;
         _popup.PopupEntity("A gravity anomaly forms.", performer, performer);
+    }
+
+    private void HandleGravityOrbit(EntityUid performer, StandGravityOrbitEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out var stand, out _, out _, out var comp) || comp == null || Deleted(stand))
+            return;
+
+        if (HasComp<StandOrbitComponent>(stand))
+        {
+            _popup.PopupEntity("The gravity vortex is already active.", performer, performer);
+            return;
+        }
+
+        var orbit = EnsureComp<StandOrbitComponent>(stand);
+        orbit.EndTime = _timing.CurTime + TimeSpan.FromSeconds(30);
+        orbit.RemovedTiles.Clear();
+
+        LiftOrbitFloor(stand, orbit);
+        var standPos = _transform.GetMapCoordinates(stand);
+        Spawn("EffectGravityPulse", standPos);
+        _audio.PlayPvs(AcousticJumpSound, stand);
+        _popup.PopupEntity("The floor rises and everything starts orbiting!", performer, performer);
+    }
+
+    private void LiftOrbitFloor(EntityUid stand, StandOrbitComponent orbit)
+    {
+        var xform = Transform(stand);
+        if (xform.GridUid is not { } gridUid || !TryComp<MapGridComponent>(gridUid, out var grid))
+            return;
+
+        var worldPos = _transform.GetWorldPosition(xform);
+        var tiles = _mapSystem.GetTilesIntersecting(gridUid, grid, new Circle(worldPos, orbit.FloorRadius)).ToArray();
+        if (tiles.Length == 0)
+            return;
+
+        var toRemove = new List<(Vector2i, Tile)>();
+        foreach (var tileRef in tiles)
+        {
+            if (tileRef.Tile.IsEmpty || _turf.IsSpace(tileRef))
+                continue;
+
+            toRemove.Add((tileRef.GridIndices, Tile.Empty));
+            orbit.RemovedTiles.Add((gridUid, tileRef.GridIndices, tileRef.Tile));
+        }
+
+        if (toRemove.Count > 0)
+            _mapSystem.SetTiles(gridUid, grid, toRemove);
+    }
+
+    private void RestoreOrbitTiles(StandOrbitComponent orbit)
+    {
+        if (orbit.RemovedTiles.Count == 0)
+            return;
+
+        foreach (var group in orbit.RemovedTiles.GroupBy(t => t.GridUid))
+        {
+            if (Deleted(group.Key) || !TryComp<MapGridComponent>(group.Key, out var grid))
+                continue;
+
+            var toRestore = new List<(Vector2i, Tile)>();
+            foreach (var (_, indices, originalTile) in group)
+            {
+                if (_mapSystem.TryGetTile(grid, indices, out var current) && current.IsEmpty)
+                    toRestore.Add((indices, originalTile));
+            }
+
+            if (toRestore.Count > 0)
+                _mapSystem.SetTiles(group.Key, grid, toRestore);
+        }
+
+        orbit.RemovedTiles.Clear();
+    }
+
+    private void OnOrbitShutdown(EntityUid uid, StandOrbitComponent orbit, ComponentShutdown args)
+    {
+        RestoreOrbitTiles(orbit);
+    }
+
+    private void OrbitEntities(EntityUid center, StandOrbitComponent orbit, MapCoordinates centerPos, float frameTime)
+    {
+        foreach (var ent in _lookup.GetEntitiesInRange(centerPos, orbit.Radius))
+        {
+            if (ent == center || Deleted(ent) || HasComp<GhostComponent>(ent) || HasComp<StandComponent>(ent))
+                continue;
+            if (!HasComp<PhysicsComponent>(ent) || Transform(ent).Anchored)
+                continue;
+            if (_container.IsEntityInContainer(ent))
+                continue;
+
+            var pos = _transform.GetMapCoordinates(ent);
+            if (pos.MapId != centerPos.MapId)
+                continue;
+
+            var offset = pos.Position - centerPos.Position;
+            var dist = offset.Length();
+            if (dist < 0.25f || dist > orbit.Radius)
+                continue;
+
+            var angle = MathF.Atan2(offset.Y, offset.X) + orbit.AngularSpeed * frameTime;
+            var newPos = centerPos.Position + new Vector2(MathF.Cos(angle), MathF.Sin(angle)) * dist;
+            _transform.SetMapCoordinates(ent, new MapCoordinates(newPos, centerPos.MapId));
+        }
+    }
+
+    private void PushEntitiesAway(EntityUid center, MapCoordinates centerPos, float range, float strength)
+    {
+        foreach (var ent in _lookup.GetEntitiesInRange(centerPos, range))
+        {
+            if (ent == center || Deleted(ent))
+                continue;
+            if (!HasComp<PhysicsComponent>(ent) || Transform(ent).Anchored)
+                continue;
+            if (_container.IsEntityInContainer(ent))
+                continue;
+
+            var pos = _transform.GetMapCoordinates(ent);
+            if (pos.MapId != centerPos.MapId)
+                continue;
+
+            var dir = pos.Position - centerPos.Position;
+            if (dir.LengthSquared() < 0.01f)
+                dir = Vector2.UnitX;
+
+            _throw.TryThrow(ent, dir.Normalized(), strength, user: center, recoil: false);
+        }
+    }
+
+    private void FinishOrbit(EntityUid center, StandOrbitComponent orbit, MapCoordinates centerPos)
+    {
+        PushEntitiesAway(center, centerPos, orbit.Radius, orbit.ImpulseForce);
+        Spawn("EffectGravityPulse", centerPos);
+
+        // Extra effect: the collapse also bruises and knocks down living targets.
+        var damage = new DamageSpecifier(_prototype.Index(BluntDamageType), 10);
+        foreach (var ent in _lookup.GetEntitiesInRange(centerPos, orbit.Radius))
+        {
+            if (ent == center || Deleted(ent))
+                continue;
+            if (!HasComp<MobStateComponent>(ent) || !HasComp<DamageableComponent>(ent) || _mobState.IsDead(ent))
+                continue;
+
+            _damageable.TryChangeDamage(ent, damage, true, origin: center);
+            _stun.TryKnockdown(ent, TimeSpan.FromSeconds(1.5), refresh: true, autoStand: true, drop: true, force: true);
+        }
+
+        RestoreOrbitTiles(orbit);
+        RemComp<StandOrbitComponent>(center);
+        if (!Deleted(center))
+            _popup.PopupEntity("The gravity vortex collapses with an impulse!", center, center);
     }
 
     private void HandleFlight(EntityUid performer, StandFlightEvent args)
@@ -837,6 +1303,56 @@ public sealed partial class StandSystem : EntitySystem
         _popup.PopupEntity(healed ? "Divine light restores you." : "No one answers the light.", performer, performer);
     }
 
+    private void HandleSacredNova(EntityUid performer, StandSacredNovaEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out var stand, out var master, out _, out var comp))
+            return;
+
+        var center = comp != null && !Deleted(stand) ? stand : master;
+        var centerPos = _transform.GetMapCoordinates(center);
+
+        _audio.PlayPvs(SoundStrikeSound, center);
+        Spawn("EffectGravityPulse", centerPos);
+
+        var targets = 0;
+        foreach (var ent in _lookup.GetEntitiesInRange(centerPos, 4f))
+        {
+            if (ent == center || ent == master || Deleted(ent))
+                continue;
+            if (!HasComp<MobStateComponent>(ent) || !HasComp<DamageableComponent>(ent) || _mobState.IsDead(ent))
+                continue;
+
+            var pos = _transform.GetMapCoordinates(ent);
+            if (pos.MapId != centerPos.MapId)
+                continue;
+
+            var dir = pos.Position - centerPos.Position;
+            if (dir.LengthSquared() < 0.01f)
+                dir = Vector2.UnitX;
+
+            _lightning.ShootLightning(center, ent, "SuperchargedLightning");
+            _throw.TryThrow(ent, dir.Normalized(), 10f, user: center, recoil: false);
+            _stun.TryKnockdown(ent, TimeSpan.FromSeconds(1.5), refresh: true, autoStand: true, drop: true, force: true);
+            targets++;
+            if (targets >= 6)
+                break;
+        }
+
+        _popup.PopupEntity(targets > 0 ? "Heaven answers with wrath." : "The heavens stay silent.", performer, performer);
+    }
+
+    private void OnStandOwnerGetVisMask(Entity<StandOwnerComponent> ent, ref GetVisMaskEvent args)
+    {
+        if (ent.Comp.Kind == StandKind.PatchToHeaven)
+            args.VisibilityMask |= (int) (VisibilityFlags.Ghost | VisibilityFlags.Subfloor);
+    }
+
+    private void OnStandOwnerShutdown(EntityUid uid, StandOwnerComponent comp, ComponentShutdown args)
+    {
+        _eye.RefreshVisibilityMask(uid);
+    }
+
     private void HandleJudgment(EntityUid performer, WorldTargetActionEvent args)
     {
         args.Handled = true;
@@ -891,6 +1407,14 @@ public sealed partial class StandSystem : EntitySystem
         if (args.Cancelled || args.Damage.Empty)
             return;
 
+        // While guarding, hits to the stand drain the guard barrier instead of its health.
+        if (comp.BlockTarget != null)
+        {
+            args.Cancelled = true;
+            AbsorbGuardDamage(uid, comp, args.Damage);
+            return;
+        }
+
         var master = comp.Master;
         if (Deleted(master) || !HasComp<DamageableComponent>(master))
             return;
@@ -909,6 +1433,9 @@ public sealed partial class StandSystem : EntitySystem
             return;
 
         var master = comp.Master;
+        if (comp.BlockTarget != null)
+            return;
+
         if (!Deleted(master) && HasComp<DamageableComponent>(master))
         {
             comp.Transferring = true;
@@ -927,6 +1454,9 @@ public sealed partial class StandSystem : EntitySystem
     {
         if (Deleted(stand))
             return;
+
+        RemoveStandPassives(comp);
+        ClearBlock(stand, comp);
 
         if (keepEffects)
             SaveStandEffects(owner, comp);
@@ -956,7 +1486,7 @@ public sealed partial class StandSystem : EntitySystem
         }
 
         if (!keepEffects)
-            Cleanup(comp);
+            Cleanup(comp, stand);
 
         if (owner.Stand == stand)
             owner.Stand = null;
@@ -1060,8 +1590,17 @@ public sealed partial class StandSystem : EntitySystem
             colorOverride: Color.White);
     }
 
-    private void Cleanup(StandComponent comp)
+    private void Cleanup(StandComponent comp, EntityUid? stand = null)
     {
+        if (stand is { } blockStand)
+            ClearBlock(blockStand, comp);
+        else if (comp.BlockTarget is { } blockTarget && !Deleted(blockTarget) && TryComp<StandGuardedComponent>(blockTarget, out var guard) &&
+                 TryComp<StandComponent>(guard.Stand, out var guardComp) && guardComp == comp)
+        {
+            RemComp<StandGuardedComponent>(blockTarget);
+            comp.BlockTarget = null;
+        }
+
         foreach (var portal in new[] { comp.FirstPortal, comp.SecondPortal, comp.SpacePortal, comp.SpaceExitPortal })
         {
             if (portal is { } p && !Deleted(p))
@@ -1080,6 +1619,8 @@ public sealed partial class StandSystem : EntitySystem
         if (comp.ZeroGTarget is { } zg && !Deleted(zg))
             RemComp<MovementIgnoreGravityComponent>(zg);
         comp.ZeroGTarget = null;
+
+        RemoveStandPassives(comp);
     }
 
     public override void Update(float frameTime)
@@ -1087,6 +1628,37 @@ public sealed partial class StandSystem : EntitySystem
         base.Update(frameTime);
 
         var curTime = _timing.CurTime;
+        if (_radioSilence.Count > 0)
+            _radioSilence.RemoveAll(z => curTime >= z.EndTime);
+
+        // The anomaly pulls living targets with its gravity well and periodically pushes everything away.
+        var anomalyQuery = EntityQueryEnumerator<StandGravityAnomalyComponent>();
+        while (anomalyQuery.MoveNext(out var anomalyUid, out var anomalyComp))
+        {
+            if (Deleted(anomalyUid))
+                continue;
+
+            var anomalyPos = _transform.GetMapCoordinates(anomalyUid);
+            var hasLiving = false;
+            foreach (var ent in _lookup.GetEntitiesInRange(anomalyPos, anomalyComp.LivingCheckRange))
+            {
+                if (ent == anomalyUid || Deleted(ent))
+                    continue;
+                if (!HasComp<MobStateComponent>(ent) || !HasComp<DamageableComponent>(ent) || _mobState.IsDead(ent))
+                    continue;
+
+                hasLiving = true;
+                break;
+            }
+
+            if (!hasLiving || curTime < anomalyComp.NextPushTime)
+                continue;
+
+            anomalyComp.NextPushTime = curTime + TimeSpan.FromSeconds(anomalyComp.PushInterval);
+            PushEntitiesAway(anomalyUid, anomalyPos, anomalyComp.PushRange, anomalyComp.PushStrength);
+            Spawn("EffectGravityPulse", anomalyPos);
+        }
+
         var query = EntityQueryEnumerator<StandComponent>();
         while (query.MoveNext(out var uid, out var comp))
         {
@@ -1096,18 +1668,15 @@ public sealed partial class StandSystem : EntitySystem
                         // The master is gone.
             if (Deleted(comp.Master) || !TryComp<StandOwnerComponent>(comp.Master, out var owner))
             {
-                if (TryComp<ActionsComponent>(uid, out var goneActions))
-                {
-                    foreach (var actionId in goneActions.Actions.ToArray())
-                    {
-                        _actions.RemoveAction(uid, actionId);
-                        QueueDel(actionId);
-                    }
-                }
-                Cleanup(comp);
+                RemoveStandActions(uid);
+                Cleanup(comp, uid);
                 QueueDel(uid);
                 continue;
             }
+
+            // An exhausted stand stays inert until recalled.
+            if (comp.Exhausted)
+                continue;
 
             // Zero gravity expires.
             if (comp.ZeroGTarget is { } zg)
@@ -1120,8 +1689,41 @@ public sealed partial class StandSystem : EntitySystem
                 }
             }
 
-            // Range limit.
-            if (comp.MaxRange > 0f)
+            // Guard target validation and front positioning.
+            if (comp.BlockTarget is { } blockTarget)
+            {
+                if (Deleted(blockTarget) || (blockTarget != uid && _mobState.IsDead(blockTarget)))
+                {
+                    ClearBlock(uid, comp);
+                }
+                else
+                {
+                    if (blockTarget != uid &&
+                        (!TryComp<StandGuardedComponent>(blockTarget, out var guardComp) || guardComp.Stand != uid))
+                    {
+                        var guard = EnsureComp<StandGuardedComponent>(blockTarget);
+                        guard.Stand = uid;
+                    }
+
+                    UpdateBlockPosition(uid, comp, blockTarget);
+                }
+            }
+
+            // Sound stand passives.
+            if (comp.Kind is StandKind.Holoparasite or StandKind.HoloparasiteAwakened)
+            {
+                EnsureComp<StandEchoLocationComponent>(uid);
+                if (!Deleted(comp.Master))
+                    EnsureComp<StandEchoLocationComponent>(comp.Master);
+            }
+
+            if (comp.Kind == StandKind.HoloparasiteAwakened)
+                UpdatePhaseResonance(comp.Master);
+            else if (!Deleted(comp.Master))
+                RemovePhaseResonance(comp.Master);
+
+            // Range limit. The acoustic jump suspends the leash for a short time.
+            if (comp.MaxRange > 0f && curTime >= comp.LeashEnd)
             {
                 var masterPos = _transform.GetMapCoordinates(comp.Master);
                 var standPos = _transform.GetMapCoordinates(uid);
@@ -1137,13 +1739,30 @@ public sealed partial class StandSystem : EntitySystem
             // or the master assigns another target.
             // While the master controls the stand directly, the auto-chase and auto-attack
             // must not fight for control of the same entity.
-            if (!comp.Controlled && comp.Target is { } target)
+            if (!comp.Controlled && comp.BlockTarget == null && comp.Target is { } target)
             {
                 if (Deleted(target))
                     comp.Target = null;
                 else
                     Chase(uid, comp, target, frameTime);
             }
+        }
+
+        // Active gravity vortexes orbit nearby entities and finish with an impulse.
+        var orbitQuery = EntityQueryEnumerator<StandOrbitComponent>();
+        while (orbitQuery.MoveNext(out var orbitUid, out var orbit))
+        {
+            if (Deleted(orbitUid))
+                continue;
+
+            var centerPos = _transform.GetMapCoordinates(orbitUid);
+            if (curTime >= orbit.EndTime)
+            {
+                FinishOrbit(orbitUid, orbit, centerPos);
+                continue;
+            }
+
+            OrbitEntities(orbitUid, orbit, centerPos, frameTime);
         }
 
         // Any stand owner died: remove the stand and its granted actions. Nothing persists after respawn.
@@ -1195,14 +1814,7 @@ public sealed partial class StandSystem : EntitySystem
 
         CleanupSavedEffects(owner);
 
-        if (TryComp<ActionsComponent>(master, out var actions))
-        {
-            foreach (var actionId in actions.Actions.ToArray())
-            {
-                _actions.RemoveAction(master, actionId);
-                QueueDel(actionId);
-            }
-        }
+        RemoveStandActions(master);
 
         EntityUid? mindId = null;
         if (TryComp<MindContainerComponent>(master, out var mindContainer) &&
@@ -1277,14 +1889,7 @@ public sealed partial class StandSystem : EntitySystem
 
         CleanupSavedEffects(owner);
 
-        if (TryComp<ActionsComponent>(master, out var actions))
-        {
-            foreach (var actionId in actions.Actions.ToArray())
-            {
-                _actions.RemoveAction(master, actionId);
-                QueueDel(actionId);
-            }
-        }
+        RemoveStandActions(master);
 
         var progressUid = master;
         if (TryComp<MindContainerComponent>(master, out var mindContainer) &&
@@ -1297,6 +1902,648 @@ public sealed partial class StandSystem : EntitySystem
         progress.RewardGranted = true;
 
         RemComp<StandOwnerComponent>(master);
+    }
+
+    private void OnAwakeningHonkerUse(EntityUid uid, StandAwakeningHonkerComponent comp, UseInHandEvent args)
+    {
+        var user = args.User;
+
+        if (!TryComp<StandOwnerComponent>(user, out var owner))
+        {
+            if (comp.RequiresDignity && !HasComp<DignityComponent>(user))
+            {
+                _popup.PopupEntity("Нужно достоинство.", user, user);
+                return;
+            }
+
+            args.Handled = true;
+            var newOwner = EnsureComp<StandOwnerComponent>(user);
+            newOwner.Kind = StandKind.Holoparasite;
+            newOwner.Awakened = false;
+            newOwner.ForeverLost = false;
+            GrantActions(user, StandKind.Holoparasite);
+            _audio.PlayPvs(AwakenSound, user);
+            _popup.PopupEntity(comp.RequiresDignity
+                ? "Золотой клаксон пробуждает The sonic echo!"
+                : "Клаксон пробуждает The sonic echo!", user, user);
+            return;
+        }
+
+        if (owner.Kind != StandKind.Holoparasite)
+            return;
+
+        args.Handled = true;
+        AwakenHoloparasite(user, owner);
+        _audio.PlayPvs(AwakenSound, user);
+    }
+
+    private void OnUpgradeArrowUse(EntityUid uid, StandUpgradeArrowComponent arrow, UseInHandEvent args)
+    {
+        var user = args.User;
+        if (!TryComp<StandOwnerComponent>(user, out var owner))
+        {
+            _popup.PopupEntity("You have no stand to upgrade.", user, user);
+            return;
+        }
+
+        switch (owner.Kind)
+        {
+            case StandKind.RobustPower:
+                args.Handled = true;
+                AwakenRobustPower(user, owner);
+                break;
+            case StandKind.FalledFromHeaven:
+                args.Handled = true;
+                AwakenToPatch(user, owner);
+                break;
+            case StandKind.Holoparasite:
+                args.Handled = true;
+                AwakenHoloparasite(user, owner);
+                break;
+            default:
+                _popup.PopupEntity("The stand is already at its final form.", user, user);
+                return;
+        }
+
+        QueueDel(uid);
+    }
+
+    private void AwakenHoloparasite(EntityUid master, StandOwnerComponent owner)
+    {
+        if (owner.Kind != StandKind.Holoparasite)
+            return;
+
+        var oldStand = owner.Stand is { } s && !Deleted(s) ? s : (EntityUid?) null;
+        StandComponent? oldComp = null;
+        if (oldStand is { } check && TryComp<StandComponent>(check, out var sc))
+            oldComp = sc;
+
+        var pos = oldStand is { } os
+            ? _transform.GetMapCoordinates(os)
+            : _transform.GetMapCoordinates(master);
+
+        var newStand = Spawn(HoloparasiteAwakenedProto, pos);
+        var newComp = Comp<StandComponent>(newStand);
+        newComp.Master = master;
+        newComp.Kind = StandKind.HoloparasiteAwakened;
+        owner.Kind = StandKind.HoloparasiteAwakened;
+        owner.Awakened = true;
+        owner.Stand = newStand;
+
+        if (oldComp is { Controlled: true })
+        {
+            newComp.Controlled = true;
+            newComp.ControllerMind = oldComp.ControllerMind;
+            if (oldComp.ControllerMind is { } mindId)
+                _mind.TransferTo(mindId, newStand, ghostCheckOverride: true);
+        }
+
+        if (oldStand is { } old && !Deleted(old))
+        {
+            RemoveAllActions(old);
+            QueueDel(old);
+        }
+        if (oldComp != null)
+            Cleanup(oldComp, oldStand);
+
+        ApplyStandEffects(newStand, newComp);
+        EnsureComp<StandEchoLocationComponent>(master);
+        EnsureComp<StandEchoLocationComponent>(newStand);
+        GrantActions(master, StandKind.HoloparasiteAwakened);
+        GrantActions(newStand, StandKind.HoloparasiteAwakened);
+
+        _audio.PlayPvs(AwakenSound, master);
+        _popup.PopupEntity("The sonic echo awakens!", master, master);
+    }
+
+    private void AwakenToPatch(EntityUid master, StandOwnerComponent owner)
+    {
+        if (owner.Kind != StandKind.FalledFromHeaven)
+            return;
+
+        var oldStand = owner.Stand is { } s && !Deleted(s) ? s : (EntityUid?) null;
+        StandComponent? oldComp = null;
+        if (oldStand is { } check && TryComp<StandComponent>(check, out var sc))
+            oldComp = sc;
+
+        var pos = oldStand is { } os
+            ? _transform.GetMapCoordinates(os)
+            : _transform.GetMapCoordinates(master);
+
+        var newStand = Spawn(PatchToHeavenProto, pos);
+        var newComp = Comp<StandComponent>(newStand);
+        newComp.Master = master;
+        newComp.Kind = StandKind.PatchToHeaven;
+        newComp.Flying = true;
+        owner.Kind = StandKind.PatchToHeaven;
+        owner.Awakened = true;
+        owner.Stand = newStand;
+
+        if (oldComp is { Controlled: true })
+        {
+            newComp.Controlled = true;
+            newComp.ControllerMind = oldComp.ControllerMind;
+            if (oldComp.ControllerMind is { } mindId)
+                _mind.TransferTo(mindId, newStand, ghostCheckOverride: true);
+        }
+
+        if (oldStand is { } old && !Deleted(old))
+        {
+            RemoveAllActions(old);
+            QueueDel(old);
+        }
+        if (oldComp != null)
+            Cleanup(oldComp, oldStand);
+
+        ApplyStandEffects(newStand, newComp);
+        GrantActions(master, StandKind.PatchToHeaven);
+        GrantActions(newStand, StandKind.PatchToHeaven);
+        _eye.RefreshVisibilityMask(master);
+
+        _audio.PlayPvs(AwakenSound, master);
+        Spawn("WizardSmoke", pos);
+        AnnouncePatchAwakened();
+        _popup.PopupEntity("The patch to heaven has awakened.", master, master);
+    }
+
+    private void AwakenRobustPower(EntityUid master, StandOwnerComponent owner)
+    {
+        if (owner.Kind != StandKind.RobustPower)
+            return;
+
+        var oldStand = owner.Stand is { } s && !Deleted(s) ? s : (EntityUid?) null;
+        StandComponent? oldComp = null;
+        if (oldStand is { } check && TryComp<StandComponent>(check, out var sc))
+            oldComp = sc;
+
+        var pos = oldStand is { } os
+            ? _transform.GetMapCoordinates(os)
+            : _transform.GetMapCoordinates(master);
+
+        var newStand = Spawn(RobustPowerRequiemProto, pos);
+        var newComp = Comp<StandComponent>(newStand);
+        newComp.Master = master;
+        newComp.Kind = StandKind.RobustPowerRequiem;
+        newComp.Flying = oldComp?.Flying ?? false;
+        newComp.SpaceMove = oldComp?.SpaceMove ?? false;
+        newComp.Magboots = oldComp?.Magboots ?? false;
+        owner.Kind = StandKind.RobustPowerRequiem;
+        owner.Awakened = true;
+        owner.Stand = newStand;
+
+        if (oldComp is { Controlled: true })
+        {
+            newComp.Controlled = true;
+            newComp.ControllerMind = oldComp.ControllerMind;
+            if (oldComp.ControllerMind is { } mindId)
+                _mind.TransferTo(mindId, newStand, ghostCheckOverride: true);
+        }
+
+        if (oldStand is { } old && !Deleted(old))
+        {
+            RemoveAllActions(old);
+            QueueDel(old);
+        }
+        if (oldComp != null)
+            Cleanup(oldComp, oldStand);
+
+        ApplyStandEffects(newStand, newComp);
+        GrantActions(master, StandKind.RobustPowerRequiem);
+        GrantActions(newStand, StandKind.RobustPowerRequiem);
+
+        _audio.PlayPvs(AwakenSound, master);
+        Spawn("WizardSmoke", pos);
+        _popup.PopupEntity("The robust power requiem awakens!", master, master);
+    }
+
+    private void RemoveAllActions(EntityUid target)
+    {
+        if (Deleted(target) || !TryComp<ActionsComponent>(target, out var actions))
+            return;
+
+        foreach (var actionId in actions.Actions.ToArray())
+        {
+            _actions.RemoveAction(target, actionId);
+            QueueDel(actionId);
+        }
+    }
+
+    private void RemoveStandActions(EntityUid target)
+    {
+        if (Deleted(target) || !TryComp<ActionsComponent>(target, out var actions))
+            return;
+
+        foreach (var actionId in actions.Actions.ToArray())
+        {
+            if (Deleted(actionId))
+                continue;
+
+            var proto = MetaData(actionId).EntityPrototype?.ID;
+            if (proto == null || !StandActionPrototypes.Contains(proto))
+                continue;
+
+            _actions.RemoveAction(target, actionId);
+            QueueDel(actionId);
+        }
+    }
+
+    private void RemoveStandPassives(StandComponent comp)
+    {
+        if (Deleted(comp.Master))
+            return;
+
+        RemComp<StandEchoLocationComponent>(comp.Master);
+        RemovePhaseResonance(comp.Master);
+    }
+
+    private void UpdatePhaseResonance(EntityUid master)
+    {
+        if (Deleted(master) || !TryComp(master, out TransformComponent? xform))
+            return;
+
+        if (!HasComp<MobStateComponent>(master) || !_mobState.IsAlive(master))
+        {
+            RemovePhaseResonance(master);
+            return;
+        }
+
+        var phase = EnsureComp<StandPhaseComponent>(master);
+        if (phase.OriginalMasks.Count == 0 && TryComp<FixturesComponent>(master, out var fixtures))
+        {
+            TryComp<PhysicsComponent>(master, out var body);
+            foreach (var (id, fixture) in fixtures.Fixtures)
+            {
+                phase.OriginalMasks[id] = fixture.CollisionMask;
+                var newMask = fixture.CollisionMask & ~(int) (CollisionGroup.Impassable | CollisionGroup.HighImpassable);
+                _physics.SetCollisionMask(master, id, fixture, newMask, fixtures, body);
+            }
+            phase.MapId = xform.MapID;
+            phase.LastSafePosition = _transform.GetWorldPosition(xform);
+        }
+
+        // The owner cannot walk into open space or empty tiles.
+        if (xform.GridUid == null ||
+            !_turf.TryGetTileRef(xform.Coordinates, out var tileRef) ||
+            tileRef.Value.Tile.IsEmpty ||
+            _turf.IsSpace(tileRef.Value))
+        {
+            if (phase.MapId != MapId.Nullspace)
+                _transform.SetMapCoordinates(master, new MapCoordinates(phase.LastSafePosition, phase.MapId));
+            return;
+        }
+
+        phase.LastSafePosition = _transform.GetWorldPosition(xform);
+        phase.MapId = xform.MapID;
+    }
+
+    private void RemovePhaseResonance(EntityUid master)
+    {
+        if (Deleted(master) || !TryComp<StandPhaseComponent>(master, out var phase))
+            return;
+
+        if (TryComp<FixturesComponent>(master, out var fixtures))
+        {
+            TryComp<PhysicsComponent>(master, out var body);
+            foreach (var (id, originalMask) in phase.OriginalMasks)
+            {
+                if (fixtures.Fixtures.TryGetValue(id, out var fixture))
+                    _physics.SetCollisionMask(master, id, fixture, originalMask, fixtures, body);
+            }
+        }
+
+        RemComp<StandPhaseComponent>(master);
+    }
+
+    private void HandleAcousticJump(EntityUid performer, WorldTargetActionEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out var stand, out var master, out _, out var comp) || comp == null || Deleted(stand))
+            return;
+
+        var standPos = _transform.GetMapCoordinates(stand);
+        var targetPos = _transform.ToMapCoordinates(args.Target);
+        if (targetPos.MapId != standPos.MapId)
+            return;
+
+        var nearby = FindCommsDevices(standPos, 4f);
+        if (nearby.Count == 0)
+        {
+            _popup.PopupEntity("No working intercom or headset is near the stand.", performer, performer);
+            return;
+        }
+
+        var sourceChannels = nearby[0].Channels;
+        var destination = PickCommsDestination(targetPos, sourceChannels);
+        if (destination == null)
+        {
+            _popup.PopupEntity("No working communications device is near the target.", performer, performer);
+            return;
+        }
+
+        _audio.PlayPvs(AcousticJumpSound, stand);
+        _transform.SetMapCoordinates(stand, destination.Value);
+        _audio.PlayPvs(AcousticJumpSound, stand);
+
+        // Keep the stand linked to its master after the jump.
+        comp.LeashEnd = _timing.CurTime + TimeSpan.FromSeconds(AcousticLeashSeconds);
+        _popup.PopupEntity("The stand follows the radio signal.", performer, performer);
+    }
+
+    private sealed record CommsDevice(EntityUid Uid, MapCoordinates Position, HashSet<string> Channels);
+
+    private List<CommsDevice> FindCommsDevices(MapCoordinates center, float radius)
+    {
+        var result = new List<CommsDevice>();
+
+        var intercomQuery = EntityQueryEnumerator<IntercomComponent>();
+        while (intercomQuery.MoveNext(out var uid, out var intercom))
+        {
+            if (intercom.RequiresPower && (!TryComp<ApcPowerReceiverComponent>(uid, out var power) || !power.Powered))
+                continue;
+
+            var pos = _transform.GetMapCoordinates(uid);
+            if (pos.MapId != center.MapId || (pos.Position - center.Position).Length() > radius)
+                continue;
+
+            var channels = new HashSet<string>();
+            if (intercom.CurrentChannel is { } current)
+                channels.Add(current.Id);
+            foreach (var channel in intercom.SupportedChannels)
+                channels.Add(channel.Id);
+
+            result.Add(new CommsDevice(uid, pos, channels));
+        }
+
+        var headsetQuery = EntityQueryEnumerator<WearingHeadsetComponent>();
+        while (headsetQuery.MoveNext(out var wearer, out var wearing))
+        {
+            if (!TryComp<HeadsetComponent>(wearing.Headset, out var headset) || !headset.Enabled)
+                continue;
+
+            var pos = _transform.GetMapCoordinates(wearer);
+            if (pos.MapId != center.MapId || (pos.Position - center.Position).Length() > radius)
+                continue;
+
+            var channels = new HashSet<string>();
+            if (TryComp<EncryptionKeyHolderComponent>(wearing.Headset, out var keys))
+            {
+                foreach (var channel in keys.Channels)
+                    channels.Add(channel.Id);
+            }
+
+            result.Add(new CommsDevice(wearer, pos, channels));
+        }
+
+        return result;
+    }
+
+    private MapCoordinates? PickCommsDestination(MapCoordinates targetPos, HashSet<string> sourceChannels)
+    {
+        var near = FindCommsDevices(targetPos, 3f);
+        var chosen = PickBestCommsDevice(near, targetPos, sourceChannels);
+        if (chosen != null)
+            return ResolveFreePosition(chosen.Position);
+
+        var far = FindCommsDevices(targetPos, 40f);
+        chosen = PickBestCommsDevice(far, targetPos, sourceChannels);
+        if (chosen != null)
+            return ResolveFreePosition(chosen.Position);
+
+        return null;
+    }
+
+    private static CommsDevice? PickBestCommsDevice(List<CommsDevice> devices, MapCoordinates target, HashSet<string> channels)
+    {
+        if (devices.Count == 0)
+            return null;
+
+        CommsDevice? best = null;
+        var bestDist = float.MaxValue;
+
+        if (channels.Count > 0)
+        {
+            foreach (var device in devices)
+            {
+                if (!device.Channels.Overlaps(channels))
+                    continue;
+                var dist = (device.Position.Position - target.Position).LengthSquared();
+                if (dist < bestDist)
+                {
+                    bestDist = dist;
+                    best = device;
+                }
+            }
+        }
+
+        if (best != null)
+            return best;
+
+        foreach (var device in devices)
+        {
+            var dist = (device.Position.Position - target.Position).LengthSquared();
+            if (dist < bestDist)
+            {
+                bestDist = dist;
+                best = device;
+            }
+        }
+
+        return best;
+    }
+
+    private MapCoordinates ResolveFreePosition(MapCoordinates origin)
+    {
+        var offsets = new[]
+        {
+            Vector2.Zero,
+            new Vector2(1, 0), new Vector2(-1, 0), new Vector2(0, 1), new Vector2(0, -1),
+            new Vector2(1, 1), new Vector2(-1, 1), new Vector2(1, -1), new Vector2(-1, -1),
+        };
+
+        foreach (var offset in offsets)
+        {
+            var mapCoords = new MapCoordinates(origin.Position + offset, origin.MapId);
+            var entCoords = _transform.ToCoordinates(mapCoords);
+            if (!_turf.TryGetTileRef(entCoords, out var tileRef))
+                continue;
+            if (tileRef.Value.Tile.IsEmpty || _turf.IsSpace(tileRef.Value))
+                continue;
+            if (_turf.IsTileBlocked(tileRef.Value, CollisionGroup.MobMask))
+                continue;
+
+            return mapCoords;
+        }
+
+        return origin;
+    }
+
+    private void HandleSoundCannon(EntityUid performer, WorldTargetActionEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out var stand, out var master, out _, out var comp))
+            return;
+
+        var origin = comp != null && !Deleted(stand) ? stand : master;
+        var originPos = _transform.GetMapCoordinates(origin);
+        var targetPos = _transform.ToMapCoordinates(args.Target);
+        if (targetPos.MapId != originPos.MapId)
+            return;
+
+        var dir = targetPos.Position - originPos.Position;
+        if (dir.LengthSquared() < 0.01f)
+            return;
+        dir = dir.Normalized();
+
+        if ((targetPos.Position - originPos.Position).Length() > 14f)
+            return;
+
+        var projectile = Spawn(SoundProjectileProto, new MapCoordinates(originPos.Position + dir * 0.4f, originPos.MapId));
+        if (TryComp<ProjectileComponent>(projectile, out var projectileComp))
+        {
+            projectileComp.Weapon = null;
+            _projectiles.SetShooter(projectile, projectileComp, origin);
+        }
+
+        var physics = EnsureComp<PhysicsComponent>(projectile);
+        _physics.SetBodyStatus(projectile, physics, BodyStatus.InAir);
+        _physics.SetLinearVelocity(projectile, dir * 22f, body: physics);
+        _transform.SetWorldRotation(projectile, dir.ToWorldAngle());
+
+        _audio.PlayPvs(SoundCannonSound, origin);
+        _popup.PopupEntity("The stand fires a sound wave.", performer, performer);
+    }
+
+    private void OnSoundProjectileHit(EntityUid uid, StandSoundProjectileComponent comp, ref ProjectileHitEvent args)
+    {
+        if (Deleted(args.Target) || !HasComp<PhysicsComponent>(args.Target))
+            return;
+
+        var dir = _transform.GetWorldRotation(uid).ToWorldVec();
+        if (dir.LengthSquared() < 0.01f)
+        {
+            var projPos = _transform.GetMapCoordinates(uid);
+            var targetPos = _transform.GetMapCoordinates(args.Target);
+            dir = targetPos.Position - projPos.Position;
+        }
+        if (dir.LengthSquared() < 0.01f)
+            return;
+
+        _throw.TryThrow(args.Target, dir.Normalized(), comp.Knockback, user: uid, recoil: false);
+    }
+
+    private void HandleSoundClap(EntityUid performer, StandSoundClapEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out var stand, out var master, out _, out var comp))
+            return;
+
+        var center = comp != null && !Deleted(stand) ? stand : master;
+        var centerPos = _transform.GetMapCoordinates(center);
+
+        _audio.PlayPvs(SoundClapSound, center);
+
+        var damage = new DamageSpecifier(_prototype.Index(BluntDamageType), 8);
+        foreach (var ent in _lookup.GetEntitiesInRange(centerPos, 2.5f))
+        {
+            if (ent == center || ent == master || Deleted(ent))
+                continue;
+            if (!HasComp<MobStateComponent>(ent) || !HasComp<DamageableComponent>(ent) || _mobState.IsDead(ent))
+                continue;
+
+            _damageable.TryChangeDamage(ent, damage, true, origin: center);
+            _stun.TryKnockdown(ent, TimeSpan.FromSeconds(2.5), refresh: true, autoStand: true, drop: true, force: true);
+        }
+    }
+
+    private void HandleUltrasound(EntityUid performer, StandUltrasoundEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out var stand, out var master, out _, out var comp))
+            return;
+
+        var center = comp != null && !Deleted(stand) ? stand : master;
+        var centerPos = _transform.GetMapCoordinates(center);
+
+        _audio.PlayPvs(UltrasoundSound, center);
+
+        const float radius = 6f;
+        var time = TimeSpan.FromSeconds(6);
+        foreach (var ent in _lookup.GetEntitiesInRange(centerPos, radius))
+        {
+            if (ent == center || ent == master || Deleted(ent))
+                continue;
+            if (!HasComp<MobStateComponent>(ent) || _mobState.IsDead(ent))
+                continue;
+
+            _drunk.TryApplyDrunkenness(ent, time);
+            _jittering.DoJitter(ent, time, refresh: true, amplitude: 8f, frequency: 5f);
+        }
+
+        _radioSilence.Add(new RadioSilenceZone(centerPos.MapId, centerPos.Position, radius, _timing.CurTime + TimeSpan.FromSeconds(8)));
+        _popup.PopupEntity("The air vibrates with ultrasound.", performer, performer);
+    }
+
+    private void HandleSoundStrike(EntityUid performer, StandSoundStrikeEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out var stand, out var master, out _, out var comp))
+            return;
+
+        var center = comp != null && !Deleted(stand) ? stand : master;
+        var centerPos = _transform.GetMapCoordinates(center);
+
+        _audio.PlayPvs(SoundStrikeSound, center);
+
+        var damage = new DamageSpecifier(_prototype.Index(BluntDamageType), 30);
+        foreach (var ent in _lookup.GetEntitiesInRange(centerPos, 4.5f))
+        {
+            if (ent == center || ent == master || Deleted(ent))
+                continue;
+            if (!HasComp<MobStateComponent>(ent) || !HasComp<DamageableComponent>(ent) || _mobState.IsDead(ent))
+                continue;
+
+            var pos = _transform.GetMapCoordinates(ent);
+            if (pos.MapId != centerPos.MapId)
+                continue;
+
+            var dir = pos.Position - centerPos.Position;
+            if (dir.LengthSquared() < 0.01f)
+                dir = Vector2.UnitX;
+
+            _damageable.TryChangeDamage(ent, damage, true, origin: center);
+            _throw.TryThrow(ent, dir.Normalized(), 14f, user: center, recoil: false);
+            _stun.TryKnockdown(ent, TimeSpan.FromSeconds(2), refresh: true, autoStand: true, drop: true, force: true);
+        }
+    }
+
+    private void OnRadioSendAttempt(ref RadioSendAttemptEvent args)
+    {
+        if (IsRadioSilenced(args.RadioSource))
+            args.Cancelled = true;
+    }
+
+    private void OnRadioReceiveAttempt(ref RadioReceiveAttemptEvent args)
+    {
+        if (IsRadioSilenced(args.RadioReceiver))
+            args.Cancelled = true;
+    }
+
+    private bool IsRadioSilenced(EntityUid uid)
+    {
+        if (Deleted(uid) || _radioSilence.Count == 0)
+            return false;
+
+        var pos = _transform.GetMapCoordinates(uid);
+        var now = _timing.CurTime;
+        foreach (var zone in _radioSilence)
+        {
+            if (now > zone.EndTime || zone.MapId != pos.MapId)
+                continue;
+            if ((pos.Position - zone.Position).Length() <= zone.Radius)
+                return true;
+        }
+
+        return false;
     }
 
     private void Chase(EntityUid uid, StandComponent comp, EntityUid target, float frameTime)

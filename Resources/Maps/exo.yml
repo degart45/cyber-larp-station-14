@@ -102116,28 +102116,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 36.5,-43.5
-- proto: SpawnMobMouse
-  entities:
-  - uid: 17125
-    components:
-    - type: Transform
-      parent: 2
-      pos: -6.5,-73.5
-  - uid: 17126
-    components:
-    - type: Transform
-      parent: 2
-      pos: -39.5,-25.5
-  - uid: 17127
-    components:
-    - type: Transform
-      parent: 2
-      pos: 10.5,2.5
-  - uid: 19312
-    components:
-    - type: Transform
-      parent: 2
-      pos: -3.5,-55.5
 - proto: SpawnMobPollyParrot
   entities:
   - uid: 19680

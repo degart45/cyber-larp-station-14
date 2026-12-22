@@ -127312,23 +127312,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 19.5,54.5
-- proto: SpawnMobMouse
-  entities:
-  - uid: 11771
-    components:
-    - type: Transform
-      parent: 2
-      pos: 75.5,68.5
-  - uid: 14987
-    components:
-    - type: Transform
-      parent: 2
-      pos: 11.5,-19.5
-  - uid: 14989
-    components:
-    - type: Transform
-      parent: 2
-      pos: 55.5,42.5
 - proto: SpawnMobPenguin
   entities:
   - uid: 14990

@@ -1,0 +1,21 @@
+- type: entity
+  parent: BaseItem
+  id: StandUpgradeArrow
+  name: stand upgrade arrow
+  description: A shining golden arrow that awakens a stand to its next form.
+  categories: [ Stands ]
+  components:
+  - type: Sprite
+    sprite: Objects/Specific/Stands/stand_upgrade_arrow.rsi
+    layers:
+    - state: icon
+      shader: unshaded
+  - type: Item
+    sprite: Objects/Specific/Stands/stand_upgrade_arrow.rsi
+    size: Tiny
+  - type: PointLight
+    radius: 2.2
+    energy: 2.5
+    castShadows: false
+    color: "#ffd76a"
+  - type: StandUpgradeArrow

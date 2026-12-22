@@ -72251,15 +72251,6 @@ entities:
       canCollide: False
     - type: InsideEntityStorage
       storage: 2411
-- proto: CockroachTimedSpawner
-  entities:
-  - uid: 27011
-    components:
-    - type: Transform
-      parent: 2
-      pos: -94.5,-37.5
-    - type: TimedSpawner
-      maximumEntitiesSpawned: 10
 - proto: ComfyChair
   entities:
   - uid: 2550
@@ -134676,28 +134667,6 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -126.5,-55.5
-- proto: MouseTimedSpawner
-  entities:
-  - uid: 8613
-    components:
-    - type: Transform
-      parent: 2
-      pos: -49.5,-41.5
-  - uid: 22395
-    components:
-    - type: Transform
-      parent: 2
-      pos: -42.5,-27.5
-  - uid: 24285
-    components:
-    - type: Transform
-      parent: 2
-      pos: -41.5,-53.5
-  - uid: 24295
-    components:
-    - type: Transform
-      parent: 2
-      pos: -13.5,-35.5
 - proto: Multitool
   entities:
   - uid: 410

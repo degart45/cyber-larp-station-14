@@ -89244,18 +89244,6 @@ entities:
       parent: 1
       rot: 1.5707963267948966 rad
       pos: 65.5,33.5
-- proto: MouseTimedSpawner
-  entities:
-  - uid: 10544
-    components:
-    - type: Transform
-      parent: 1
-      pos: 55.5,41.5
-  - uid: 18037
-    components:
-    - type: Transform
-      parent: 1
-      pos: 34.5,109.5
 - proto: NitrogenCanister
   entities:
   - uid: 4075
@@ -98476,33 +98464,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 50.5,71.5
-- proto: SpawnMobMouse
-  entities:
-  - uid: 18034
-    components:
-    - type: Transform
-      parent: 1
-      pos: 94.5,49.5
-  - uid: 18035
-    components:
-    - type: Transform
-      parent: 1
-      pos: 96.5,81.5
-  - uid: 18036
-    components:
-    - type: Transform
-      parent: 1
-      pos: 39.5,109.5
-  - uid: 18038
-    components:
-    - type: Transform
-      parent: 1
-      pos: 9.5,76.5
-  - uid: 18039
-    components:
-    - type: Transform
-      parent: 1
-      pos: 11.5,62.5
 - proto: SpawnMobPollyParrot
   entities:
   - uid: 125

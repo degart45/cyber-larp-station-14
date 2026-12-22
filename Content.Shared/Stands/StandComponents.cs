@@ -6,7 +6,10 @@ public enum StandKind : byte
 {
     RobustPower,
     FalledFromHeaven,
-    PatchToHeaven
+    PatchToHeaven,
+    Holoparasite,
+    HoloparasiteAwakened,
+    RobustPowerRequiem
 }
 
 /// <summary>
@@ -182,7 +185,58 @@ public sealed partial class StandComponent : Component
 
     [DataField]
     public bool Transferring;
+
+    /// <summary>
+    /// The distance leash is ignored until this time (used after the acoustic jump).
+    /// </summary>
+    [DataField]
+    public TimeSpan LeashEnd;
+
+    /// <summary>
+    /// The entity the stand guards. Null when the stand is not blocking.
+    /// </summary>
+    [DataField]
+    public EntityUid? BlockTarget;
+
+    /// <summary>
+    /// Health of the guard barrier while blocking. The stand cannot act when it reaches zero.
+    /// </summary>
+    [DataField]
+    public float BlockHealth = 150f;
+
+    public float CurrentBlockHealth;
+
+    /// <summary>
+    /// The guard barrier is broken: the stand cannot use actions, chase or attack until it is recalled.
+    /// </summary>
+    public bool Exhausted;
 }
+
+/// <summary>
+/// Marks the owner and the sound stand while the sound stand is active.
+/// The client overlay uses it to draw moving entities through walls.
+/// </summary>
+[RegisterComponent, NetworkedComponent]
+public sealed partial class StandEchoLocationComponent : Component
+{
+    public const float DefaultRange = 8f;
+}
+
+/// <summary>
+/// Placed on a horn so it can awaken the sound stand.
+/// </summary>
+[RegisterComponent]
+public sealed partial class StandAwakeningHonkerComponent : Component
+{
+    [DataField]
+    public bool RequiresDignity = true;
+}
+
+/// <summary>
+/// Placed on the stand upgrade arrow item.
+/// </summary>
+[RegisterComponent]
+public sealed partial class StandUpgradeArrowComponent : Component;
 
 /// <summary>
 /// Played on a stand portal so it shows the opening animation once and then loops.

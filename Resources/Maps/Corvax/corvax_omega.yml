@@ -77456,18 +77456,6 @@ entities:
     - type: Transform
       parent: 4812
       pos: 2.5,7.5
-- proto: SpawnMobMouse
-  entities:
-  - uid: 4594
-    components:
-    - type: Transform
-      parent: 4812
-      pos: 19.5,-0.5
-  - uid: 7169
-    components:
-    - type: Transform
-      parent: 4812
-      pos: -28.5,-17.5
 - proto: SpawnMobPossumMorty
   entities:
   - uid: 5053

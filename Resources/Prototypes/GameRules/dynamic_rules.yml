@@ -102,7 +102,6 @@
           - id: IonStorm
           - id: KudzuGrowth
           - id: MassHallucinations
-          - id: MouseMigration
           - id: PowerGridCheck
           - id: RandomSentience
           - id: SlimesSpawnHorde
@@ -124,15 +123,6 @@
           conditions:
           - !type:HasBudgetCondition
           - !type:MaxRuleOccurenceCondition
-          - !type:RoundDurationCondition
-            min: 1200 # 20 minutes
-        - id: KingRatMigration
-          weight: 25
-          conditions:
-          - !type:HasBudgetCondition
-          - !type:MaxRuleOccurenceCondition
-          - !type:PlayerCountCondition
-            min: 15
           - !type:RoundDurationCondition
             min: 1200 # 20 minutes
         - id: ParadoxCloneSpawn

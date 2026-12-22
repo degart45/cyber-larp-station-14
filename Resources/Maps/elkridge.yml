@@ -58130,28 +58130,6 @@ entities:
     - type: Physics
       canCollide: False
     - type: InsideEntityStorage
-- proto: CockroachTimedSpawner
-  entities:
-  - uid: 7689
-    components:
-    - type: Transform
-      parent: 2
-      pos: -15.5,55.5
-  - uid: 7690
-    components:
-    - type: Transform
-      parent: 2
-      pos: -11.5,-46.5
-  - uid: 7691
-    components:
-    - type: Transform
-      parent: 2
-      pos: 48.5,8.5
-  - uid: 7692
-    components:
-    - type: Transform
-      parent: 2
-      pos: 18.5,32.5
 - proto: ComfyChair
   entities:
   - uid: 7693
@@ -95215,18 +95193,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 43.5,15.5
-- proto: MouseTimedSpawner
-  entities:
-  - uid: 13107
-    components:
-    - type: Transform
-      parent: 2
-      pos: 15.5,-34.5
-  - uid: 13108
-    components:
-    - type: Transform
-      parent: 2
-      pos: -17.5,29.5
 - proto: Multitool
   entities:
   - uid: 13109

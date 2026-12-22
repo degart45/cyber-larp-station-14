@@ -121222,13 +121222,6 @@ entities:
           Oxygen: 1.6495836
           Nitrogen: 6.2055764
         immutable: False
-- proto: MouseTimedSpawner
-  entities:
-  - uid: 8930
-    components:
-    - type: Transform
-      parent: 60
-      pos: 31.5,-40.5
 - proto: Multitool
   entities:
   - uid: 3605
@@ -139836,38 +139829,6 @@ entities:
     - type: Transform
       parent: 60
       pos: 11.5,-31.5
-- proto: SpawnMobMouse
-  entities:
-  - uid: 2164
-    components:
-    - type: Transform
-      parent: 60
-      pos: -13.5,-30.5
-  - uid: 3994
-    components:
-    - type: Transform
-      parent: 60
-      pos: -58.5,-9.5
-  - uid: 6239
-    components:
-    - type: Transform
-      parent: 60
-      pos: -37.5,-31.5
-  - uid: 8222
-    components:
-    - type: Transform
-      parent: 60
-      pos: 29.5,-40.5
-  - uid: 14169
-    components:
-    - type: Transform
-      parent: 60
-      pos: -11.5,19.5
-  - uid: 19721
-    components:
-    - type: Transform
-      parent: 60
-      pos: 29.5,15.5
 - proto: SpawnMobPollyParrot
   entities:
   - uid: 15898

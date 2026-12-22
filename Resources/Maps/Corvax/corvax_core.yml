@@ -66978,18 +66978,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -17.5,-12.5
-- proto: CockroachTimedSpawner
-  entities:
-  - uid: 16184
-    components:
-    - type: Transform
-      parent: 2
-      pos: 57.5,-29.5
-  - uid: 16194
-    components:
-    - type: Transform
-      parent: 2
-      pos: 4.5,16.5
 - proto: ComfyChair
   entities:
   - uid: 912
@@ -110104,23 +110092,6 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: 48.5,-11.5
-- proto: MouseTimedSpawner
-  entities:
-  - uid: 15629
-    components:
-    - type: Transform
-      parent: 2
-      pos: -8.5,-36.5
-  - uid: 16115
-    components:
-    - type: Transform
-      parent: 2
-      pos: 65.5,-5.5
-  - uid: 16117
-    components:
-    - type: Transform
-      parent: 2
-      pos: -30.5,22.5
 - proto: Multitool
   entities:
   - uid: 9493

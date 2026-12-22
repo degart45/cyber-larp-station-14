@@ -11,6 +11,8 @@ public sealed partial class StandControlEvent : InstantActionEvent;
 
 public sealed partial class StandTargetEvent : EntityTargetActionEvent;
 
+public sealed partial class StandBlockEvent : EntityTargetActionEvent;
+
 public sealed partial class StandGravityImpulseEvent : InstantActionEvent;
 
 public sealed partial class StandGravityPullEvent : WorldTargetActionEvent;
@@ -20,6 +22,8 @@ public sealed partial class StandGravityPushEvent : WorldTargetActionEvent;
 public sealed partial class StandZeroGravityEvent : EntityTargetActionEvent;
 
 public sealed partial class StandGravityAnomalyEvent : InstantActionEvent;
+
+public sealed partial class StandGravityOrbitEvent : InstantActionEvent;
 
 public sealed partial class StandFlightEvent : InstantActionEvent;
 
@@ -37,7 +41,19 @@ public sealed partial class StandDivineLightEvent : InstantActionEvent;
 
 public sealed partial class StandJudgmentEvent : WorldTargetActionEvent;
 
+public sealed partial class StandSacredNovaEvent : InstantActionEvent;
+
 public sealed partial class StandSpawnInjectorEvent : InstantActionEvent;
+
+public sealed partial class StandAcousticJumpEvent : WorldTargetActionEvent;
+
+public sealed partial class StandSoundCannonEvent : WorldTargetActionEvent;
+
+public sealed partial class StandSoundClapEvent : InstantActionEvent;
+
+public sealed partial class StandUltrasoundEvent : InstantActionEvent;
+
+public sealed partial class StandSoundStrikeEvent : InstantActionEvent;
 
 [Serializable, NetSerializable]
 public sealed partial class StandSteelBallWoundEvent : SimpleDoAfterEvent;

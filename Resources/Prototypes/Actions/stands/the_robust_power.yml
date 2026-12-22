@@ -96,6 +96,23 @@
 
 - type: entity
   parent: BaseAction
+  id: ActionStandGravityOrbit
+  name: Gravity vortex
+  description: Spins everything around the stand, lifts the floor tiles, and after 30 seconds releases an impulse that restores the floor.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 60
+  - type: Sprite
+    sprite: Mobs/Stands/robust_power.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandGravityOrbitEvent
+
+- type: entity
+  parent: BaseAction
   id: ActionStandFlight
   name: Flight
   description: Lets the stand fly like a space dragon or a jetpack.

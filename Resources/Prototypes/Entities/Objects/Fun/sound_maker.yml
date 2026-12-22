@@ -48,6 +48,8 @@
     qualities:
     - Honking
     useSound: *SoundBikeHorn
+  - type: StandAwakeningHonker
+    requiresDignity: false
 
 - type: entity
   parent: BaseItem
@@ -114,6 +116,8 @@
     energy: 2.2
     castShadows: false
     color: "#ffca1b"
+  - type: StandAwakeningHonker
+    requiresDignity: true
 
 - type: entity
   parent: BikeHorn

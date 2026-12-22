@@ -2694,13 +2694,6 @@ entities:
     - type: Transform
       parent: 1
       pos: 2.5,3.5
-- proto: SpawnMobMouse
-  entities:
-  - uid: 280
-    components:
-    - type: Transform
-      parent: 1
-      pos: -1.5,3.5
 - proto: SpawnMobSpiderSalvage
   entities:
   - uid: 281

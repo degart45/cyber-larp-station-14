@@ -117860,43 +117860,6 @@ entities:
       parent: 2
       rot: 1.5707963267948966 rad
       pos: -5.5,-41.5
-- proto: CockroachTimedSpawner
-  entities:
-  - uid: 16256
-    components:
-    - type: Transform
-      parent: 2
-      pos: -62.5,-11.5
-  - uid: 16257
-    components:
-    - type: Transform
-      parent: 2
-      pos: -37.5,12.5
-  - uid: 16258
-    components:
-    - type: Transform
-      parent: 2
-      pos: 44.5,18.5
-  - uid: 16259
-    components:
-    - type: Transform
-      parent: 2
-      pos: 63.5,-48.5
-  - uid: 16260
-    components:
-    - type: Transform
-      parent: 2
-      pos: 19.5,6.5
-  - uid: 16261
-    components:
-    - type: Transform
-      parent: 2
-      pos: 44.5,10.5
-  - uid: 16262
-    components:
-    - type: Transform
-      parent: 2
-      pos: -13.5,-95.5
 - proto: CombatMedipen
   entities:
   - uid: 16263
@@ -198682,38 +198645,6 @@ entities:
       parent: 2
       rot: 3.141592653589793 rad
       pos: -54.5,-33.5
-- proto: MouseTimedSpawner
-  entities:
-  - uid: 28070
-    components:
-    - type: Transform
-      parent: 2
-      pos: -69.5,-21.5
-  - uid: 28071
-    components:
-    - type: Transform
-      parent: 2
-      pos: -33.5,-16.5
-  - uid: 28072
-    components:
-    - type: Transform
-      parent: 2
-      pos: -49.5,-93.5
-  - uid: 28073
-    components:
-    - type: Transform
-      parent: 2
-      pos: 37.5,-19.5
-  - uid: 28074
-    components:
-    - type: Transform
-      parent: 2
-      pos: -62.5,6.5
-  - uid: 28075
-    components:
-    - type: Transform
-      parent: 2
-      pos: 40.5,13.5
 - proto: Mousetrap
   entities:
   - uid: 28076
@@ -230090,18 +230021,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -4.5,-47.5
-- proto: SpawnMobCockroach
-  entities:
-  - uid: 32337
-    components:
-    - type: Transform
-      parent: 2
-      pos: 29.5,11.5
-  - uid: 32338
-    components:
-    - type: Transform
-      parent: 2
-      pos: 75.5,-10.5
 - proto: SpawnMobCorgi
   entities:
   - uid: 32339
@@ -230191,44 +230110,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 22.5,9.5
-- proto: SpawnMobMouse
-  entities:
-  - uid: 32349
-    components:
-    - type: Transform
-      parent: 2
-      rot: 1.5707963267948966 rad
-      pos: -60.5,-53.5
-  - uid: 32350
-    components:
-    - type: Transform
-      parent: 2
-      rot: 1.5707963267948966 rad
-      pos: -48.5,9.5
-  - uid: 32351
-    components:
-    - type: Transform
-      parent: 2
-      rot: 1.5707963267948966 rad
-      pos: 29.5,-82.5
-  - uid: 32352
-    components:
-    - type: Transform
-      parent: 2
-      rot: 1.5707963267948966 rad
-      pos: 68.5,-18.5
-  - uid: 32353
-    components:
-    - type: Transform
-      parent: 2
-      rot: 1.5707963267948966 rad
-      pos: -51.5,18.5
-  - uid: 32354
-    components:
-    - type: Transform
-      parent: 2
-      rot: 1.5707963267948966 rad
-      pos: 68.5,-19.5
 - proto: SpawnMobOreCrab
   entities:
   - uid: 32355

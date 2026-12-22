@@ -12,6 +12,11 @@
     layers:
     - state: base
       map: ["enum.DamageStateVisualLayers.Base"]
+  - type: PointLight
+    radius: 10
+    energy: 2.5
+    color: "#fff3c4"
+    castShadows: false
   - type: MobState
     allowedStates:
     - Alive

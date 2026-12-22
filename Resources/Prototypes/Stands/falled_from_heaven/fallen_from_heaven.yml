@@ -61,17 +61,3 @@
     state: combat_hypo
   - type: StandInjector
     kind: FalledFromHeaven
-
-- type: entity
-  parent: BaseItem
-  id: StandPatchInjector
-  name: The patch to heaven injector
-  description: Awakens the Falled from heaven stand into its god form.
-  categories: [ Stands ]
-  components:
-  - type: Sprite
-    sprite: Objects/Specific/Medical/hypospray.rsi
-    state: combat_hypo
-  - type: StandInjector
-    kind: FalledFromHeaven
-    isPatchInjector: true

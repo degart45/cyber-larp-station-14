@@ -36,3 +36,20 @@
     range: 0
   - type: WorldTargetAction
     event: !type:StandJudgmentEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandSacredNova
+  name: Heaven's wrath
+  description: Calls holy lightning down on every creature around the stand and throws them away.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 18
+  - type: Sprite
+    sprite: Mobs/Stands/patch_to_heaven.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandSacredNovaEvent

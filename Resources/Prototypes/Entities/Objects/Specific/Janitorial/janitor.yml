@@ -293,7 +293,6 @@
   weights:
     RandomSpawner100: 56
     SpacemenFigurineSpawner90: 28
-    SpawnMobCockroach: 5
     MaintenanceToolSpawner: 5
     SpawnMobMoproach: 2
 

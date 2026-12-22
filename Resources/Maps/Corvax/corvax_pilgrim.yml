@@ -178011,13 +178011,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 22.5,-19.5
-- proto: MouseTimedSpawner
-  entities:
-  - uid: 19023
-    components:
-    - type: Transform
-      parent: 2
-      pos: -22.5,-46.5
 - proto: Multitool
   entities:
   - uid: 19024
@@ -207444,38 +207437,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -52.5,-17.5
-- proto: SpawnMobMouse
-  entities:
-  - uid: 22906
-    components:
-    - type: Transform
-      parent: 2
-      pos: -55.5,27.5
-  - uid: 22907
-    components:
-    - type: Transform
-      parent: 2
-      pos: -46.5,21.5
-  - uid: 22908
-    components:
-    - type: Transform
-      parent: 2
-      pos: 16.5,45.5
-  - uid: 22909
-    components:
-    - type: Transform
-      parent: 2
-      pos: 14.5,-32.5
-  - uid: 22910
-    components:
-    - type: Transform
-      parent: 2
-      pos: -16.5,-44.5
-  - uid: 22911
-    components:
-    - type: Transform
-      parent: 2
-      pos: -70.5,-37.5
 - proto: SpawnMobOreCrab
   entities:
   - uid: 22912

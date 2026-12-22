@@ -66541,18 +66541,6 @@ entities:
     - type: Transform
       parent: 2
       pos: -13.5,11.5
-- proto: SpawnMobCockroach
-  entities:
-  - uid: 8414
-    components:
-    - type: Transform
-      parent: 2
-      pos: -33.5,-4.5
-  - uid: 8415
-    components:
-    - type: Transform
-      parent: 2
-      pos: -27.5,12.5
 - proto: SpawnMobCorgi
   entities:
   - uid: 8416
@@ -66588,13 +66576,6 @@ entities:
     - type: Transform
       parent: 2
       pos: 0.5,38.5
-- proto: SpawnMobMouse
-  entities:
-  - uid: 8421
-    components:
-    - type: Transform
-      parent: 2
-      pos: -17.5,-25.5
 - proto: SpawnMobPossumMorty
   entities:
   - uid: 8422
