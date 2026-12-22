@@ -1908,14 +1908,14 @@ public sealed partial class StandSystem : EntitySystem
     {
         var user = args.User;
 
+        if (!HasComp<DignityComponent>(user))
+        {
+            _popup.PopupEntity("Нужно достоинство.", user, user);
+            return;
+        }
+
         if (!TryComp<StandOwnerComponent>(user, out var owner))
         {
-            if (comp.RequiresDignity && !HasComp<DignityComponent>(user))
-            {
-                _popup.PopupEntity("Нужно достоинство.", user, user);
-                return;
-            }
-
             args.Handled = true;
             var newOwner = EnsureComp<StandOwnerComponent>(user);
             newOwner.Kind = StandKind.Holoparasite;
@@ -1923,9 +1923,7 @@ public sealed partial class StandSystem : EntitySystem
             newOwner.ForeverLost = false;
             GrantActions(user, StandKind.Holoparasite);
             _audio.PlayPvs(AwakenSound, user);
-            _popup.PopupEntity(comp.RequiresDignity
-                ? "Золотой клаксон пробуждает The sonic echo!"
-                : "Клаксон пробуждает The sonic echo!", user, user);
+            _popup.PopupEntity("Клаксон пробуждает The sonic echo!", user, user);
             return;
         }
 
@@ -1933,8 +1931,7 @@ public sealed partial class StandSystem : EntitySystem
             return;
 
         args.Handled = true;
-        AwakenHoloparasite(user, owner);
-        _audio.PlayPvs(AwakenSound, user);
+        _popup.PopupEntity("Стенд можно пробудить только стрелой улучшения.", user, user);
     }
 
     private void OnUpgradeArrowUse(EntityUid uid, StandUpgradeArrowComponent arrow, UseInHandEvent args)

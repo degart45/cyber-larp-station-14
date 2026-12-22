@@ -226,11 +226,7 @@ public sealed partial class StandEchoLocationComponent : Component
 /// Placed on a horn so it can awaken the sound stand.
 /// </summary>
 [RegisterComponent]
-public sealed partial class StandAwakeningHonkerComponent : Component
-{
-    [DataField]
-    public bool RequiresDignity = true;
-}
+public sealed partial class StandAwakeningHonkerComponent : Component;
 
 /// <summary>
 /// Placed on the stand upgrade arrow item.

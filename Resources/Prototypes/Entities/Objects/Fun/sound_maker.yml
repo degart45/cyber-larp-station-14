@@ -49,7 +49,6 @@
     - Honking
     useSound: *SoundBikeHorn
   - type: StandAwakeningHonker
-    requiresDignity: false
 
 - type: entity
   parent: BaseItem
@@ -117,7 +116,6 @@
     castShadows: false
     color: "#ffca1b"
   - type: StandAwakeningHonker
-    requiresDignity: true
 
 - type: entity
   parent: BikeHorn
