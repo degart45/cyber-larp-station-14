@@ -1,0 +1,16 @@
+- type: entity
+  parent: BaseComputer
+  id: ComputerStationOs
+  name: station OS computer
+  description: A stationary computer running Robust#OS. Logs in by fingerprint.
+  components:
+  - type: StationOsComputer
+  - type: ActivatableUI
+    key: enum.StationOsUiKey.Key
+    singleUser: true
+  - type: UserInterface
+    interfaces:
+      enum.StationOsUiKey.Key:
+        type: StationOsBoundUserInterface
+      enum.WiresUiKey.Key:
+        type: WiresBoundUserInterface

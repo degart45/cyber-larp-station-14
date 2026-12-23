@@ -1,0 +1,693 @@
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using Content.Shared.GameTicking;
+using Content.Shared.StationOS;
+using Robust.Shared.ContentPack;
+using Robust.Shared.Network;
+using Robust.Shared.Random;
+using Robust.Shared.Utility;
+
+namespace Content.Server.StationOS;
+
+/// <summary>
+/// Global persistent service for SpaceOS: accounts, StationSteam library, forum,
+/// direct messages, binding codes, leaderboards and the round chat.
+/// </summary>
+public sealed partial class StationNetSystem : EntitySystem
+{
+    [Dependency] private IResourceManager _resources = default!;
+    [Dependency] private IRobustRandom _random = default!;
+
+    public const string GameSs15 = "ss15";
+    public const string GameMinesweeper = "minesweeper";
+    public const string GameClicker = "clicker";
+
+    public static readonly string[] Themes = { "classic", "nt", "dark" };
+
+    private static readonly ResPath DbPath = new("/stationos.json");
+    private static readonly JsonSerializerOptions JsonOptions = new()
+    {
+        WriteIndented = true,
+        IncludeFields = true
+    };
+
+    private sealed class BindingEntry
+    {
+        public string UserId = string.Empty;
+        public DateTime Expires;
+    }
+
+    private sealed class RoundChatEntry
+    {
+        public string Nick = string.Empty;
+        public string Job = string.Empty;
+        public string Device = string.Empty;
+        public string Text = string.Empty;
+        public string Time = string.Empty;
+    }
+
+    private StationOsDatabase _db = new();
+    private readonly Dictionary<string, BindingEntry> _bindingCodes = new();
+    private readonly List<RoundChatEntry> _roundChat = new();
+    private readonly Dictionary<NetUserId, StationOsSs15State> _ss15Runs = new();
+
+    public override void Initialize()
+    {
+        base.Initialize();
+
+        Load();
+        SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
+    }
+
+    public override void Shutdown()
+    {
+        base.Shutdown();
+        Save();
+    }
+
+    #region Persistence
+
+    private void Load()
+    {
+        try
+        {
+            if (!_resources.UserData.Exists(DbPath))
+                return;
+
+            var json = _resources.UserData.ReadAllText(DbPath);
+            var loaded = JsonSerializer.Deserialize<StationOsDatabase>(json, JsonOptions);
+            if (loaded != null)
+                _db = loaded;
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Failed to load StationOS database: {e}");
+            _db = new StationOsDatabase();
+        }
+
+        _db.Accounts ??= new Dictionary<string, StationOsAccount>();
+        _db.Posts ??= new List<StationOsPostData>();
+        _db.DirectMessages ??= new List<StationOsDirectData>();
+        if (_db.NextPostId < 1)
+            _db.NextPostId = 1;
+    }
+
+    public void Save()
+    {
+        try
+        {
+            var json = JsonSerializer.Serialize(_db, JsonOptions);
+            _resources.UserData.WriteAllText(DbPath, json);
+        }
+        catch (Exception e)
+        {
+            Log.Error($"Failed to save StationOS database: {e}");
+        }
+    }
+
+    private void OnRoundRestartCleanup(RoundRestartCleanupEvent ev)
+    {
+        _roundChat.Clear();
+        _bindingCodes.Clear();
+        _ss15Runs.Clear();
+        Save();
+    }
+
+    #endregion
+
+    #region Accounts
+
+    public static string HashFingerprint(string fingerprint)
+    {
+        var hash = SHA256.HashData(Encoding.UTF8.GetBytes(fingerprint));
+        return Convert.ToHexString(hash);
+    }
+
+    public bool TryGetAccount(NetUserId userId, out StationOsAccount account)
+    {
+        return _db.Accounts.TryGetValue(userId.ToString(), out account!);
+    }
+
+    public StationOsAccount GetOrCreateAccount(NetUserId userId)
+    {
+        var key = userId.ToString();
+        if (_db.Accounts.TryGetValue(key, out var account))
+            return account;
+
+        account = new StationOsAccount { UserId = key };
+        _db.Accounts[key] = account;
+        Save();
+        return account;
+    }
+
+    public void SetAccountNickname(StationOsAccount account, string nickname)
+    {
+        // A nickname chosen by the player is unique and must not be overwritten by the character name.
+        if (account.CustomNickname)
+            return;
+
+        if (string.IsNullOrWhiteSpace(nickname) || account.Nickname == nickname)
+            return;
+
+        account.Nickname = nickname.Trim();
+        Save();
+    }
+
+    /// <summary>
+    /// Sets a unique nickname chosen by the player. Nicknames are compared case-insensitively.
+    /// </summary>
+    public bool TrySetNickname(StationOsAccount account, string nickname, out string error)
+    {
+        error = string.Empty;
+        nickname = nickname.Trim();
+
+        if (nickname.Length < 2 || nickname.Length > 16)
+        {
+            error = "Никнейм должен быть от 2 до 16 символов.";
+            return false;
+        }
+
+        foreach (var c in nickname)
+        {
+            if (!char.IsLetterOrDigit(c) && c != '_' && c != '-')
+            {
+                error = "В никнейме допустимы только буквы, цифры, _ и -.";
+                return false;
+            }
+        }
+
+        foreach (var pair in _db.Accounts)
+        {
+            if (pair.Key == account.UserId)
+                continue;
+
+            if (string.Equals(pair.Value.Nickname, nickname, StringComparison.OrdinalIgnoreCase))
+            {
+                error = "Этот никнейм уже занят. Выберите другой.";
+                return false;
+            }
+        }
+
+        account.Nickname = nickname;
+        account.CustomNickname = true;
+        Save();
+        error = "Никнейм сохранён.";
+        return true;
+    }
+
+    #endregion
+
+    #region Binding codes
+
+    public string GenerateBindingCode(NetUserId userId)
+    {
+        var uid = userId.ToString();
+        RemoveExpiredCodes();
+
+        foreach (var pair in _bindingCodes.Where(p => p.Value.UserId == uid).ToList())
+            _bindingCodes.Remove(pair.Key);
+
+        string code;
+        do
+        {
+            code = _random.Next(100000, 1000000).ToString();
+        } while (_bindingCodes.ContainsKey(code));
+
+        _bindingCodes[code] = new BindingEntry
+        {
+            UserId = uid,
+            Expires = DateTime.UtcNow.AddMinutes(10)
+        };
+        return code;
+    }
+
+    public string GetBindingCode(NetUserId userId)
+    {
+        var uid = userId.ToString();
+        RemoveExpiredCodes();
+        foreach (var pair in _bindingCodes)
+        {
+            if (pair.Value.UserId == uid)
+                return pair.Key;
+        }
+
+        return string.Empty;
+    }
+
+    public bool TryRedeemBindingCode(string code, NetUserId userId)
+    {
+        code = code.Trim();
+        if (code.Length == 0)
+            return false;
+
+        RemoveExpiredCodes();
+        if (!_bindingCodes.TryGetValue(code, out var entry))
+            return false;
+
+        if (entry.UserId != userId.ToString())
+            return false;
+
+        _bindingCodes.Remove(code);
+        return true;
+    }
+
+    private void RemoveExpiredCodes()
+    {
+        var now = DateTime.UtcNow;
+        foreach (var pair in _bindingCodes.Where(p => p.Value.Expires < now).ToList())
+            _bindingCodes.Remove(pair.Key);
+    }
+
+    #endregion
+
+    #region Store and library
+
+    public List<StationOsGameInfo> GetStore(StationOsAccount account)
+    {
+        return new List<StationOsGameInfo>
+        {
+            new()
+            {
+                Id = GameSs15,
+                Title = "Space Station 15",
+                Tag = "Хит продаж / Ранний доступ",
+                Description = "Симулятор выживания на станции. Чини сингулярность, воруй диски капитана и не поскользнись на банане.",
+                Price = 0,
+                Owned = account.OwnedGames.Contains(GameSs15)
+            },
+            new()
+            {
+                Id = GameMinesweeper,
+                Title = "Сапёр",
+                Tag = "Классика",
+                Description = "Классический сапёр. Таблица рекордов по времени сохраняется между раундами.",
+                Price = 5,
+                Owned = account.OwnedGames.Contains(GameMinesweeper)
+            },
+            new()
+            {
+                Id = GameClicker,
+                Title = "Кликер клоуна",
+                Tag = "Аркада",
+                Description = "Жми по клоуну и бей глобальный рекорд. HONK!",
+                Price = 15,
+                Owned = account.OwnedGames.Contains(GameClicker)
+            }
+        };
+    }
+
+    public bool IsOwned(StationOsAccount account, string gameId)
+    {
+        return account.OwnedGames.Contains(gameId);
+    }
+
+    public bool BuyGame(StationOsAccount account, string gameId, out string error)
+    {
+        error = string.Empty;
+        if (account.OwnedGames.Contains(gameId))
+        {
+            error = "Игра уже в библиотеке.";
+            return false;
+        }
+
+        var game = GetStore(account).FirstOrDefault(g => g.Id == gameId);
+        if (game == null)
+        {
+            error = "Игра не найдена в магазине.";
+            return false;
+        }
+
+        if (account.ActivityPoints < game.Price)
+        {
+            error = $"Недостаточно очков активности. Нужно {game.Price}, есть {account.ActivityPoints}.";
+            return false;
+        }
+
+        account.ActivityPoints -= game.Price;
+        account.OwnedGames.Add(gameId);
+        Save();
+        error = game.Price == 0 ? "Игра добавлена в библиотеку." : "Покупка совершена.";
+        return true;
+    }
+
+    #endregion
+
+    #region Round chat and direct messages
+
+    public void AddActivityPoints(StationOsAccount account, int points)
+    {
+        account.ActivityPoints += points;
+        Save();
+    }
+
+    public void SendRoundChat(string nick, string job, string device, string text)
+    {
+        text = text.Trim();
+        if (text.Length == 0)
+            return;
+        if (text.Length > 300)
+            text = text[..300];
+
+        _roundChat.Add(new RoundChatEntry
+        {
+            Nick = nick,
+            Job = job,
+            Device = device,
+            Text = text,
+            Time = DateTime.Now.ToString("HH:mm")
+        });
+
+        if (_roundChat.Count > 100)
+            _roundChat.RemoveAt(0);
+    }
+
+    public List<StationOsChatLine> GetRoundChat()
+    {
+        return _roundChat.Select(l => new StationOsChatLine
+        {
+            Nick = l.Nick,
+            Job = l.Job,
+            Device = l.Device,
+            Text = l.Text,
+            Time = l.Time
+        }).ToList();
+    }
+
+    public bool SendDirect(NetUserId from, NetUserId to, string text, out string error)
+    {
+        error = string.Empty;
+        text = text.Trim();
+        if (text.Length == 0)
+        {
+            error = "Пустое сообщение.";
+            return false;
+        }
+
+        if (from == to)
+        {
+            error = "Нельзя отправить сообщение самому себе.";
+            return false;
+        }
+
+        if (!TryGetAccount(from, out var fromAccount) || !TryGetAccount(to, out var toAccount))
+        {
+            error = "Получатель не найден.";
+            return false;
+        }
+
+        if (text.Length > 300)
+            text = text[..300];
+
+        _db.DirectMessages.Add(new StationOsDirectData
+        {
+            FromId = from.ToString(),
+            FromNick = fromAccount.Nickname,
+            ToId = to.ToString(),
+            ToNick = toAccount.Nickname,
+            Text = text,
+            Time = DateTime.Now.ToString("dd.MM HH:mm")
+        });
+
+        if (_db.DirectMessages.Count > 1000)
+            _db.DirectMessages.RemoveAt(0);
+
+        fromAccount.ActivityPoints += 1;
+        Save();
+        return true;
+    }
+
+    public List<StationOsDirectLine> GetDirectMessages(NetUserId userId)
+    {
+        var uid = userId.ToString();
+        return _db.DirectMessages
+            .Where(m => m.FromId == uid || m.ToId == uid)
+            .Select(m => new StationOsDirectLine
+            {
+                FromId = m.FromId,
+                FromNick = m.FromNick,
+                ToId = m.ToId,
+                ToNick = m.ToNick,
+                Text = m.Text,
+                Time = m.Time
+            }).ToList();
+    }
+
+    #endregion
+
+    #region RediStation forum
+
+    public List<StationOsPostInfo> GetPosts(NetUserId viewerId)
+    {
+        var uid = viewerId.ToString();
+        return _db.Posts
+            .OrderByDescending(p => p.Id)
+            .Select(p => new StationOsPostInfo
+            {
+                Id = p.Id,
+                AuthorId = p.AuthorId,
+                AuthorNick = p.AuthorNick,
+                Title = p.Title,
+                Text = p.Text,
+                Time = p.Time,
+                Upvotes = p.UpvotedBy.Count,
+                Voted = p.UpvotedBy.Contains(uid),
+                Comments = p.Comments.Select(c => new StationOsCommentInfo
+                {
+                    AuthorNick = c.AuthorNick,
+                    Text = c.Text,
+                    Time = c.Time
+                }).ToList()
+            }).ToList();
+    }
+
+    public bool CreatePost(NetUserId author, string title, string text, out string error)
+    {
+        error = string.Empty;
+        title = title.Trim();
+        text = text.Trim();
+
+        if (title.Length == 0 || text.Length == 0)
+        {
+            error = "Нужны заголовок и текст поста.";
+            return false;
+        }
+
+        if (title.Length > 80)
+            title = title[..80];
+        if (text.Length > 2000)
+            text = text[..2000];
+
+        var account = GetOrCreateAccount(author);
+        _db.Posts.Add(new StationOsPostData
+        {
+            Id = _db.NextPostId++,
+            AuthorId = author.ToString(),
+            AuthorNick = account.Nickname,
+            Title = title,
+            Text = text,
+            Time = DateTime.Now.ToString("dd.MM HH:mm")
+        });
+
+        account.ActivityPoints += 2;
+        Save();
+        return true;
+    }
+
+    public bool AddComment(NetUserId author, int postId, string text, out string error)
+    {
+        error = string.Empty;
+        text = text.Trim();
+
+        if (text.Length == 0)
+        {
+            error = "Пустой комментарий.";
+            return false;
+        }
+
+        var post = _db.Posts.FirstOrDefault(p => p.Id == postId);
+        if (post == null)
+        {
+            error = "Пост не найден.";
+            return false;
+        }
+
+        if (text.Length > 500)
+            text = text[..500];
+
+        var account = GetOrCreateAccount(author);
+        post.Comments.Add(new StationOsCommentData
+        {
+            AuthorId = author.ToString(),
+            AuthorNick = account.Nickname,
+            Text = text,
+            Time = DateTime.Now.ToString("dd.MM HH:mm")
+        });
+
+        account.ActivityPoints += 1;
+        Save();
+        return true;
+    }
+
+    public void ToggleUpvote(NetUserId userId, int postId)
+    {
+        var post = _db.Posts.FirstOrDefault(p => p.Id == postId);
+        if (post == null)
+            return;
+
+        var uid = userId.ToString();
+        if (!post.UpvotedBy.Remove(uid))
+            post.UpvotedBy.Add(uid);
+
+        Save();
+    }
+
+    #endregion
+
+    #region Mini-games
+
+    public StationOsSs15State GetSs15State(NetUserId userId)
+    {
+        if (!_ss15Runs.TryGetValue(userId, out var run))
+            return new StationOsSs15State();
+
+        return CloneSs15(run);
+    }
+
+    private static StationOsSs15State CloneSs15(StationOsSs15State run)
+    {
+        return new StationOsSs15State
+        {
+            Running = run.Running,
+            Rounds = run.Rounds,
+            Log = run.Log
+        };
+    }
+
+    public StationOsSs15State ApplySs15Action(NetUserId userId, string action)
+    {
+        if (!_ss15Runs.TryGetValue(userId, out var run))
+        {
+            run = new StationOsSs15State();
+            _ss15Runs[userId] = run;
+        }
+
+        if (!run.Running)
+        {
+            run.Running = true;
+            run.Rounds = 0;
+            run.Log = string.Empty;
+        }
+
+        var roll = _random.Next(100);
+        bool survived;
+        string line;
+
+        switch (action)
+        {
+            case "repair":
+                survived = roll < 60;
+                line = survived
+                    ? "Вы затянули сингулярность скотчем. Раунд выжил."
+                    : "Сингулярность съела инженерный отсек.";
+                break;
+            case "steal":
+                survived = roll < 45;
+                line = survived
+                    ? "Диски капитана в кармане. Никто не заметил."
+                    : "Капитан вызвал шаттл и сдал вас СБ.";
+                break;
+            case "banana":
+                survived = roll < 55;
+                line = survived
+                    ? "Вы поскользнулись на банане. Клоун аплодирует, раунд выжил."
+                    : "Банановая кожура отправила вас в космос.";
+                break;
+            default:
+                return CloneSs15(run);
+        }
+
+        var account = GetOrCreateAccount(userId);
+        if (survived)
+        {
+            run.Rounds++;
+            if (run.Rounds > account.Ss15Rounds)
+                account.Ss15Rounds = run.Rounds;
+        }
+        else
+        {
+            run.Running = false;
+            line += $" Пережито раундов: {run.Rounds}.";
+        }
+
+        run.Log = string.IsNullOrEmpty(run.Log) ? line : $"{line}\n{run.Log}";
+        if (run.Log.Length > 900)
+            run.Log = run.Log[..900];
+
+        Save();
+        return CloneSs15(run);
+    }
+
+    public bool SubmitMinesweeper(NetUserId userId, int seconds)
+    {
+        if (seconds < 3 || seconds > 3600)
+            return false;
+
+        var account = GetOrCreateAccount(userId);
+        if (account.MinesweeperBest == 0 || seconds < account.MinesweeperBest)
+        {
+            account.MinesweeperBest = seconds;
+            Save();
+        }
+
+        return true;
+    }
+
+    public bool SubmitClicker(NetUserId userId, int score)
+    {
+        if (score < 0 || score > 100000)
+            return false;
+
+        var account = GetOrCreateAccount(userId);
+        if (score > account.ClickerBest)
+        {
+            account.ClickerBest = score;
+            Save();
+        }
+
+        return true;
+    }
+
+    public List<StationOsScoreInfo> GetClickerScores()
+    {
+        return _db.Accounts.Values
+            .Where(a => a.ClickerBest > 0)
+            .OrderByDescending(a => a.ClickerBest)
+            .Take(10)
+            .Select(a => new StationOsScoreInfo { Nick = a.Nickname, Value = a.ClickerBest })
+            .ToList();
+    }
+
+    public List<StationOsScoreInfo> GetMinesweeperScores()
+    {
+        return _db.Accounts.Values
+            .Where(a => a.MinesweeperBest > 0)
+            .OrderBy(a => a.MinesweeperBest)
+            .Take(10)
+            .Select(a => new StationOsScoreInfo { Nick = a.Nickname, Value = a.MinesweeperBest })
+            .ToList();
+    }
+
+    public List<StationOsScoreInfo> GetSs15Scores()
+    {
+        return _db.Accounts.Values
+            .Where(a => a.Ss15Rounds > 0)
+            .OrderByDescending(a => a.Ss15Rounds)
+            .Take(10)
+            .Select(a => new StationOsScoreInfo { Nick = a.Nickname, Value = a.Ss15Rounds })
+            .ToList();
+    }
+
+    #endregion
+}

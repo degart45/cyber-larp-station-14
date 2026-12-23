@@ -1,0 +1,20 @@
+- type: entity
+  id: CrateCyberCarKeys
+  parent: CratePlastic
+  name: cyberpunk car keys crate
+  description: Ten neon key fobs for Night City cars. Cars are sold separately.
+  components:
+  - type: EntityTableContainerFill
+    containers:
+      entity_storage: !type:AllSelector
+        children:
+        - id: CyberKeyQuadra
+        - id: CyberKeyShion
+        - id: CyberKeyQuartz
+        - id: CyberKeyKusanagi
+        - id: CyberKeyType66
+        - id: CyberKeyEmperor
+        - id: CyberKeyCortes
+        - id: CyberKeyGalena
+        - id: CyberKeyPorsche
+        - id: CyberKeyColby

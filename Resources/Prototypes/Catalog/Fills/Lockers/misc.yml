@@ -93,6 +93,20 @@
     - !type:NestedSelector
       tableId: SyndieMaintLoot
       prob: 0.05
+    # Cyberpunk car keys
+    - !type:GroupSelector
+      prob: 0.08
+      children:
+      - id: CyberKeyQuadra
+      - id: CyberKeyShion
+      - id: CyberKeyQuartz
+      - id: CyberKeyKusanagi
+      - id: CyberKeyType66
+      - id: CyberKeyEmperor
+      - id: CyberKeyCortes
+      - id: CyberKeyGalena
+      - id: CyberKeyPorsche
+      - id: CyberKeyColby
     # Recursive
     - id: ClosetMaintenanceFilledRandom
       prob: 0.01

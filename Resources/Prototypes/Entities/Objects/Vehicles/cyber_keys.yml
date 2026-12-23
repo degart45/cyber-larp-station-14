@@ -1,0 +1,141 @@
+# CyberLarp: key fobs for the cyberpunk cars.
+
+- type: entity
+  parent: BaseItem
+  id: CyberKeyQuadra
+  name: Quadra car key
+  description: A yellow neon key fob for a Quadra Turbo. Do not lose it.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/quadra.rsi
+    state: keys
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ CyberQuadraKeys ]
+
+- type: entity
+  parent: BaseItem
+  id: CyberKeyShion
+  name: Mizutani Shion car key
+  description: A blue key fob for a Mizutani Shion.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/shion.rsi
+    state: keys
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ CyberShionKeys ]
+
+- type: entity
+  parent: BaseItem
+  id: CyberKeyQuartz
+  name: Archer Quartz car key
+  description: A green key fob for an Archer Quartz.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/quartz.rsi
+    state: keys
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ CyberQuartzKeys ]
+
+- type: entity
+  parent: BaseItem
+  id: CyberKeyKusanagi
+  name: Yaiba Kusanagi bike key
+  description: A red key fob for a Yaiba Kusanagi bike.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/kusanagi.rsi
+    state: keys
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ CyberKusanagiKeys ]
+
+- type: entity
+  parent: BaseItem
+  id: CyberKeyType66
+  name: Quadra Type-66 car key
+  description: A yellow key fob for a Quadra Type-66.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/type66.rsi
+    state: keys
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ CyberType66Keys ]
+
+- type: entity
+  parent: BaseItem
+  id: CyberKeyEmperor
+  name: Chevillon Emperor car key
+  description: A heavy key fob for a Chevillon Emperor.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/emperor.rsi
+    state: keys
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ CyberEmperorKeys ]
+
+- type: entity
+  parent: BaseItem
+  id: CyberKeyCortes
+  name: Villefort Cortes car key
+  description: A sleek key fob for a Villefort Cortes.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/cortes.rsi
+    state: keys
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ CyberCortesKeys ]
+
+- type: entity
+  parent: BaseItem
+  id: CyberKeyGalena
+  name: Thorton Galena car key
+  description: A worn key fob for a Thorton Galena.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/galena.rsi
+    state: keys
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ CyberGalenaKeys ]
+
+- type: entity
+  parent: BaseItem
+  id: CyberKeyPorsche
+  name: Porsche 911 car key
+  description: A chrome key fob for a Porsche 911 Turbo.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/porsche.rsi
+    state: keys
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ CyberPorscheKeys ]
+
+- type: entity
+  parent: BaseItem
+  id: CyberKeyColby
+  name: Thorton Colby car key
+  description: A rusty key fob for a Thorton Colby.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/colby.rsi
+    state: keys
+  - type: Item
+    size: Small
+  - type: Tag
+    tags: [ CyberColbyKeys ]

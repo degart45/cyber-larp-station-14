@@ -1,0 +1,497 @@
+# CyberLarp: cyberpunk cars, AI cars and their keys.
+
+- type: entity
+  id: BaseCyberVehicle
+  abstract: true
+  parent: BaseVehicleStrap
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/quadra.rsi
+    noRot: true
+    layers:
+    - state: vehicle
+  - type: Vehicle
+    canAttack: true
+  - type: VehicleHandBlocker
+  - type: MovementSpeedModifier
+    weightlessModifier: 0
+    acceleration: 4
+    friction: 3
+    frictionNoInput: 6
+    baseWalkSpeed: 6
+    baseSprintSpeed: 9
+  - type: Strap
+    buckleOffset: "0,0.05"
+    modifyBuckleDrawDepth: false
+  - type: GravityAffected
+  - type: Damageable
+    damageModifierSet: Metallic
+  - type: Injurable
+    damageContainer: Inorganic
+  - type: Destructible
+    thresholds:
+    - trigger:
+        !type:DamageTrigger
+        damage: 600
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+    - trigger:
+        !type:DamageTrigger
+        damage: 300
+      behaviors:
+      - !type:DoActsBehavior
+        acts: [ "Destruction" ]
+      - !type:PlaySoundBehavior
+        sound:
+          collection: MetalGlassBreak
+      - !type:ExplodeBehavior
+  - type: StaticPrice
+    price: 300
+
+- type: entity
+  id: VehicleCyberQuadra
+  parent: BaseCyberVehicle
+  name: Quadra Turbo-R V-Tech
+  description: A neon-lit Night City sports car. Fast, loud and very expensive.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/quadra.rsi
+    noRot: true
+    layers:
+    - state: vehicle
+  - type: MovementSpeedModifier
+    weightlessModifier: 0
+    acceleration: 5
+    friction: 3
+    frictionNoInput: 6
+    baseWalkSpeed: 7
+    baseSprintSpeed: 11
+  - type: GenericKeyedVehicle
+    containerId: key_slot
+    keyWhitelist:
+      tags:
+      - CyberQuadraKeys
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          tags:
+          - CyberQuadraKeys
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -3
+  - type: ContainerContainer
+    containers:
+      key_slot: !type:ContainerSlot
+
+- type: entity
+  id: VehicleCyberShion
+  parent: BaseCyberVehicle
+  name: Mizutani Shion MZ2
+  description: A corporate coupe from Night City. Smooth, quiet and quick.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/shion.rsi
+    noRot: true
+    layers:
+    - state: vehicle
+  - type: GenericKeyedVehicle
+    containerId: key_slot
+    keyWhitelist:
+      tags:
+      - CyberShionKeys
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          tags:
+          - CyberShionKeys
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -3
+  - type: ContainerContainer
+    containers:
+      key_slot: !type:ContainerSlot
+
+- type: entity
+  id: VehicleCyberQuartz
+  parent: BaseCyberVehicle
+  name: Archer Quartz EC-L
+  description: An affordable city hatchback with a glowing side stripe.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/quartz.rsi
+    noRot: true
+    layers:
+    - state: vehicle
+  - type: MovementSpeedModifier
+    weightlessModifier: 0
+    acceleration: 3.5
+    friction: 3
+    frictionNoInput: 6
+    baseWalkSpeed: 5.5
+    baseSprintSpeed: 8
+  - type: GenericKeyedVehicle
+    containerId: key_slot
+    keyWhitelist:
+      tags:
+      - CyberQuartzKeys
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          tags:
+          - CyberQuartzKeys
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -3
+  - type: ContainerContainer
+    containers:
+      key_slot: !type:ContainerSlot
+
+- type: entity
+  id: VehicleCyberKusanagi
+  parent: BaseCyberVehicle
+  name: Yaiba Kusanagi CT-3X
+  description: A red neon superbike. Hold tight.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/kusanagi.rsi
+    noRot: true
+    layers:
+    - state: vehicle
+  - type: MovementSpeedModifier
+    weightlessModifier: 0
+    acceleration: 6
+    friction: 2.5
+    frictionNoInput: 6
+    baseWalkSpeed: 8
+    baseSprintSpeed: 12
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.3
+        density: 300
+        restitution: 0.0
+        mask:
+        - MobMask
+        layer:
+        - TableLayer
+  - type: GenericKeyedVehicle
+    containerId: key_slot
+    keyWhitelist:
+      tags:
+      - CyberKusanagiKeys
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          tags:
+          - CyberKusanagiKeys
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -3
+  - type: ContainerContainer
+    containers:
+      key_slot: !type:ContainerSlot
+
+# AI cars: they have no key lock. Bind them to an ID card in the Robust#OS "Автопарк" app
+# on a PDA, then activate the AI. The binding is runtime-only and resets with the round.
+
+- type: entity
+  id: VehicleCyberDelamain
+  parent: BaseCyberVehicle
+  name: Delamain Cab (AI)
+  description: A polite driverless cab with a calm synthetic voice. Needs an ID card binding in the PDA app.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/delamain.rsi
+    noRot: true
+    layers:
+    - state: vehicle
+  - type: StationOsAiCar
+
+- type: entity
+  id: VehicleCyberShionAi
+  parent: BaseCyberVehicle
+  name: Mizutani Shion (AI)
+  description: A Shion coupe with an autopilot unit. Bind it to an ID card and activate it from the PDA app.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/ai_shion.rsi
+    noRot: true
+    layers:
+    - state: vehicle
+  - type: StationOsAiCar
+
+- type: entity
+  id: VehicleCyberType66
+  parent: BaseCyberVehicle
+  name: Quadra Type-66 "Javelina"
+  description: A roaring muscle car with yellow-black paint. Kicks like a mule.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/type66.rsi
+    noRot: true
+    layers:
+    - state: vehicle
+  - type: MovementSpeedModifier
+    weightlessModifier: 0
+    acceleration: 5
+    friction: 3
+    frictionNoInput: 6
+    baseWalkSpeed: 7
+    baseSprintSpeed: 11
+  - type: GenericKeyedVehicle
+    containerId: key_slot
+    keyWhitelist:
+      tags:
+      - CyberType66Keys
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          tags:
+          - CyberType66Keys
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -3
+  - type: ContainerContainer
+    containers:
+      key_slot: !type:ContainerSlot
+
+- type: entity
+  id: VehicleCyberEmperor
+  parent: BaseCyberVehicle
+  name: Chevillon Emperor 620 Ragnar
+  description: A heavy armored corporate SUV. Slow to start, hard to stop.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/emperor.rsi
+    noRot: true
+    layers:
+    - state: vehicle
+  - type: MovementSpeedModifier
+    weightlessModifier: 0
+    acceleration: 3
+    friction: 3
+    frictionNoInput: 6
+    baseWalkSpeed: 5
+    baseSprintSpeed: 7.5
+  - type: GenericKeyedVehicle
+    containerId: key_slot
+    keyWhitelist:
+      tags:
+      - CyberEmperorKeys
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          tags:
+          - CyberEmperorKeys
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -3
+  - type: ContainerContainer
+    containers:
+      key_slot: !type:ContainerSlot
+
+- type: entity
+  id: VehicleCyberCortes
+  parent: BaseCyberVehicle
+  name: Villefort Cortes V5000 Destiny
+  description: A gleaming executive sedan for people who think they matter.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/cortes.rsi
+    noRot: true
+    layers:
+    - state: vehicle
+  - type: MovementSpeedModifier
+    weightlessModifier: 0
+    acceleration: 4
+    friction: 3
+    frictionNoInput: 6
+    baseWalkSpeed: 6
+    baseSprintSpeed: 9
+  - type: GenericKeyedVehicle
+    containerId: key_slot
+    keyWhitelist:
+      tags:
+      - CyberCortesKeys
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          tags:
+          - CyberCortesKeys
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -3
+  - type: ContainerContainer
+    containers:
+      key_slot: !type:ContainerSlot
+
+- type: entity
+  id: VehicleCyberGalena
+  parent: BaseCyberVehicle
+  name: Thorton Galena G240
+  description: A cheap and sturdy hatchback that has seen better days.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/galena.rsi
+    noRot: true
+    layers:
+    - state: vehicle
+  - type: MovementSpeedModifier
+    weightlessModifier: 0
+    acceleration: 3.5
+    friction: 3
+    frictionNoInput: 6
+    baseWalkSpeed: 5.5
+    baseSprintSpeed: 8
+  - type: GenericKeyedVehicle
+    containerId: key_slot
+    keyWhitelist:
+      tags:
+      - CyberGalenaKeys
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          tags:
+          - CyberGalenaKeys
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -3
+  - type: ContainerContainer
+    containers:
+      key_slot: !type:ContainerSlot
+
+- type: entity
+  id: VehicleCyberPorsche
+  parent: BaseCyberVehicle
+  name: Porsche 911 Turbo
+  description: A classic silver coupe with a flat-six engine. A Samurai's dream.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/porsche.rsi
+    noRot: true
+    layers:
+    - state: vehicle
+  - type: MovementSpeedModifier
+    weightlessModifier: 0
+    acceleration: 6
+    friction: 3
+    frictionNoInput: 6
+    baseWalkSpeed: 7.5
+    baseSprintSpeed: 12
+  - type: GenericKeyedVehicle
+    containerId: key_slot
+    keyWhitelist:
+      tags:
+      - CyberPorscheKeys
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          tags:
+          - CyberPorscheKeys
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -3
+  - type: ContainerContainer
+    containers:
+      key_slot: !type:ContainerSlot
+
+- type: entity
+  id: VehicleCyberColby
+  parent: BaseCyberVehicle
+  name: Thorton Colby "Little Mule"
+  description: A battered pickup truck from the Badlands. Rusty but reliable.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/colby.rsi
+    noRot: true
+    layers:
+    - state: vehicle
+  - type: MovementSpeedModifier
+    weightlessModifier: 0
+    acceleration: 3.5
+    friction: 3
+    frictionNoInput: 6
+    baseWalkSpeed: 5.5
+    baseSprintSpeed: 8.5
+  - type: GenericKeyedVehicle
+    containerId: key_slot
+    keyWhitelist:
+      tags:
+      - CyberColbyKeys
+  - type: ItemSlots
+    slots:
+      key_slot:
+        name: vehicle-slot-component-slot-name-keys
+        whitelist:
+          tags:
+          - CyberColbyKeys
+        insertSound:
+          path: /Audio/Effects/Vehicle/vehiclestartup.ogg
+          params:
+            volume: -3
+  - type: ContainerContainer
+    containers:
+      key_slot: !type:ContainerSlot
+
+- type: entity
+  id: VehicleCyberAlvarado
+  parent: BaseCyberVehicle
+  name: Villefort Alvarado V4F 570 Delegate (AI)
+  description: A long executive limousine with an autopilot unit. Bind it to an ID card, activate it in the PDA app and drive it yourself.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/alvarado.rsi
+    noRot: true
+    layers:
+    - state: vehicle
+  - type: StationOsAiCar
+
+- type: entity
+  id: VehicleCyberType66Ai
+  parent: BaseCyberVehicle
+  name: Quadra Type-66 Avenger (AI)
+  description: A black muscle car with a combat autopilot. Bind it to an ID card, activate it in the PDA app and drive it yourself.
+  components:
+  - type: Sprite
+    sprite: Objects/Vehicles/Cyber/type66_ai.rsi
+    noRot: true
+    layers:
+    - state: vehicle
+  - type: MovementSpeedModifier
+    weightlessModifier: 0
+    acceleration: 5
+    friction: 3
+    frictionNoInput: 6
+    baseWalkSpeed: 7
+    baseSprintSpeed: 11
+  - type: StationOsAiCar

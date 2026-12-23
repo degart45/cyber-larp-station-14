@@ -1,0 +1,14 @@
+- type: entity
+  parent: BasePDACartridge
+  id: StationOsCartridge
+  name: station OS cartridge
+  description: A program that opens the Robust#OS desktop on a PDA.
+  components:
+  - type: Sprite
+    state: cart-y
+  - type: Cartridge
+    programName: station-os-program-name
+    icon:
+      sprite: Structures/Machines/computers.rsi
+      state: generic
+  - type: StationOsCartridge

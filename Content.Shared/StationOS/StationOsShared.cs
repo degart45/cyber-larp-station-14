@@ -1,0 +1,198 @@
+using Robust.Shared.Serialization;
+
+namespace Content.Shared.StationOS;
+
+/// <summary>
+/// UI key used by the unified SpaceOS / Nanotrasen OS window on both PCs and PDAs.
+/// </summary>
+[Serializable, NetSerializable]
+public enum StationOsUiKey : byte
+{
+    Key
+}
+
+[Serializable, NetSerializable]
+public enum StationOsStage : byte
+{
+    /// <summary>Stationary PC waiting for a fingerprint scan.</summary>
+    Fingerprint,
+    /// <summary>Unbound PDA waiting for an ID card to bind.</summary>
+    BindCard,
+    /// <summary>PDA is bound but an ID card must be inserted.</summary>
+    NeedId,
+    /// <summary>PDA is bound to another account.</summary>
+    Locked,
+    /// <summary>Logged in, desktop is available.</summary>
+    Desktop
+}
+
+[Serializable, NetSerializable]
+public enum StationOsAction : byte
+{
+    ScanFingerprint,
+    UnbindPdas,
+    SetTheme,
+    Logout,
+    Refresh,
+    BuyGame,
+    SendChat,
+    SendDirect,
+    CreatePost,
+    AddComment,
+    UpvotePost,
+    Ss15Action,
+    SubmitMinesweeper,
+    SubmitClicker,
+    BindVehicle,
+    UnbindVehicle,
+    ToggleVehicleAi,
+    SetNickname
+}
+
+[Serializable, NetSerializable]
+public sealed class StationOsGameInfo
+{
+    public string Id = string.Empty;
+    public string Title = string.Empty;
+    public string Description = string.Empty;
+    public string Tag = string.Empty;
+    public int Price;
+    public bool Owned;
+}
+
+[Serializable, NetSerializable]
+public sealed class StationOsUserInfo
+{
+    public string Id = string.Empty;
+    public string Nick = string.Empty;
+    public string Job = string.Empty;
+    public string Device = string.Empty;
+}
+
+[Serializable, NetSerializable]
+public sealed class StationOsChatLine
+{
+    public string Nick = string.Empty;
+    public string Job = string.Empty;
+    public string Device = string.Empty;
+    public string Text = string.Empty;
+    public string Time = string.Empty;
+}
+
+[Serializable, NetSerializable]
+public sealed class StationOsDirectLine
+{
+    public string FromId = string.Empty;
+    public string FromNick = string.Empty;
+    public string ToId = string.Empty;
+    public string ToNick = string.Empty;
+    public string Text = string.Empty;
+    public string Time = string.Empty;
+}
+
+[Serializable, NetSerializable]
+public sealed class StationOsCommentInfo
+{
+    public string AuthorNick = string.Empty;
+    public string Text = string.Empty;
+    public string Time = string.Empty;
+}
+
+[Serializable, NetSerializable]
+public sealed class StationOsPostInfo
+{
+    public int Id;
+    public string AuthorId = string.Empty;
+    public string AuthorNick = string.Empty;
+    public string Title = string.Empty;
+    public string Text = string.Empty;
+    public string Time = string.Empty;
+    public int Upvotes;
+    public bool Voted;
+    public List<StationOsCommentInfo> Comments = new();
+}
+
+[Serializable, NetSerializable]
+public sealed class StationOsScoreInfo
+{
+    public string Nick = string.Empty;
+    public int Value;
+}
+
+[Serializable, NetSerializable]
+public sealed class StationOsSs15State
+{
+    public bool Running;
+    public int Rounds;
+    public string Log = string.Empty;
+}
+
+/// <summary>
+/// An AI car shown in the Robust#OS vehicle app. Binding is runtime-only and never persists.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class StationOsVehicleInfo
+{
+    public string Id = string.Empty;
+    public string Name = string.Empty;
+    public bool Bound;
+    public bool BoundToMe;
+    public string BoundCardName = string.Empty;
+    public bool Active;
+}
+
+/// <summary>
+/// Single state for the whole OS window (desktop, store, messenger, forum, mini-games).
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class StationOsUiState : BoundUserInterfaceState
+{
+    public StationOsStage Stage;
+    public bool IsPda;
+    public string DeviceName = string.Empty;
+    public string Notice = string.Empty;
+    public string MyId = string.Empty;
+    public string Nickname = string.Empty;
+    public string Theme = "classic";
+    public bool FingerprintBound;
+    public int BoundPdaCount;
+    public int ActivityPoints;
+    public string Clock = string.Empty;
+    public int MySs15Rounds;
+    public int MyMinesweeperBest;
+    public int MyClickerBest;
+    public bool HasIdCard;
+    public bool NicknameCustom;
+    public StationOsSs15State Ss15 = new();
+    public List<StationOsGameInfo> Store = new();
+    public List<string> Library = new();
+    public List<StationOsUserInfo> OnlineUsers = new();
+    public List<StationOsChatLine> RoundChat = new();
+    public List<StationOsDirectLine> DirectMessages = new();
+    public List<StationOsPostInfo> Posts = new();
+    public List<StationOsScoreInfo> ClickerScores = new();
+    public List<StationOsScoreInfo> MinesweeperScores = new();
+    public List<StationOsScoreInfo> Ss15Scores = new();
+    public List<StationOsVehicleInfo> Vehicles = new();
+}
+
+[Serializable, NetSerializable]
+public sealed class StationOsUiMessage : BoundUserInterfaceMessage
+{
+    public StationOsAction Action;
+    public string Argument = string.Empty;
+    public string Text = string.Empty;
+    public int Value;
+
+    public StationOsUiMessage()
+    {
+    }
+
+    public StationOsUiMessage(StationOsAction action, string argument = "", string text = "", int value = 0)
+    {
+        Action = action;
+        Argument = argument;
+        Text = text;
+        Value = value;
+    }
+}

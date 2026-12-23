@@ -1,0 +1,32 @@
+<pda:PdaWindow xmlns="https://spacestation14.io"
+              xmlns:pda="clr-namespace:Content.Client.PDA"
+              xmlns:controls="clr-namespace:Content.Client.UserInterface.Controls"
+              MinSize="760 500"
+              SetSize="820 560">
+    <BoxContainer Name="NavigationBar" HorizontalExpand="True" MinHeight="32" Margin="1 1 3 0">
+        <pda:PdaNavigationButton Name="HomeTab" MinWidth="105" LabelText="Рабочий стол" IsCurrent="True"/>
+        <pda:PdaNavigationButton Name="SteamTab" MinWidth="105" LabelText="СтанцСтим"/>
+        <pda:PdaNavigationButton Name="QuackerTab" MinWidth="105" LabelText="Квакер"/>
+        <pda:PdaNavigationButton Name="ForumTab" MinWidth="105" LabelText="РедиСтанция"/>
+        <pda:PdaNavigationButton Name="CarsTab" MinWidth="105" LabelText="Автопарк"/>
+        <pda:PdaNavigationButton HorizontalExpand="True"/>
+    </BoxContainer>
+    <BoxContainer Orientation="Vertical" VerticalExpand="True" HorizontalExpand="True" Margin="8" SeparationOverride="4">
+        <BoxContainer Orientation="Horizontal" SeparationOverride="10">
+            <Label Name="ClockLabel" Text="--:--"/>
+            <Label Name="DeviceLabel" StyleClasses="LabelKeyText"/>
+            <Label Name="UserLabel" HorizontalExpand="True" ClipText="True"/>
+            <Label Name="PointsLabel"/>
+            <Button Name="StartButton" Text="Пуск"/>
+            <Button Name="LogoutButton" Text="Выйти" Visible="False"/>
+        </BoxContainer>
+        <Label Name="NoticeLabel" Modulate="#ffd966" ClipText="True" HorizontalExpand="True"/>
+        <PanelContainer Name="ScreenHost" VerticalExpand="True" HorizontalExpand="True"/>
+    </BoxContainer>
+    <BoxContainer Name="ContentFooter" HorizontalExpand="True" SetHeight="28" Margin="1 0 2 1">
+        <controls:StripeBack HasBottomEdge="False" HasMargins="False" HorizontalExpand="True">
+            <Label Text="Robust#OS ™" VerticalAlignment="Center" Margin="6 0" StyleClasses="PdaContentFooterText"/>
+            <Label Name="FooterDeviceLabel" VerticalAlignment="Center" HorizontalAlignment="Right" Margin="6 0" StyleClasses="PdaContentFooterText"/>
+        </controls:StripeBack>
+    </BoxContainer>
+</pda:PdaWindow>

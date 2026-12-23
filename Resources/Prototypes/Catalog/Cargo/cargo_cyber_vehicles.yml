@@ -1,0 +1,9 @@
+- type: cargoProduct
+  id: FunCyberCarKeys
+  icon:
+    sprite: Objects/Vehicles/Cyber/quadra.rsi
+    state: keys
+  product: CrateCyberCarKeys
+  cost: 3000
+  category: cargoproduct-category-name-fun
+  group: market

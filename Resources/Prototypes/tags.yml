@@ -848,6 +848,36 @@
 - type: Tag
   id: JanicartKeys # Uses for GenericKeyedVehicle of Janicart
 
+- type: Tag
+  id: CyberQuadraKeys # Key for the Quadra Turbo-R V-Tech
+
+- type: Tag
+  id: CyberShionKeys # Key for the Mizutani Shion MZ2
+
+- type: Tag
+  id: CyberQuartzKeys # Key for the Archer Quartz EC-L
+
+- type: Tag
+  id: CyberKusanagiKeys # Key for the Yaiba Kusanagi CT-3X
+
+- type: Tag
+  id: CyberType66Keys # Key for the Quadra Type-66 Javelina
+
+- type: Tag
+  id: CyberEmperorKeys # Key for the Chevillon Emperor 620 Ragnar
+
+- type: Tag
+  id: CyberCortesKeys # Key for the Villefort Cortes V5000 Destiny
+
+- type: Tag
+  id: CyberGalenaKeys # Key for the Thorton Galena G240
+
+- type: Tag
+  id: CyberPorscheKeys # Key for the Porsche 911 Turbo
+
+- type: Tag
+  id: CyberColbyKeys # Key for the Thorton Colby Little Mule
+
 ## K ##
 
 - type: Tag
