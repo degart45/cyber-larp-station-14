@@ -17,7 +17,9 @@ using Content.Shared.Eye;
 using Content.Shared.Gravity;
 using Content.Shared.Ghost.Components;
 using Content.Shared.Body.Components;
+using Content.Shared.Body.Systems;
 using Content.Shared.CombatMode;
+using Content.Shared.Cuffs.Components;
 using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
@@ -34,6 +36,8 @@ using Content.Shared.Mobs.Systems;
 using Content.Shared.Humanoid;
 using Content.Shared.Movement.Components;
 using Content.Shared.Nutrition;
+using Content.Shared.NPC.Components;
+using Content.Shared.NPC.Prototypes;
 using Content.Shared.Physics;
 using Content.Shared.Popups;
 using Content.Shared.Projectiles;
@@ -93,6 +97,7 @@ public sealed partial class StandSystem : EntitySystem
     [Dependency] private IPrototypeManager _prototype = default!;
     [Dependency] private ProjectileSystem _projectiles = default!;
     [Dependency] private SharedEyeSystem _eye = default!;
+    [Dependency] private BloodstreamSystem _bloodstream = default!;
 
     private const string PortalProto = "StandPortal";
     private const string GodPortalProto = "StandGodPortal";
@@ -101,6 +106,8 @@ public sealed partial class StandSystem : EntitySystem
     private const string HoloparasiteProto = "MobStandHoloparasite";
     private const string HoloparasiteAwakenedProto = "MobStandHoloparasiteAwakened";
     private const string RobustPowerRequiemProto = "MobStandRobustPowerRequiem";
+    private const string AssassinProto = "MobStandAssassin";
+    private const string AssassinRequiemProto = "MobStandAssassinRequiem";
     private const string SoundProjectileProto = "StandSoundProjectile";
     private const float SpacePortalBreachRadius = 1.2f;
     private const float AcousticLeashSeconds = 20f;
@@ -111,6 +118,8 @@ public sealed partial class StandSystem : EntitySystem
     private static readonly SoundPathSpecifier SoundStrikeSound = new("/Audio/Effects/Screech/changeling_screech_strong.ogg");
     private static readonly SoundPathSpecifier AwakenSound = new("/Audio/Effects/chime.ogg");
     private static readonly ProtoId<DamageTypePrototype> BluntDamageType = "Blunt";
+    private static readonly ProtoId<NpcFactionPrototype> CrewFaction = "NanoTrasen";
+    private static readonly ProtoId<DamageTypePrototype> SlashDamageType = "Slash";
     private static readonly SoundPathSpecifier BlockSound = new("/Audio/Weapons/block_metal1.ogg");
 
     private static readonly string[] StandActionPrototypes =
@@ -139,6 +148,14 @@ public sealed partial class StandSystem : EntitySystem
         "ActionStandSoundClap",
         "ActionStandUltrasound",
         "ActionStandSoundStrike",
+        "ActionStandAssassinBleed",
+        "ActionStandAssassinBreakCuffs",
+        "ActionStandAssassinStun",
+        "ActionStandAssassinAppoint",
+        "ActionStandAssassinBlock",
+        "ActionStandAssassinBarrage",
+        "ActionStandAssassinHeal",
+        "ActionStandAssassinCancelRequiem",
     };
 
     private readonly List<RadioSilenceZone> _radioSilence = new();
@@ -163,6 +180,7 @@ public sealed partial class StandSystem : EntitySystem
         SubscribeLocalEvent<StandComponent, IsWeightlessEvent>(OnStandIsWeightless);
         SubscribeLocalEvent<StandComponent, PreventCollideEvent>(OnStandPreventCollide);
         SubscribeLocalEvent<StandGuardedComponent, BeforeDamageChangedEvent>(OnGuardedDamage);
+        SubscribeLocalEvent<StandOwnerComponent, BeforeDamageChangedEvent>(OnAssassinOwnerDamaged);
 
         // Common actions can be used by the master and by the stand itself (when controlled).
         SubscribeLocalEvent<StandOwnerComponent, StandSummonEvent>((uid, _, args) => HandleSummon(uid, args));
@@ -250,6 +268,38 @@ public sealed partial class StandSystem : EntitySystem
 
         SubscribeLocalEvent<StandOwnerComponent, StandSoundStrikeEvent>((uid, _, args) => HandleSoundStrike(uid, args));
         SubscribeLocalEvent<StandComponent, StandSoundStrikeEvent>((uid, _, args) => HandleSoundStrike(uid, args));
+
+        // The assassin.
+        SubscribeLocalEvent<StandOwnerComponent, StandAssassinBleedEvent>((uid, _, args) => HandleAssassinBleed(uid, args));
+        SubscribeLocalEvent<StandComponent, StandAssassinBleedEvent>((uid, _, args) => HandleAssassinBleed(uid, args));
+
+        SubscribeLocalEvent<StandOwnerComponent, StandAssassinBreakCuffsEvent>((uid, _, args) => HandleAssassinBreakCuffs(uid, args));
+        SubscribeLocalEvent<StandComponent, StandAssassinBreakCuffsEvent>((uid, _, args) => HandleAssassinBreakCuffs(uid, args));
+
+        SubscribeLocalEvent<StandOwnerComponent, StandAssassinStunEvent>((uid, _, args) => HandleAssassinStun(uid, args));
+        SubscribeLocalEvent<StandComponent, StandAssassinStunEvent>((uid, _, args) => HandleAssassinStun(uid, args));
+
+        // The assassin requiem.
+        SubscribeLocalEvent<StandOwnerComponent, StandAssassinAppointEvent>((uid, _, args) => HandleAssassinAppoint(uid, args));
+        SubscribeLocalEvent<StandComponent, StandAssassinAppointEvent>((uid, _, args) => HandleAssassinAppoint(uid, args));
+
+        SubscribeLocalEvent<StandOwnerComponent, StandAssassinBlockEvent>((uid, _, args) => HandleAssassinBlock(uid, args));
+        SubscribeLocalEvent<StandComponent, StandAssassinBlockEvent>((uid, _, args) => HandleAssassinBlock(uid, args));
+
+        SubscribeLocalEvent<StandOwnerComponent, StandAssassinBarrageEvent>((uid, _, args) => HandleAssassinBarrage(uid, args));
+        SubscribeLocalEvent<StandComponent, StandAssassinBarrageEvent>((uid, _, args) => HandleAssassinBarrage(uid, args));
+
+        SubscribeLocalEvent<StandOwnerComponent, StandAssassinHealEvent>((uid, _, args) => HandleAssassinHeal(uid, args));
+        SubscribeLocalEvent<StandComponent, StandAssassinHealEvent>((uid, _, args) => HandleAssassinHeal(uid, args));
+
+        SubscribeLocalEvent<StandOwnerComponent, StandAssassinCancelRequiemEvent>((uid, _, args) => HandleAssassinCancelRequiem(uid, args));
+        SubscribeLocalEvent<StandComponent, StandAssassinCancelRequiemEvent>((uid, _, args) => HandleAssassinCancelRequiem(uid, args));
+
+        // The appointed player can use a part of the requiem abilities.
+        SubscribeLocalEvent<StandAppointedOwnerComponent, StandSummonEvent>((uid, _, args) => HandleSummon(uid, args));
+        SubscribeLocalEvent<StandAppointedOwnerComponent, StandAssassinBlockEvent>((uid, _, args) => HandleAssassinBlock(uid, args));
+        SubscribeLocalEvent<StandAppointedOwnerComponent, StandAssassinBarrageEvent>((uid, _, args) => HandleAssassinBarrage(uid, args));
+        SubscribeLocalEvent<StandAppointedOwnerComponent, StandAssassinHealEvent>((uid, _, args) => HandleAssassinHeal(uid, args));
     }
 
     private void OnInjectorUse(EntityUid uid, StandInjectorComponent injector, UseInHandEvent args)
@@ -407,6 +457,31 @@ public sealed partial class StandSystem : EntitySystem
             "ActionStandBlock",
         };
 
+        if (kind == StandKind.Assassin)
+        {
+            ids = new List<string>
+            {
+                "ActionStandSummon",
+                "ActionStandControl",
+                "ActionStandTarget",
+                "ActionStandAssassinBleed",
+                "ActionStandAssassinBreakCuffs",
+                "ActionStandAssassinStun",
+            };
+        }
+        else if (kind == StandKind.AssassinRequiem)
+        {
+            ids = new List<string>
+            {
+                "ActionStandSummon",
+                "ActionStandAssassinAppoint",
+                "ActionStandAssassinBlock",
+                "ActionStandAssassinBarrage",
+                "ActionStandAssassinHeal",
+                "ActionStandAssassinCancelRequiem",
+            };
+        }
+
         switch (kind)
         {
             case StandKind.RobustPower:
@@ -533,6 +608,24 @@ public sealed partial class StandSystem : EntitySystem
             return true;
         }
 
+        if (TryComp<StandAppointedOwnerComponent>(performer, out var appointed))
+        {
+            if (Deleted(appointed.Master) || !TryComp<StandOwnerComponent>(appointed.Master, out var masterOwner))
+                return false;
+
+            owner = masterOwner;
+            master = appointed.Master;
+            if (masterOwner.Stand is { } appointedStand && !Deleted(appointedStand) && TryComp<StandComponent>(appointedStand, out var appointedComp))
+            {
+                stand = appointedStand;
+                comp = appointedComp;
+                return true;
+            }
+
+            _popup.PopupEntity("The stand is not summoned.", performer, performer);
+            return false;
+        }
+
         return false;
     }
 
@@ -540,11 +633,24 @@ public sealed partial class StandSystem : EntitySystem
     {
         args.Handled = true;
         if (!TryComp<StandOwnerComponent>(performer, out var owner))
+        {
+            if (TryComp<StandAppointedOwnerComponent>(performer, out var appointed) &&
+                !Deleted(appointed.Master) &&
+                TryComp<StandOwnerComponent>(appointed.Master, out var appointedOwner))
+            {
+                HandleSummonFor(appointed.Master, appointedOwner);
+            }
             return;
+        }
 
+        HandleSummonFor(performer, owner);
+    }
+
+    private void HandleSummonFor(EntityUid master, StandOwnerComponent owner)
+    {
         if (owner.ForeverLost)
         {
-            _popup.PopupEntity("Your stand is gone forever.", performer, performer);
+            _popup.PopupEntity("Your stand is gone forever.", master, master);
             return;
         }
 
@@ -555,7 +661,7 @@ public sealed partial class StandSystem : EntitySystem
             return;
         }
 
-        SpawnStand(performer, owner);
+        SpawnStand(master, owner);
     }
 
     private EntityUid SpawnStand(EntityUid master, StandOwnerComponent owner)
@@ -567,6 +673,8 @@ public sealed partial class StandSystem : EntitySystem
             StandKind.Holoparasite => HoloparasiteProto,
             StandKind.HoloparasiteAwakened => HoloparasiteAwakenedProto,
             StandKind.RobustPowerRequiem => RobustPowerRequiemProto,
+            StandKind.Assassin => AssassinProto,
+            StandKind.AssassinRequiem => AssassinRequiemProto,
             _ => "MobStandRobustPower",
         };
 
@@ -591,6 +699,14 @@ public sealed partial class StandSystem : EntitySystem
     private void HandleControl(EntityUid performer, StandControlEvent args)
     {
         args.Handled = true;
+
+        // The appointed player has limited rights and cannot take direct control of the requiem stand.
+        if (!HasComp<StandOwnerComponent>(performer) && HasComp<StandAppointedOwnerComponent>(performer))
+        {
+            _popup.PopupEntity("Only the master can control the stand.", performer, performer);
+            return;
+        }
+
         if (!TryResolve(performer, out var stand, out var master, out _, out var comp) || comp == null)
             return;
 
@@ -633,6 +749,7 @@ public sealed partial class StandSystem : EntitySystem
             return;
 
         comp.Target = args.Target;
+        comp.AiTarget = false;
         _popup.PopupEntity($"Target set: {MetaData(args.Target).EntityName}", performer, performer);
     }
 
@@ -702,6 +819,7 @@ public sealed partial class StandSystem : EntitySystem
         }
 
         comp.BlockTarget = null;
+        comp.AiAutoGuard = false;
     }
 
     private void AbsorbGuardDamage(EntityUid stand, StandComponent comp, DamageSpecifier damage)
@@ -776,8 +894,21 @@ public sealed partial class StandSystem : EntitySystem
             return;
         }
 
+        // Bullets fired by the stand master, the protected entity or the appointed owner
+        // pass through the guard instead of being redirected to the stand.
+        if (IsFriendlyProjectile(args.Origin, stand, comp, uid))
+            return;
+
         // The guard barrier takes the hit instead of the protected entity.
         args.Cancelled = true;
+        if (comp.Kind == StandKind.AssassinRequiem)
+        {
+            // The requiem stand takes the hit with its own health instead of a barrier.
+            _damageable.TryChangeDamage(stand, args.Damage, true, origin: args.Origin);
+            _audio.PlayPvs(BlockSound, stand);
+            return;
+        }
+
         AbsorbGuardDamage(stand, comp, args.Damage);
     }
 
@@ -789,9 +920,35 @@ public sealed partial class StandSystem : EntitySystem
         if (!TryComp<ProjectileComponent>(args.OtherEntity, out var projectile) || projectile.Shooter is not { } shooter)
             return;
 
-        // The protected entity (and the stand owner) can shoot through the stand.
-        if (shooter == protectedTarget || shooter == comp.Master)
+        // The protected entity, the stand master and the appointed owner can shoot through the stand.
+        if (shooter == protectedTarget || shooter == comp.Master || IsAppointedOwner(comp, shooter))
             args.Cancelled = true;
+    }
+
+    private bool IsAppointedOwner(StandComponent comp, EntityUid shooter)
+    {
+        return !Deleted(comp.Master) &&
+               TryComp<StandOwnerComponent>(comp.Master, out var owner) &&
+               owner.AssassinAuthorized == shooter;
+    }
+
+    /// <summary>
+    /// Checks that the damage comes from a projectile fired by the stand master,
+    /// the protected entity or the appointed owner.
+    /// </summary>
+    private bool IsFriendlyProjectile(EntityUid? origin, EntityUid stand, StandComponent comp, EntityUid protectedTarget)
+    {
+        if (origin is not { } originUid || Deleted(originUid))
+            return false;
+
+        if (!TryComp<ProjectileComponent>(originUid, out var projectile) ||
+            projectile.Shooter is not { } shooter || Deleted(shooter))
+            return false;
+
+        return shooter == comp.Master ||
+               shooter == protectedTarget ||
+               shooter == stand ||
+               IsAppointedOwner(comp, shooter);
     }
 
     private void HandleGravityImpulse(EntityUid performer, StandGravityImpulseEvent args)
@@ -1401,6 +1558,13 @@ public sealed partial class StandSystem : EntitySystem
 
     private void OnBeforeStandDamage(EntityUid uid, StandComponent comp, ref BeforeDamageChangedEvent args)
     {
+        if (comp.Kind == StandKind.AssassinRequiem)
+        {
+            if (!args.Cancelled && !args.Damage.Empty)
+                RegisterAssassinThreat(uid, comp, args.Origin);
+            return;
+        }
+
         if (comp.Kind == StandKind.PatchToHeaven)
             return;
 
@@ -1428,6 +1592,21 @@ public sealed partial class StandSystem : EntitySystem
     {
         if (comp.Kind == StandKind.PatchToHeaven)
             return;
+
+        if (comp.Kind == StandKind.AssassinRequiem)
+        {
+            if (!args.DamageIncreased || args.DamageDelta == null || comp.Transferring)
+                return;
+
+            if ((_mobState.IsCritical(uid) || _mobState.IsDead(uid)) &&
+                !Deleted(comp.Master) &&
+                TryComp<StandOwnerComponent>(comp.Master, out var assassinOwner))
+            {
+                _popup.PopupEntity("The stand is out of health and is recalled.", comp.Master, comp.Master);
+                DespawnStand(uid, comp, assassinOwner, false);
+            }
+            return;
+        }
 
         if (!args.DamageIncreased || args.DamageDelta == null || comp.Transferring)
             return;
@@ -1739,7 +1918,11 @@ public sealed partial class StandSystem : EntitySystem
             // or the master assigns another target.
             // While the master controls the stand directly, the auto-chase and auto-attack
             // must not fight for control of the same entity.
-            if (!comp.Controlled && comp.BlockTarget == null && comp.Target is { } target)
+            if (!comp.Controlled && (comp.Kind is StandKind.Assassin or StandKind.AssassinRequiem))
+            {
+                UpdateAssassinAi(uid, comp, curTime, frameTime);
+            }
+            else if (!comp.Controlled && comp.BlockTarget == null && comp.Target is { } target)
             {
                 if (Deleted(target))
                     comp.Target = null;
@@ -1889,6 +2072,8 @@ public sealed partial class StandSystem : EntitySystem
 
         CleanupSavedEffects(owner);
 
+        RevokeAssassinAuthorized(master, owner);
+
         RemoveStandActions(master);
 
         var progressUid = master;
@@ -1936,33 +2121,120 @@ public sealed partial class StandSystem : EntitySystem
 
     private void OnUpgradeArrowUse(EntityUid uid, StandUpgradeArrowComponent arrow, UseInHandEvent args)
     {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
         var user = args.User;
+
+        // The arrow kills the unworthy. Only a person with dignity can awaken a stand.
+        if (!HasComp<DignityComponent>(user))
+        {
+            KillWithUpgradeArrow(user);
+            QueueDel(uid);
+            return;
+        }
+
         if (!TryComp<StandOwnerComponent>(user, out var owner))
         {
-            _popup.PopupEntity("You have no stand to upgrade.", user, user);
+            if (IsStandOwnedBySomeoneElse(user, StandKind.Assassin, StandKind.AssassinRequiem))
+            {
+                _popup.PopupEntity("Этот стенд уже существует у кого-то другого.", user, user);
+                return;
+            }
+
+            var newOwner = EnsureComp<StandOwnerComponent>(user);
+            newOwner.Kind = StandKind.Assassin;
+            newOwner.Awakened = false;
+            newOwner.ForeverLost = false;
+            GrantActions(user, StandKind.Assassin);
+            _audio.PlayPvs(AwakenSound, user);
+            _popup.PopupEntity("Стрела пробуждает The assassin!", user, user);
+            QueueDel(uid);
+            return;
+        }
+
+        StandKind? awakenedKind = owner.Kind switch
+        {
+            StandKind.RobustPower => StandKind.RobustPowerRequiem,
+            StandKind.FalledFromHeaven => StandKind.PatchToHeaven,
+            StandKind.Holoparasite => StandKind.HoloparasiteAwakened,
+            StandKind.Assassin => StandKind.AssassinRequiem,
+            _ => null,
+        };
+
+        if (awakenedKind is not { } nextKind)
+        {
+            _popup.PopupEntity("The stand is already at its final form.", user, user);
+            return;
+        }
+
+        if (IsStandOwnedBySomeoneElse(user, nextKind))
+        {
+            _popup.PopupEntity("Этот стенд уже существует у кого-то другого.", user, user);
             return;
         }
 
         switch (owner.Kind)
         {
             case StandKind.RobustPower:
-                args.Handled = true;
                 AwakenRobustPower(user, owner);
                 break;
             case StandKind.FalledFromHeaven:
-                args.Handled = true;
                 AwakenToPatch(user, owner);
                 break;
             case StandKind.Holoparasite:
-                args.Handled = true;
                 AwakenHoloparasite(user, owner);
                 break;
-            default:
-                _popup.PopupEntity("The stand is already at its final form.", user, user);
-                return;
+            case StandKind.Assassin:
+                AwakenAssassin(user, owner);
+                break;
         }
 
         QueueDel(uid);
+    }
+
+    private bool IsStandOwnedBySomeoneElse(EntityUid user, params StandKind[] kinds)
+    {
+        var query = EntityQueryEnumerator<StandOwnerComponent>();
+        while (query.MoveNext(out var ownerUid, out var owner))
+        {
+            if (ownerUid == user || Deleted(ownerUid))
+                continue;
+
+            foreach (var kind in kinds)
+            {
+                if (owner.Kind == kind)
+                    return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void KillWithUpgradeArrow(EntityUid user)
+    {
+        if (!Deleted(user) &&
+            TryComp<MobStateComponent>(user, out var mobState) &&
+            !_mobState.IsDead(user, mobState))
+        {
+            var damage = new DamageSpecifier(_prototype.Index(SlashDamageType), 500);
+            _damageable.TryChangeDamage(user, damage, true, origin: user);
+
+            if (!Deleted(user) &&
+                TryComp<MobStateComponent>(user, out var afterState) &&
+                !_mobState.IsDead(user, afterState))
+            {
+                _mobState.ChangeMobState(user, MobState.Dead, afterState);
+            }
+        }
+
+        if (!Deleted(user))
+        {
+            _audio.PlayPvs(BlockSound, user);
+            Spawn("WizardSmoke", _transform.GetMapCoordinates(user));
+            _popup.PopupEntity("Стрела отвергает недостойного и пронзает его сердце.", user, user);
+        }
     }
 
     private void AwakenHoloparasite(EntityUid master, StandOwnerComponent owner)
@@ -2543,6 +2815,333 @@ public sealed partial class StandSystem : EntitySystem
         return false;
     }
 
+    private bool IsInStandReach(EntityUid stand, EntityUid master, EntityUid target, float range)
+    {
+        var origin = !Deleted(stand) ? stand : master;
+        if (Deleted(origin) || Deleted(target))
+            return false;
+
+        var originPos = _transform.GetMapCoordinates(origin);
+        var targetPos = _transform.GetMapCoordinates(target);
+        return originPos.MapId == targetPos.MapId && (originPos.Position - targetPos.Position).Length() <= range;
+    }
+
+    private void HandleAssassinBleed(EntityUid performer, StandAssassinBleedEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out var stand, out var master, out _, out var comp) || comp == null)
+            return;
+
+        var target = args.Target;
+        if (Deleted(target) || target == master || target == stand)
+            return;
+
+        if (!IsInStandReach(stand, master, target, 2.5f))
+        {
+            _popup.PopupEntity("The target is too far.", performer, performer);
+            return;
+        }
+
+        var damage = new DamageSpecifier(_prototype.Index(SlashDamageType), 8);
+        _damageable.TryChangeDamage(target, damage, true, origin: stand);
+        _bloodstream.TryModifyBleedAmount(target, 6f);
+        _audio.PlayPvs(BlockSound, stand);
+        _popup.PopupEntity("The strike tears flesh and causes bleeding.", performer, performer);
+    }
+
+    private void HandleAssassinBreakCuffs(EntityUid performer, StandAssassinBreakCuffsEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out _, out var master, out _, out _))
+            return;
+
+        if (!TryComp<CuffableComponent>(master, out var cuffable) || cuffable.Container.ContainedEntities.Count == 0)
+        {
+            _popup.PopupEntity("There are no handcuffs to break.", performer, performer);
+            return;
+        }
+
+        var cuffs = cuffable.Container.ContainedEntities.ToList();
+        foreach (var cuff in cuffs)
+        {
+            _container.Remove(cuff, cuffable.Container);
+            QueueDel(cuff);
+        }
+
+        _audio.PlayPvs(BlockSound, master);
+        _popup.PopupEntity("The handcuffs shatter!", master, master);
+    }
+
+    private void HandleAssassinStun(EntityUid performer, StandAssassinStunEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out var stand, out var master, out _, out var comp) || comp == null)
+            return;
+
+        var target = args.Target;
+        if (Deleted(target) || target == master || target == stand)
+            return;
+
+        if (!IsInStandReach(stand, master, target, 2.5f))
+        {
+            _popup.PopupEntity("The target is too far.", performer, performer);
+            return;
+        }
+
+        var damage = new DamageSpecifier(_prototype.Index(BluntDamageType), 25);
+        _damageable.TryChangeDamage(target, damage, true, origin: stand);
+        _stun.TryKnockdown(target, TimeSpan.FromSeconds(4), refresh: true, autoStand: true, drop: true, force: true);
+        _audio.PlayPvs(BlockSound, stand);
+        _popup.PopupEntity("The target is stunned!", performer, performer);
+    }
+
+    private void HandleAssassinAppoint(EntityUid performer, StandAssassinAppointEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out var stand, out var master, out var owner, out var comp) || comp == null || owner == null)
+            return;
+
+        if (comp.Kind != StandKind.AssassinRequiem)
+            return;
+
+        if (performer != master)
+        {
+            _popup.PopupEntity("Only the master can choose an owner.", performer, performer);
+            return;
+        }
+
+        var target = args.Target;
+        if (Deleted(target) || target == master || target == stand)
+            return;
+
+        if (!HasComp<MobStateComponent>(target) || _mobState.IsDead(target))
+            return;
+
+        if (owner.AssassinAuthorized == target)
+        {
+            RevokeAssassinAuthorized(master, owner);
+            _popup.PopupEntity("Ownership revoked.", master, master);
+            _popup.PopupEntity("You can no longer command the stand.", target, target);
+            return;
+        }
+
+        RevokeAssassinAuthorized(master, owner);
+        owner.AssassinAuthorized = target;
+        var appointed = EnsureComp<StandAppointedOwnerComponent>(target);
+        appointed.Master = master;
+        GrantAppointedActions(target);
+        _popup.PopupEntity($"{MetaData(target).EntityName} is now allowed to command the stand.", master, master);
+        _popup.PopupEntity("You are now allowed to command the stand.", target, target);
+    }
+
+    private void GrantAppointedActions(EntityUid target)
+    {
+        var ids = new[]
+        {
+            "ActionStandSummon",
+            "ActionStandAssassinBlock",
+            "ActionStandAssassinBarrage",
+            "ActionStandAssassinHeal",
+        };
+
+        var existing = new HashSet<string>();
+        if (TryComp<ActionsComponent>(target, out var actionsComp))
+        {
+            foreach (var actionUid in actionsComp.Actions)
+            {
+                if (Deleted(actionUid))
+                    continue;
+                if (MetaData(actionUid).EntityPrototype?.ID is { } existingId)
+                    existing.Add(existingId);
+            }
+        }
+
+        foreach (var id in ids)
+        {
+            if (!existing.Contains(id))
+                _actions.AddAction(target, id);
+        }
+    }
+
+    private void RevokeAssassinAuthorized(EntityUid master, StandOwnerComponent owner)
+    {
+        if (owner.AssassinAuthorized is not { } old)
+            return;
+
+        owner.AssassinAuthorized = null;
+        if (Deleted(old))
+            return;
+
+        RemoveStandActions(old);
+        RemComp<StandAppointedOwnerComponent>(old);
+    }
+
+    private void HandleAssassinBlock(EntityUid performer, StandAssassinBlockEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out var stand, out _, out _, out var comp) || comp == null || Deleted(stand))
+            return;
+
+        if (comp.Kind != StandKind.AssassinRequiem)
+            return;
+
+        if (comp.BlockTarget == performer)
+        {
+            ClearBlock(stand, comp);
+            _popup.PopupEntity("The stand lowers its guard.", performer, performer);
+            return;
+        }
+
+        SetBlockTarget(stand, comp, performer);
+        comp.AiAutoGuard = false;
+        _popup.PopupEntity("The stand shields you and takes all incoming damage.", performer, performer);
+    }
+
+    private void HandleAssassinBarrage(EntityUid performer, StandAssassinBarrageEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out var stand, out var master, out _, out var comp) || comp == null)
+            return;
+
+        var target = args.Target;
+        if (Deleted(target) || target == master || target == stand)
+            return;
+
+        if (!IsInStandReach(stand, master, target, 2.5f))
+        {
+            _popup.PopupEntity("The target is too far.", performer, performer);
+            return;
+        }
+
+        var damage = new DamageSpecifier(_prototype.Index(BluntDamageType), 10);
+        for (var i = 0; i < 5; i++)
+        {
+            if (Deleted(target) || !HasComp<DamageableComponent>(target))
+                break;
+
+            _damageable.TryChangeDamage(target, damage, true, origin: stand);
+            if (_mobState.IsDead(target))
+                break;
+        }
+
+        _audio.PlayPvs(BlockSound, stand);
+        _popup.PopupEntity("A flurry of blows rains down on the enemy!", performer, performer);
+    }
+
+    private void HandleAssassinHeal(EntityUid performer, StandAssassinHealEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out var stand, out var master, out _, out var comp) || comp == null || Deleted(stand))
+            return;
+
+        _damageable.ClearAllDamage(master);
+        _damageable.ClearAllDamage(stand);
+        _audio.PlayPvs(AwakenSound, stand);
+        _popup.PopupEntity("The stand and its master are healed.", performer, performer);
+    }
+
+    private void HandleAssassinCancelRequiem(EntityUid performer, StandAssassinCancelRequiemEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out var stand, out var master, out var owner, out var comp) || comp == null || owner == null)
+            return;
+
+        if (comp.Kind != StandKind.AssassinRequiem)
+            return;
+
+        if (performer != master)
+        {
+            _popup.PopupEntity("Only the master can pull out the arrow.", performer, performer);
+            return;
+        }
+
+        var oldStand = owner.Stand is { } s && !Deleted(s) ? s : (EntityUid?) null;
+        var pos = oldStand is { } os ? _transform.GetMapCoordinates(os) : _transform.GetMapCoordinates(master);
+
+        RevokeAssassinAuthorized(master, owner);
+
+        var newStand = Spawn(AssassinProto, pos);
+        var newComp = Comp<StandComponent>(newStand);
+        newComp.Master = master;
+        newComp.Kind = StandKind.Assassin;
+        owner.Kind = StandKind.Assassin;
+        owner.Awakened = false;
+        owner.Stand = newStand;
+
+        if (comp.Controlled)
+        {
+            newComp.Controlled = true;
+            newComp.ControllerMind = comp.ControllerMind;
+            if (comp.ControllerMind is { } mindId)
+                _mind.TransferTo(mindId, newStand, ghostCheckOverride: true);
+        }
+
+        if (oldStand is { } old && !Deleted(old))
+        {
+            RemoveAllActions(old);
+            QueueDel(old);
+        }
+
+        Cleanup(comp, oldStand);
+        ApplyStandEffects(newStand, newComp);
+        RemoveStandActions(master);
+        GrantActions(master, StandKind.Assassin);
+        GrantActions(newStand, StandKind.Assassin);
+
+        Spawn("StandUpgradeArrow", pos);
+        _audio.PlayPvs(AwakenSound, master);
+        _popup.PopupEntity("The arrow is pulled out. Requiem ends.", master, master);
+    }
+
+    private void AwakenAssassin(EntityUid master, StandOwnerComponent owner)
+    {
+        if (owner.Kind != StandKind.Assassin)
+            return;
+
+        var oldStand = owner.Stand is { } s && !Deleted(s) ? s : (EntityUid?) null;
+        StandComponent? oldComp = null;
+        if (oldStand is { } check && TryComp<StandComponent>(check, out var sc))
+            oldComp = sc;
+
+        var pos = oldStand is { } os
+            ? _transform.GetMapCoordinates(os)
+            : _transform.GetMapCoordinates(master);
+
+        var newStand = Spawn(AssassinRequiemProto, pos);
+        var newComp = Comp<StandComponent>(newStand);
+        newComp.Master = master;
+        newComp.Kind = StandKind.AssassinRequiem;
+        owner.Kind = StandKind.AssassinRequiem;
+        owner.Awakened = true;
+        owner.Stand = newStand;
+
+        if (oldComp is { Controlled: true })
+        {
+            newComp.Controlled = true;
+            newComp.ControllerMind = oldComp.ControllerMind;
+            if (oldComp.ControllerMind is { } mindId)
+                _mind.TransferTo(mindId, newStand, ghostCheckOverride: true);
+        }
+
+        if (oldStand is { } old && !Deleted(old))
+        {
+            RemoveAllActions(old);
+            QueueDel(old);
+        }
+
+        if (oldComp != null)
+            Cleanup(oldComp, oldStand);
+
+        ApplyStandEffects(newStand, newComp);
+        RemoveStandActions(master);
+        GrantActions(master, StandKind.AssassinRequiem);
+        GrantActions(newStand, StandKind.AssassinRequiem);
+
+        _audio.PlayPvs(AwakenSound, master);
+        Spawn("WizardSmoke", pos);
+        _popup.PopupEntity("The assassin requiem awakens!", master, master);
+    }
+
     private void Chase(EntityUid uid, StandComponent comp, EntityUid target, float frameTime)
     {
         var standPos = _transform.GetMapCoordinates(uid);
@@ -2584,15 +3183,246 @@ public sealed partial class StandSystem : EntitySystem
             dist = delta.Length();
         }
 
-        if (dist <= 1.2f && _melee.TryGetWeapon(uid, out var weaponUid, out var weapon))
+        if (dist <= 1.2f)
+            TryStandMelee(uid, comp, target);
+    }
+
+    private void TryStandMelee(EntityUid uid, StandComponent comp, EntityUid target)
+    {
+        if (Deleted(uid) || Deleted(target) || comp.Exhausted)
+            return;
+
+        if (!_melee.TryGetWeapon(uid, out var weaponUid, out var weapon))
+            return;
+
+        if (_timing.CurTime < weapon.NextAttack)
+            return;
+
+        if (TryComp<CombatModeComponent>(uid, out var combatMode) && !combatMode.IsInCombatMode)
+            _combat.SetInCombatMode(uid, true, combatMode);
+
+        _melee.AttemptLightAttack(uid, weaponUid, weapon, target);
+    }
+
+    private void OnAssassinOwnerDamaged(EntityUid uid, StandOwnerComponent owner, ref BeforeDamageChangedEvent args)
+    {
+        if (owner.Kind is not (StandKind.Assassin or StandKind.AssassinRequiem))
+            return;
+
+        if (owner.Stand is not { } stand || Deleted(stand) || !TryComp<StandComponent>(stand, out var comp))
+            return;
+
+        RegisterAssassinThreat(stand, comp, args.Origin);
+    }
+
+    private EntityUid? ResolveAssassinAttacker(EntityUid? origin)
+    {
+        if (origin is not { } originUid || Deleted(originUid))
+            return null;
+
+        if (TryComp<ProjectileComponent>(originUid, out var projectile) &&
+            projectile.Shooter is { } shooter && !Deleted(shooter))
+            return shooter;
+
+        return originUid;
+    }
+
+    /// <summary>
+    /// Remembers an attacker and makes the requiem stand guard its master when the attacker is close.
+    /// </summary>
+    private void RegisterAssassinThreat(EntityUid stand, StandComponent comp, EntityUid? origin)
+    {
+        if (Deleted(stand) || comp.Controlled || comp.Exhausted)
+            return;
+
+        if (comp.Kind is not (StandKind.Assassin or StandKind.AssassinRequiem))
+            return;
+
+        if (ResolveAssassinAttacker(origin) is not { } attacker || attacker == stand || attacker == comp.Master)
+            return;
+
+        if (!HasComp<MobStateComponent>(attacker) || _mobState.IsDead(attacker))
+            return;
+
+        if (comp.Target != attacker)
         {
-            if (_timing.CurTime < weapon.NextAttack)
-                return;
-
-            if (TryComp<CombatModeComponent>(uid, out var combatMode) && !combatMode.IsInCombatMode)
-                _combat.SetInCombatMode(uid, true, combatMode);
-
-            _melee.AttemptLightAttack(uid, weaponUid, weapon, target);
+            comp.Target = attacker;
+            comp.AiTarget = true;
         }
+
+        if (comp.Kind != StandKind.AssassinRequiem)
+            return;
+
+        if (comp.BlockTarget is { } existing && existing != comp.Master)
+            return;
+
+        if (comp.BlockTarget == comp.Master && comp.AiAutoGuard)
+        {
+            comp.AiGuardUntil = _timing.CurTime + TimeSpan.FromSeconds(5);
+            return;
+        }
+
+        if (comp.BlockTarget == null && IsWithinMapRange(comp.Master, attacker, 4f))
+        {
+            SetBlockTarget(stand, comp, comp.Master);
+            comp.AiAutoGuard = true;
+            comp.AiGuardUntil = _timing.CurTime + TimeSpan.FromSeconds(5);
+        }
+    }
+
+    private bool IsWithinMapRange(EntityUid a, EntityUid b, float range)
+    {
+        if (Deleted(a) || Deleted(b))
+            return false;
+
+        var aPos = _transform.GetMapCoordinates(a);
+        var bPos = _transform.GetMapCoordinates(b);
+        return aPos.MapId == bPos.MapId && (aPos.Position - bPos.Position).LengthSquared() <= range * range;
+    }
+
+    private void UpdateAssassinAi(EntityUid uid, StandComponent comp, TimeSpan curTime, float frameTime)
+    {
+        if (Deleted(uid) || Deleted(comp.Master) || comp.Exhausted)
+            return;
+
+        if (comp.Target is { } oldTarget && (Deleted(oldTarget) || _mobState.IsDead(oldTarget)))
+        {
+            comp.Target = null;
+            comp.AiTarget = false;
+        }
+
+        if (comp.AiTarget && comp.Target is { } remembered &&
+            !IsWithinMapRange(comp.Master, remembered, comp.ViewRange))
+        {
+            comp.Target = null;
+            comp.AiTarget = false;
+        }
+
+        // The requiem stand holds its guard for a few seconds after the last hit
+        // and strikes back at an enemy that stands next to it.
+        if (comp.BlockTarget == comp.Master && comp.AiAutoGuard)
+        {
+            if (curTime >= comp.AiGuardUntil)
+            {
+                ClearBlock(uid, comp);
+            }
+            else if (comp.Target is { } guardedTarget && !Deleted(guardedTarget) &&
+                     IsWithinMapRange(uid, guardedTarget, 1.6f))
+            {
+                TryStandMelee(uid, comp, guardedTarget);
+            }
+
+            return;
+        }
+
+        if (comp.BlockTarget != null)
+            return;
+
+        if (comp.Target == null && curTime >= comp.AiNextScan)
+        {
+            comp.AiNextScan = curTime + TimeSpan.FromSeconds(0.5);
+            if (TryFindAssassinThreat(uid, comp, out var threat))
+            {
+                comp.Target = threat;
+                comp.AiTarget = true;
+            }
+        }
+
+        if (comp.Target is { } target)
+        {
+            Chase(uid, comp, target, frameTime);
+            return;
+        }
+
+        FollowMaster(uid, comp, frameTime);
+    }
+
+    private bool TryFindAssassinThreat(EntityUid uid, StandComponent comp, out EntityUid threat)
+    {
+        threat = default;
+        if (Deleted(comp.Master))
+            return false;
+
+        var masterPos = _transform.GetMapCoordinates(comp.Master);
+        var bestDistance = float.MaxValue;
+        foreach (var ent in _lookup.GetEntitiesInRange(masterPos, 8f))
+        {
+            if (ent == uid || ent == comp.Master || ent == comp.Target || Deleted(ent))
+                continue;
+
+            if (!HasComp<MobStateComponent>(ent) || !HasComp<DamageableComponent>(ent) || _mobState.IsDead(ent))
+                continue;
+
+            if (!TryComp<NpcFactionMemberComponent>(ent, out var member))
+                continue;
+
+            if (!IsHostileToOwner(comp.Master, member))
+                continue;
+
+            var entPos = _transform.GetMapCoordinates(ent);
+            if (entPos.MapId != masterPos.MapId)
+                continue;
+
+            var distance = (entPos.Position - masterPos.Position).LengthSquared();
+            if (distance < bestDistance)
+            {
+                bestDistance = distance;
+                threat = ent;
+            }
+        }
+
+        return bestDistance < float.MaxValue;
+    }
+
+    private bool IsHostileToOwner(EntityUid owner, NpcFactionMemberComponent member)
+    {
+        var ownerFaction = CrewFaction;
+        if (TryComp<NpcFactionMemberComponent>(owner, out var ownerMember))
+        {
+            foreach (var faction in ownerMember.Factions)
+            {
+                ownerFaction = faction;
+                break;
+            }
+        }
+
+        foreach (var faction in member.Factions)
+        {
+            if (faction == ownerFaction)
+                return false;
+
+            if (_prototype.Index(faction).Hostile.Contains(ownerFaction))
+                return true;
+        }
+
+        return false;
+    }
+
+    private void FollowMaster(EntityUid uid, StandComponent comp, float frameTime)
+    {
+        if (Deleted(comp.Master))
+            return;
+
+        var masterPos = _transform.GetMapCoordinates(comp.Master);
+        var standPos = _transform.GetMapCoordinates(uid);
+        if (masterPos.MapId != standPos.MapId)
+            return;
+
+        var masterRot = _transform.GetWorldRotation(comp.Master);
+        var forward = masterRot.ToWorldVec();
+        var side = new Vector2(-forward.Y, forward.X);
+        var desired = masterPos.Position - forward * 0.35f - side * 1.0f;
+        var delta = desired - standPos.Position;
+        var dist = delta.Length();
+        if (dist <= 0.15f)
+        {
+            _transform.SetWorldRotation(uid, masterRot);
+            return;
+        }
+
+        var step = MathF.Min(comp.MoveSpeed * frameTime, dist);
+        var newPos = standPos.Position + delta.Normalized() * step;
+        _transform.SetMapCoordinates(uid, new MapCoordinates(newPos, standPos.MapId));
+        _transform.SetWorldRotation(uid, delta.ToWorldAngle());
     }
 }

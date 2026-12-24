@@ -1,0 +1,35 @@
+- type: entity
+  id: StationOsDeliveryDrone
+  name: delivery drone
+  description: An automated space drone that delivers marketplace parcels.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: false
+    sprite: Mobs/Silicon/drone.rsi
+    layers:
+    - state: drone
+  - type: PointLight
+    color: "#66e0ff"
+    radius: 3
+    energy: 2
+    castShadows: false
+  - type: StationOsDeliveryDrone
+
+- type: entity
+  id: StationOsDeliveryParcel
+  name: delivery parcel
+  description: A sealed parcel delivered from space. It opens only for the ID card it is bound to.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    drawdepth: Items
+    sprite: Structures/Storage/Crates/generic.rsi
+    state: icon
+  - type: PointLight
+    color: "#66e0ff"
+    radius: 1.5
+    energy: 1
+    castShadows: false
+  - type: StationOsDeliveryParcel

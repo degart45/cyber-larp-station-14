@@ -169,3 +169,5 @@ tiles-exo-corner-nw = экзодермический угловой пол Се�
 tiles-exo-corner-se = экзодермический угловой пол Юго-восток
 tiles-exo-corner-sw = экзодермический угловой пол Юго-запад
 tiles-exo-borg = мехадермический пол
+tiles-cyber-market-floor = пол кибермаркета
+tiles-cyber-delivery-pad = площадка доставки дронов

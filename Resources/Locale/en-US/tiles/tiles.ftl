@@ -169,3 +169,5 @@ tiles-exo-corner-nw = exodermis NW corner floor
 tiles-exo-corner-se = exodermis SE corner floor
 tiles-exo-corner-sw = exodermis SW corner floor
 tiles-exo-borg = mechadermis floor
+tiles-cyber-market-floor = cyber market floor
+tiles-cyber-delivery-pad = drone delivery pad

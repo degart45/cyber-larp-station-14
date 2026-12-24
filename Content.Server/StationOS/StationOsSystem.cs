@@ -64,11 +64,13 @@ public sealed partial class StationOsSystem : EntitySystem
         SubscribeLocalEvent<StationOsAiCarComponent, StrappedEvent>(OnAiCarStrapped);
 
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
+        InitializeMarket();
     }
 
     public override void Update(float frameTime)
     {
         base.Update(frameTime);
+        UpdateMarketDeliveries(frameTime);
 
         if (_nextRefresh > _timing.CurTime)
             return;
@@ -388,6 +390,9 @@ public sealed partial class StationOsSystem : EntitySystem
             case StationOsAction.ToggleVehicleAi:
                 HandleVehicleAction(term, isPda, msg, session, msg.Actor);
                 break;
+            case StationOsAction.BuyMarketItem:
+                HandleMarketAction(term, isPda, msg, session, msg.Actor);
+                break;
         }
     }
 
@@ -582,7 +587,10 @@ public sealed partial class StationOsSystem : EntitySystem
         state.MyClickerBest = account.ClickerBest;
         state.Ss15 = _net.GetSs15State(userId);
         state.Vehicles = BuildVehicleList(userId);
-        state.HasIdCard = TryGetCardName(term, actor, isPda, out _);
+        state.HasIdCard = TryGetCardName(term, actor, isPda, out var cardName);
+        state.IdCardName = cardName;
+        state.Market = BuildMarketList();
+        state.Deliveries = BuildDeliveryList(userId);
         state.NicknameCustom = account.CustomNickname;
         state.Clock = DateTime.Now.ToString("HH:mm");
     }

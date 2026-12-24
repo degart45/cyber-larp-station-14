@@ -1,0 +1,17 @@
+- type: tile
+  id: FloorCyberMarket
+  parent: BaseStationTile
+  name: tiles-cyber-market-floor
+  sprite: /Textures/Tiles/cyber_market.png
+  footstepSounds:
+    collection: FootstepTile
+  itemDrop: FloorTileItemSteel
+
+- type: tile
+  id: FloorCyberDeliveryPad
+  parent: BaseStationTile
+  name: tiles-cyber-delivery-pad
+  sprite: /Textures/Tiles/cyber_delivery_pad.png
+  footstepSounds:
+    collection: FootstepHull
+  itemDrop: FloorTileItemSteel

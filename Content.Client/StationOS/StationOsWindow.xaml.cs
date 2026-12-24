@@ -51,6 +51,7 @@ public sealed partial class StationOsWindow : PdaWindow
         QuackerTab.OnPressed += _ => OpenApp("quacker");
         ForumTab.OnPressed += _ => OpenApp("redistation");
         CarsTab.OnPressed += _ => OpenApp("cars");
+        MarketTab.OnPressed += _ => OpenApp("market");
         InitMinesweeper();
     }
 
@@ -156,6 +157,12 @@ public sealed partial class StationOsWindow : PdaWindow
             sb.Append(car.Id).Append(',').Append(car.Name).Append(',').Append(car.Bound).Append(',').Append(car.BoundToMe)
                 .Append(',').Append(car.BoundCardName).Append(',').Append(car.Active).Append(';');
         }
+        sb.Append('|').Append(state.IdCardName).Append('|');
+        foreach (var item in state.Market)
+            sb.Append(item.Id).Append(',').Append(item.Price).Append(';');
+        sb.Append('|');
+        foreach (var delivery in state.Deliveries)
+            sb.Append(delivery.ItemName).Append(',').Append(delivery.BuyerName).Append(',').Append(delivery.Status).Append(';');
         return sb.ToString();
     }
 
@@ -341,6 +348,7 @@ public sealed partial class StationOsWindow : PdaWindow
             "minesweeper" => BuildMinesweeper(state),
             "clicker" => BuildClicker(state),
             "cars" => BuildCars(state),
+            "market" => BuildMarketplace(state),
             _ => BuildDesktopIcons(state)
         };
 
@@ -358,10 +366,11 @@ public sealed partial class StationOsWindow : PdaWindow
             "quacker" => QuackerTab,
             "redistation" => ForumTab,
             "cars" => CarsTab,
+            "market" => MarketTab,
             _ => HomeTab
         };
 
-        foreach (var tab in new[] { HomeTab, SteamTab, QuackerTab, ForumTab, CarsTab })
+        foreach (var tab in new[] { HomeTab, SteamTab, QuackerTab, ForumTab, CarsTab, MarketTab })
             tab.IsCurrent = tab == current;
     }
 
@@ -376,6 +385,7 @@ public sealed partial class StationOsWindow : PdaWindow
         grid.AddChild(MakeAppButton("Квакер", "Общий чат и личные сообщения", () => OpenApp("quacker")));
         grid.AddChild(MakeAppButton("РедиСтанция", "Форум станции", () => OpenApp("redistation")));
         grid.AddChild(MakeAppButton("Автопарк", "Привязка машин с ИИ к ID-карте", () => OpenApp("cars")));
+        grid.AddChild(MakeAppButton("Маркетплейс", "Товары с доставкой дронами из космоса", () => OpenApp("market")));
 
         foreach (var id in state.Library)
         {

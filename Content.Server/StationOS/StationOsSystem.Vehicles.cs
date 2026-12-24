@@ -100,7 +100,10 @@ public sealed partial class StationOsSystem
 
         if (_idCard.TryFindIdCard(actor, out var idCard))
         {
-            cardName = MetaData(idCard.Owner).EntityName;
+            var fullName = _idCard.GetFullName(idCard.Owner, idCard.Comp);
+            cardName = !string.IsNullOrWhiteSpace(fullName)
+                ? fullName.Trim()
+                : MetaData(idCard.Owner).EntityName;
             return true;
         }
 

@@ -1,0 +1,151 @@
+# The assassin actions
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinBleed
+  name: Bleeding strike
+  description: Strikes the target and makes it bleed.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 4
+  - type: Sprite
+    sprite: Mobs/Stands/assassin.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: EntityTargetAction
+    event: !type:StandAssassinBleedEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinBreakCuffs
+  name: Break handcuffs
+  description: Tears handcuffs off the stand master. Works while cuffed.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 5
+  - type: Sprite
+    sprite: Mobs/Stands/assassin.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandAssassinBreakCuffsEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinStun
+  name: Stunning strike
+  description: Instantly stuns the target and deals 25 blunt damage.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 8
+  - type: Sprite
+    sprite: Mobs/Stands/assassin.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: EntityTargetAction
+    event: !type:StandAssassinStunEvent
+
+# The assassin requiem actions
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinAppoint
+  name: Appoint owner
+  description: Gives another player the right to command the stand until you revoke it. Use it on the appointed player again to revoke.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 2
+  - type: Sprite
+    sprite: Mobs/Stands/assassin.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: EntityTargetAction
+    event: !type:StandAssassinAppointEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinBlock
+  name: Guard
+  description: Blocks all incoming damage and transfers it to the stand. If the stand runs out of health, it is recalled.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+  - type: Sprite
+    sprite: Mobs/Stands/assassin.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandAssassinBlockEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinBarrage
+  name: Flurry of blows
+  description: Delivers a series of strikes to an enemy nearby, 10 blunt damage per hit.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 5
+  - type: Sprite
+    sprite: Mobs/Stands/assassin.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: EntityTargetAction
+    event: !type:StandAssassinBarrageEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinHeal
+  name: Restoration
+  description: Heals the master and the stand itself.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 20
+  - type: Sprite
+    sprite: Mobs/Stands/assassin.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandAssassinHealEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinCancelRequiem
+  name: Cancel Requiem
+  description: Pulls the arrow out of the stand and returns it to its normal form. Only the master can use it.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 5
+  - type: Sprite
+    sprite: Mobs/Stands/assassin.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandAssassinCancelRequiemEvent

@@ -46,7 +46,8 @@ public enum StationOsAction : byte
     BindVehicle,
     UnbindVehicle,
     ToggleVehicleAi,
-    SetNickname
+    SetNickname,
+    BuyMarketItem
 }
 
 [Serializable, NetSerializable]
@@ -142,6 +143,30 @@ public sealed class StationOsVehicleInfo
 }
 
 /// <summary>
+/// An item in the Robust#OS marketplace, delivered by a drone from space.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class StationOsMarketItemInfo
+{
+    public string Id = string.Empty;
+    public string Name = string.Empty;
+    public string Description = string.Empty;
+    public string Tag = string.Empty;
+    public int Price;
+}
+
+/// <summary>
+/// A marketplace order that is on its way by drone.
+/// </summary>
+[Serializable, NetSerializable]
+public sealed class StationOsDeliveryInfo
+{
+    public string ItemName = string.Empty;
+    public string BuyerName = string.Empty;
+    public string Status = string.Empty;
+}
+
+/// <summary>
 /// Single state for the whole OS window (desktop, store, messenger, forum, mini-games).
 /// </summary>
 [Serializable, NetSerializable]
@@ -163,6 +188,7 @@ public sealed class StationOsUiState : BoundUserInterfaceState
     public int MyClickerBest;
     public bool HasIdCard;
     public bool NicknameCustom;
+    public string IdCardName = string.Empty;
     public StationOsSs15State Ss15 = new();
     public List<StationOsGameInfo> Store = new();
     public List<string> Library = new();
@@ -174,6 +200,8 @@ public sealed class StationOsUiState : BoundUserInterfaceState
     public List<StationOsScoreInfo> MinesweeperScores = new();
     public List<StationOsScoreInfo> Ss15Scores = new();
     public List<StationOsVehicleInfo> Vehicles = new();
+    public List<StationOsMarketItemInfo> Market = new();
+    public List<StationOsDeliveryInfo> Deliveries = new();
 }
 
 [Serializable, NetSerializable]

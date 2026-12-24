@@ -1,4 +1,7 @@
+using System.Numerics;
 using Robust.Shared.GameObjects;
+using Robust.Shared.Map;
+using Robust.Shared.Maths;
 using Robust.Shared.Network;
 using Robust.Shared.ViewVariables;
 
@@ -59,4 +62,55 @@ public sealed partial class StationOsAiCarComponent : Component
 
     [ViewVariables]
     public bool Active;
+}
+
+/// <summary>
+/// A marketplace delivery drone that flies from space to the order target.
+/// Runtime only.
+/// </summary>
+[RegisterComponent]
+public sealed partial class StationOsDeliveryDroneComponent : Component
+{
+    [ViewVariables]
+    public NetUserId BuyerId;
+
+    [ViewVariables]
+    public string BuyerName = string.Empty;
+
+    [ViewVariables]
+    public string ItemProto = string.Empty;
+
+    [ViewVariables]
+    public string ItemName = string.Empty;
+
+    [ViewVariables]
+    public EntityUid DropAnchor;
+
+    [ViewVariables]
+    public MapId TargetMap;
+
+    [ViewVariables]
+    public Vector2 TargetPosition;
+
+    [ViewVariables]
+    public float Speed = 16f;
+}
+
+/// <summary>
+/// A delivered parcel that can be opened only with the ID card of the buyer name.
+/// </summary>
+[RegisterComponent]
+public sealed partial class StationOsDeliveryParcelComponent : Component
+{
+    [ViewVariables]
+    public NetUserId OwnerId;
+
+    [ViewVariables]
+    public string OwnerName = string.Empty;
+
+    [ViewVariables]
+    public string ItemName = string.Empty;
+
+    [ViewVariables]
+    public List<string> Items = new();
 }

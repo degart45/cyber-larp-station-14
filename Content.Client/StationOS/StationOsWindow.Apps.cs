@@ -146,6 +146,56 @@ public sealed partial class StationOsWindow
         return root;
     }
 
+    private Control BuildMarketplace(StationOsUiState state)
+    {
+        var root = VBox(4);
+
+        var top = HBox(6);
+        top.AddChild(MakeButton("← Рабочий стол", () => OpenApp("desktop")));
+        top.AddChild(MakeLabel("Маркетплейс — доставка дронами из космоса", Color.FromHex("#9fd3ff"), false));
+        top.AddChild(MakeLabel($"Очки активности: {state.ActivityPoints}", Color.FromHex("#ffe98a"), false));
+        top.AddChild(MakeLabel(
+            string.IsNullOrEmpty(state.IdCardName) ? "Вставьте ID-карту" : $"ID доступа: {state.IdCardName}",
+            string.IsNullOrEmpty(state.IdCardName) ? Color.FromHex("#ff9a8a") : Color.FromHex("#9be89b"),
+            false));
+        root.AddChild(top);
+        root.AddChild(MakeLabel("Заказ привязывается к имени на ID-карте. Посылку вскроет только владелец этой карты.", null, false));
+
+        if (state.Deliveries.Count > 0)
+        {
+            var deliveryBox = VBox(2);
+            deliveryBox.AddChild(MakeLabel("Доставки", Color.FromHex("#ffe98a")));
+            foreach (var delivery in state.Deliveries)
+                AddWrappedText(deliveryBox, $"{delivery.ItemName} — {delivery.Status} (ID: {delivery.BuyerName})", 110);
+            root.AddChild(deliveryBox);
+        }
+
+        var scroll = new ScrollContainer
+        {
+            VerticalExpand = true,
+            HorizontalExpand = true,
+            HScrollEnabled = false
+        };
+        var list = VBox(8);
+
+        foreach (var item in state.Market)
+        {
+            var card = VBox(2);
+            card.AddChild(MakeLabel($"{item.Name}   [{item.Tag}]", Color.FromHex("#ffe98a")));
+            AddWrappedText(card, item.Description, 100);
+
+            var row = HBox(6);
+            row.AddChild(MakeLabel($"{item.Price} очков активности", null, false));
+            row.AddChild(MakeButton($"Купить и заказать доставку", () => Send(StationOsAction.BuyMarketItem, item.Id), !state.HasIdCard));
+            card.AddChild(row);
+            list.AddChild(card);
+        }
+
+        scroll.AddChild(list);
+        root.AddChild(scroll);
+        return root;
+    }
+
     private Control BuildQuacker(StationOsUiState state)
     {
         var root = VBox(4);

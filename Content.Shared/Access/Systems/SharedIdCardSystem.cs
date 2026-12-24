@@ -145,6 +145,16 @@ public abstract partial class SharedIdCardSystem : EntitySystem
     }
 
     /// <summary>
+    /// Returns the full name written on an ID card.
+    /// </summary>
+    public string? GetFullName(EntityUid uid, IdCardComponent? id = null)
+    {
+        if (!Resolve(uid, ref id, logMissing: false))
+            return null;
+        return id.FullName;
+    }
+
+    /// <summary>
     /// Attempts to change the job title of a card.
     /// Returns true/false.
     /// </summary>

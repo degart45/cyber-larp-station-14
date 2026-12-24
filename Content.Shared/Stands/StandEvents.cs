@@ -55,5 +55,22 @@ public sealed partial class StandUltrasoundEvent : InstantActionEvent;
 
 public sealed partial class StandSoundStrikeEvent : InstantActionEvent;
 
+// The assassin.
+public sealed partial class StandAssassinBleedEvent : EntityTargetActionEvent;
+
+public sealed partial class StandAssassinBreakCuffsEvent : InstantActionEvent;
+
+public sealed partial class StandAssassinStunEvent : EntityTargetActionEvent;
+
+public sealed partial class StandAssassinAppointEvent : EntityTargetActionEvent;
+
+public sealed partial class StandAssassinBlockEvent : InstantActionEvent;
+
+public sealed partial class StandAssassinBarrageEvent : EntityTargetActionEvent;
+
+public sealed partial class StandAssassinHealEvent : InstantActionEvent;
+
+public sealed partial class StandAssassinCancelRequiemEvent : InstantActionEvent;
+
 [Serializable, NetSerializable]
 public sealed partial class StandSteelBallWoundEvent : SimpleDoAfterEvent;

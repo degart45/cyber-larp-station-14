@@ -1,0 +1,93 @@
+- type: entity
+  parent: MobStandBase
+  id: MobStandAssassin
+  name: The assassin
+  description: A ruthless spectral stand with burning crimson blades. Fast and deadly in close combat, but it cannot block.
+  categories: [ Stands ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: Mobs/Stands/assassin.rsi
+    layers:
+    - state: base
+      map: ["enum.DamageStateVisualLayers.Base"]
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 7
+    baseSprintSpeed: 10
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      200: Critical
+      400: Dead
+  - type: MeleeWeapon
+    hidden: false
+    altDisarm: false
+    animation: WeaponArcFist
+    attackRate: 2.6
+    autoAttack: true
+    soundHit:
+      collection: Punch
+    damage:
+      types:
+        Blunt: 16
+  - type: Stand
+    kind: Assassin
+    maxRange: 10
+    viewRange: 14
+    moveSpeed: 7
+    meleeDamage: 16
+    meleeCooldown: 0.5
+
+- type: entity
+  parent: MobStandBase
+  id: MobStandAssassinRequiem
+  name: The assassin requiem
+  description: The awakened assassin. It guards its master, appoints a new owner and tears enemies apart.
+  categories: [ Stands ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: Mobs/Stands/assassin_requiem.rsi
+    scale: 1.15,1.15
+    layers:
+    - state: base
+      map: ["enum.DamageStateVisualLayers.Base"]
+  - type: PointLight
+    radius: 4
+    energy: 2.5
+    color: "#ffe08a"
+    castShadows: false
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 5
+    baseSprintSpeed: 7
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      100: Critical
+      200: Dead
+  - type: MeleeWeapon
+    hidden: false
+    altDisarm: false
+    animation: WeaponArcFist
+    attackRate: 1.8
+    autoAttack: true
+    soundHit:
+      collection: Punch
+    damage:
+      types:
+        Blunt: 8
+  - type: Stand
+    kind: AssassinRequiem
+    maxRange: 10
+    viewRange: 16
+    moveSpeed: 5.5
+    meleeDamage: 8
+    meleeCooldown: 0.9

@@ -9,7 +9,9 @@ public enum StandKind : byte
     PatchToHeaven,
     Holoparasite,
     HoloparasiteAwakened,
-    RobustPowerRequiem
+    RobustPowerRequiem,
+    Assassin,
+    AssassinRequiem
 }
 
 /// <summary>
@@ -72,6 +74,21 @@ public sealed partial class StandOwnerComponent : Component
 
     [DataField]
     public TimeSpan SavedZeroGEnd;
+
+    /// <summary>
+    /// The player appointed by the Assassin requiem to control the stand until revoked.
+    /// </summary>
+    public EntityUid? AssassinAuthorized;
+}
+
+/// <summary>
+/// Placed on a player appointed by the Assassin requiem. Grants access to the stand actions.
+/// </summary>
+[RegisterComponent]
+public sealed partial class StandAppointedOwnerComponent : Component
+{
+    [DataField]
+    public EntityUid Master;
 }
 
 [RegisterComponent]
@@ -210,6 +227,26 @@ public sealed partial class StandComponent : Component
     /// The guard barrier is broken: the stand cannot use actions, chase or attack until it is recalled.
     /// </summary>
     public bool Exhausted;
+
+    /// <summary>
+    /// The current target was chosen by the stand AI, not by the owner.
+    /// </summary>
+    public bool AiTarget;
+
+    /// <summary>
+    /// The current guard was raised by the stand AI, not by the owner.
+    /// </summary>
+    public bool AiAutoGuard;
+
+    /// <summary>
+    /// Time when the automatic guard is lowered.
+    /// </summary>
+    public TimeSpan AiGuardUntil;
+
+    /// <summary>
+    /// Next time the stand AI scans for nearby hostile mobs.
+    /// </summary>
+    public TimeSpan AiNextScan;
 }
 
 /// <summary>
