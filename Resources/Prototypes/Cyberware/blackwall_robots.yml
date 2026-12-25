@@ -159,3 +159,45 @@
   - type: MovementSpeedModifier
     baseWalkSpeed: 1.2
     baseSprintSpeed: 2.2
+
+- type: entity
+  parent: MobBlackwallBotMelee
+  id: MobBlackwallBotMini
+  name: Blackwall mini-bot
+  description: A tiny fast Blackwall drone that hatches from an infected lathe.
+  components:
+  - type: BlackwallRobot
+    kind: Mini
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Aliens/hivebot.rsi
+    scale: 0.7,0.7
+    layers:
+    - map: [ "enum.DamageStateVisualLayers.Base" ]
+      state: basic_attack
+      color: "#FF7A00"
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      38: Dead
+    stateAlertDict:
+      Alive: BorgHealth
+      Dead: BorgDead
+    showOverlays: false
+  - type: MeleeWeapon
+    altDisarm: false
+    angle: 0
+    attackRate: 2.5
+    soundHit:
+      path: /Audio/Weapons/bladeslice.ogg
+    animation: WeaponArcClaw
+    damage:
+      types:
+        Slash: 6
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 3.2
+    baseSprintSpeed: 4.8
+  - type: PointLight
+    color: "#FF7A00"
+    energy: 2
+    radius: 2.5

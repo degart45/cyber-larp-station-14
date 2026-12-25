@@ -131,9 +131,9 @@
 
 - type: entity
   id: CyberwareReworkStation
-  parent: BaseStructureDynamic
+  parent: [ BaseMachine, ConstructibleMachine, BaseConstructibleMachineDestructible ]
   name: implant rework station
-  description: A dark graphite soldering station with a cyan and orange light. Insert an implant chip and sheets of steel, glass, silver, gold or plasma, then run the upgrade verb to raise the chip quality by one step.
+  description: A dark graphite soldering station with a cyan and orange light. Built into a machine frame with a circuit board. Insert an implant chip and sheets of steel, glass, silver, gold or plasma, then start the rework to try to raise the chip quality by one step.
   components:
   - type: Sprite
     sprite: Structures/Machines/cyberware_rework.rsi
@@ -153,9 +153,6 @@
   - type: Transform
     anchored: true
     noRot: true
-  - type: Anchorable
-    delay: 2
-  - type: Pullable
   - type: Fixtures
     fixtures:
       fix1:
@@ -167,6 +164,9 @@
         - MachineMask
         layer:
         - MachineLayer
+  - type: WiresPanel
+  - type: Machine
+    board: CyberwareReworkStationCircuitboard
   - type: ItemSlots
     slots:
       implant:
@@ -174,13 +174,31 @@
         whitelist:
           components:
           - CyberImplant
+  - type: ContainerContainer
+    containers:
+      machine_board: !type:Container
+      machine_parts: !type:Container
+      implant: !type:ContainerSlot
+  - type: EmptyOnMachineDeconstruct
+    containers:
+    - implant
   - type: MaterialStorage
     whitelist:
       tags:
       - Sheet
+      - Ingot
   - type: CyberwareReworkStation
     implantSlotId: implant
     upgradeTime: 4
+    poorToStandardChance: 0.85
+    standardToHighChance: 0.65
+  - type: ActivatableUI
+    key: enum.CyberwareReworkStationUiKey.Key
+    singleUser: true
+  - type: UserInterface
+    interfaces:
+      enum.CyberwareReworkStationUiKey.Key:
+        type: CyberwareReworkStationBoundUserInterface
 
 - type: entity
   id: EffectCyberwareReworkSparks

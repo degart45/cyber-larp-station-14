@@ -47,4 +47,28 @@ public sealed partial class ViralAiComponent : Component
     /// </summary>
     [DataField, AutoNetworkedField]
     public int StructuralHits;
+
+    /// <summary>Remaining incarnation charges. The AI starts with one charge.</summary>
+    [DataField]
+    public int IncarnateCharges = 1;
+
+    /// <summary>Posthumous final incarnation charge granted when the Prime rift collapses.</summary>
+    [DataField, AutoNetworkedField]
+    public bool FinalCharge;
+
+    /// <summary>True while the rift keeps the AI in its Prime form.</summary>
+    [DataField, AutoNetworkedField]
+    public bool PrimeActive;
+
+    /// <summary>Permanent physical damage taken by the AI in its vulnerable/Prime form.</summary>
+    [DataField]
+    public float PermanentDamage;
+
+    /// <summary>True after the one-time Breach Rift was opened this round.</summary>
+    [DataField]
+    public bool RiftUsed;
+
+    /// <summary>Extra lathe hack cooldown, +6 seconds per successful infection.</summary>
+    [DataField]
+    public float LatheCooldownBonus;
 }

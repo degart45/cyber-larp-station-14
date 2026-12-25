@@ -1,6 +1,11 @@
 # Cyberware implant recipes.
 # Material amounts are in lathe units: 1 sheet / ingot = 100 units in this build.
 
+- type: latheRecipe
+  parent: [ BaseCircuitboardRecipe, BaseMedicalMachineRecipeCategory ]
+  id: CyberwareReworkStationCircuitboard
+  result: CyberwareReworkStationCircuitboard
+
 # Civilian augmentics
 
 - type: latheRecipe

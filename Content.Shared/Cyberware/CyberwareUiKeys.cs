@@ -15,6 +15,12 @@ public enum CyberwareConsoleUiKey : byte
 }
 
 [Serializable, NetSerializable]
+public enum CyberwareReworkStationUiKey : byte
+{
+    Key,
+}
+
+[Serializable, NetSerializable]
 public enum CyberwareInstallSource : byte
 {
     MachineSlot,

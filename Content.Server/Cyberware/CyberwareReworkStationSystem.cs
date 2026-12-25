@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Content.Server.Materials;
 using Content.Shared.Containers.ItemSlots;
 using Content.Shared.Cyberware;
 using Content.Shared.Cyberware.Components;
@@ -7,18 +8,22 @@ using Content.Shared.Examine;
 using Content.Shared.Interaction;
 using Content.Shared.Materials;
 using Content.Shared.Popups;
+using Content.Shared.UserInterface;
 using Content.Shared.Verbs;
+using Robust.Server.GameObjects;
 using Robust.Shared.Audio;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Prototypes;
+using Robust.Shared.Random;
 using Robust.Shared.Serialization;
 
 namespace Content.Server.Cyberware;
 
 /// <summary>
 /// Implant rework station: takes a chip and materials, then runs a soldering DoAfter
-/// that raises the chip quality by one step. High quality chips cannot be upgraded.
+/// that tries to raise the chip quality by one step. Failed reworks consume materials
+/// and keep the chip quality. High quality chips cannot be upgraded.
 /// </summary>
 public sealed partial class CyberwareReworkStationSystem : EntitySystem
 {
@@ -37,15 +42,22 @@ public sealed partial class CyberwareReworkStationSystem : EntitySystem
 
     private const int SheetVolume = 100;
 
+    private static readonly string[] MaterialOrder =
+    {
+        "Steel", "Glass", "Silver", "Gold", "Plasma",
+    };
+
     private static readonly SoundSpecifier SolderSound = new SoundPathSpecifier("/Audio/Effects/sparks4.ogg");
     private static readonly EntProtoId SparksProto = "EffectCyberwareReworkSparks";
 
-    [Dependency] private SharedMaterialStorageSystem _materialStorage = default!;
+    [Dependency] private MaterialStorageSystem _materialStorage = default!;
     [Dependency] private ItemSlotsSystem _itemSlots = default!;
     [Dependency] private SharedDoAfterSystem _doAfter = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
     [Dependency] private SharedAppearanceSystem _appearance = default!;
     [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private UserInterfaceSystem _ui = default!;
+    [Dependency] private IRobustRandom _random = default!;
 
     public override void Initialize()
     {
@@ -55,6 +67,15 @@ public sealed partial class CyberwareReworkStationSystem : EntitySystem
         SubscribeLocalEvent<CyberwareReworkStationComponent, GetVerbsEvent<InteractionVerb>>(OnGetVerbs);
         SubscribeLocalEvent<CyberwareReworkStationComponent, ExaminedEvent>(OnExamined);
         SubscribeLocalEvent<CyberwareReworkStationComponent, CyberwareReworkDoAfterEvent>(OnDoAfter);
+        SubscribeLocalEvent<CyberwareReworkStationComponent, MaterialAmountChangedEvent>(OnMaterialsChanged);
+
+        Subs.BuiEvents<CyberwareReworkStationComponent>(CyberwareReworkStationUiKey.Key, subs =>
+        {
+            subs.Event<BoundUIOpenedEvent>(OnUiOpened);
+            subs.Event<CyberwareReworkEjectMessage>(OnEjectResource);
+            subs.Event<CyberwareReworkUpgradeMessage>(OnUpgradeMessage);
+            subs.Event<CyberwareReworkEjectChipMessage>(OnEjectChipMessage);
+        });
     }
 
     private void OnInteractUsing(Entity<CyberwareReworkStationComponent> ent, ref InteractUsingEvent args)
@@ -83,6 +104,7 @@ public sealed partial class CyberwareReworkStationSystem : EntitySystem
             return;
 
         args.Handled = true;
+        UpdateUi(ent);
     }
 
     private void OnGetVerbs(Entity<CyberwareReworkStationComponent> ent, ref GetVerbsEvent<InteractionVerb> args)
@@ -121,6 +143,7 @@ public sealed partial class CyberwareReworkStationSystem : EntitySystem
             return;
 
         _itemSlots.TryEjectToHands(ent.Owner, slot, user);
+        UpdateUi(ent);
     }
 
     private void TryStartUpgrade(Entity<CyberwareReworkStationComponent> ent, EntityUid user, EntityUid chip)
@@ -167,6 +190,7 @@ public sealed partial class CyberwareReworkStationSystem : EntitySystem
         SetWorkingVisual(ent, true);
         SpawnSparks(ent);
         _audio.PlayPvs(SolderSound, ent.Owner);
+        UpdateUi(ent);
 
         var doAfter = new DoAfterArgs(
             EntityManager,
@@ -193,6 +217,7 @@ public sealed partial class CyberwareReworkStationSystem : EntitySystem
             return;
 
         var chip = ent.Comp.ActiveChip;
+        var user = args.User;
 
         if (args.Cancelled
             || chip is not { } chipUid
@@ -202,14 +227,14 @@ public sealed partial class CyberwareReworkStationSystem : EntitySystem
             || slot.ContainerSlot?.ContainedEntity != chipUid)
         {
             ResetStation(ent);
-            _popup.PopupEntity(Loc.GetString("cyberware-rework-cancelled"), ent.Owner, ent.Owner, PopupType.SmallCaution);
+            _popup.PopupEntity(Loc.GetString("cyberware-rework-cancelled"), ent.Owner, user, PopupType.SmallCaution);
             return;
         }
 
         if (implant.Quality == CyberwareQuality.High)
         {
             ResetStation(ent);
-            _popup.PopupEntity(Loc.GetString("cyberware-rework-max"), ent.Owner, ent.Owner);
+            _popup.PopupEntity(Loc.GetString("cyberware-rework-max"), ent.Owner, user);
             return;
         }
 
@@ -218,23 +243,36 @@ public sealed partial class CyberwareReworkStationSystem : EntitySystem
         if (cost == null || !HasMaterials(ent.Owner, cost) || !ConsumeMaterials(ent.Owner, cost))
         {
             ResetStation(ent);
-            _popup.PopupEntity(Loc.GetString("cyberware-rework-no-materials", ("cost", FormatCost(cost ?? new Dictionary<string, int>()))), ent.Owner, ent.Owner, PopupType.MediumCaution);
+            _popup.PopupEntity(Loc.GetString("cyberware-rework-no-materials", ("cost", FormatCost(cost ?? new Dictionary<string, int>()))), ent.Owner, user, PopupType.MediumCaution);
             return;
         }
-
-        implant.Quality = implant.Quality == CyberwareQuality.Poor
-            ? CyberwareQuality.Standard
-            : CyberwareQuality.High;
-        Dirty(chipUid, implant);
 
         SpawnSparks(ent);
         _audio.PlayPvs(SolderSound, ent.Owner);
 
-        _popup.PopupEntity(
-            Loc.GetString("cyberware-rework-upgraded", ("quality", Loc.GetString(implant.Quality.LocKey()))),
-            ent.Owner,
-            ent.Owner,
-            PopupType.Medium);
+        var chance = GetSuccessChance(ent.Comp, implant.Quality);
+
+        if (_random.Prob(chance))
+        {
+            implant.Quality = implant.Quality == CyberwareQuality.Poor
+                ? CyberwareQuality.Standard
+                : CyberwareQuality.High;
+            Dirty(chipUid, implant);
+
+            _popup.PopupEntity(
+                Loc.GetString("cyberware-rework-upgraded", ("quality", Loc.GetString(implant.Quality.LocKey()))),
+                ent.Owner,
+                user,
+                PopupType.Medium);
+        }
+        else
+        {
+            _popup.PopupEntity(
+                Loc.GetString("cyberware-rework-failed", ("chance", $"{chance * 100f:0}")),
+                ent.Owner,
+                user,
+                PopupType.MediumCaution);
+        }
 
         ResetStation(ent);
     }
@@ -272,12 +310,179 @@ public sealed partial class CyberwareReworkStationSystem : EntitySystem
             var next = implant.Quality == CyberwareQuality.Poor
                 ? CyberwareQuality.Standard
                 : CyberwareQuality.High;
+            var chance = GetSuccessChance(ent.Comp, implant.Quality);
 
             args.PushMarkup(Loc.GetString("cyberware-rework-examine-cost",
                 ("from", Loc.GetString(implant.Quality.LocKey())),
                 ("to", Loc.GetString(next.LocKey())),
-                ("cost", FormatCost(cost))));
+                ("cost", FormatCost(cost)),
+                ("chance", $"{chance * 100f:0}")));
         }
+    }
+
+    private void OnMaterialsChanged(Entity<CyberwareReworkStationComponent> ent, ref MaterialAmountChangedEvent args)
+    {
+        if (!TerminatingOrDeleted(ent.Owner))
+            UpdateUi(ent);
+    }
+
+    private void OnUiOpened(Entity<CyberwareReworkStationComponent> ent, ref BoundUIOpenedEvent args)
+    {
+        UpdateUi(ent);
+    }
+
+    private void OnEjectResource(Entity<CyberwareReworkStationComponent> ent, ref CyberwareReworkEjectMessage args)
+    {
+        if (ent.Comp.Working)
+        {
+            _popup.PopupEntity(Loc.GetString("cyberware-rework-eject-busy"), ent.Owner, args.Actor, PopupType.SmallCaution);
+            return;
+        }
+
+        if (!TryComp<MaterialStorageComponent>(ent.Owner, out var storage)
+            || string.IsNullOrEmpty(args.Material)
+            || !ProtoMan.TryIndex<MaterialPrototype>(args.Material, out var proto))
+        {
+            return;
+        }
+
+        var stored = _materialStorage.GetMaterialAmount(ent.Owner, args.Material, storage);
+        var sheetVolume = Math.Max(1, _materialStorage.GetSheetVolume(proto));
+        var volume = args.Sheets <= 0 ? stored : Math.Min(stored, args.Sheets * sheetVolume);
+        var sheets = volume / sheetVolume;
+
+        if (sheets <= 0)
+            return;
+
+        volume = sheets * sheetVolume;
+        _materialStorage.EjectMaterial(ent.Owner, args.Material, volume, component: storage);
+        UpdateUi(ent);
+    }
+
+    private void OnUpgradeMessage(Entity<CyberwareReworkStationComponent> ent, ref CyberwareReworkUpgradeMessage args)
+    {
+        if (!_itemSlots.TryGetSlot(ent.Owner, ent.Comp.ImplantSlotId, out var slot)
+            || slot.ContainerSlot?.ContainedEntity is not { } chip)
+        {
+            return;
+        }
+
+        TryStartUpgrade(ent, args.Actor, chip);
+    }
+
+    private void OnEjectChipMessage(Entity<CyberwareReworkStationComponent> ent, ref CyberwareReworkEjectChipMessage args)
+    {
+        EjectChip(ent, args.Actor);
+    }
+
+    private void UpdateUi(Entity<CyberwareReworkStationComponent> ent)
+    {
+        if (TerminatingOrDeleted(ent.Owner))
+            return;
+
+        _ui.SetUiState(ent.Owner, CyberwareReworkStationUiKey.Key, BuildState(ent));
+    }
+
+    private CyberwareReworkStationBoundUserInterfaceState BuildState(Entity<CyberwareReworkStationComponent> ent)
+    {
+        var materials = new List<CyberwareReworkMaterialInfo>();
+
+        if (TryComp<MaterialStorageComponent>(ent.Owner, out var storage))
+        {
+            foreach (var (mat, amount) in _materialStorage.GetStoredMaterials((ent.Owner, storage)))
+            {
+                var volume = SheetVolume;
+
+                if (ProtoMan.TryIndex(mat, out var proto))
+                    volume = Math.Max(1, _materialStorage.GetSheetVolume(proto));
+
+                var sheets = amount / volume;
+
+                if (sheets <= 0)
+                    continue;
+
+                materials.Add(new CyberwareReworkMaterialInfo
+                {
+                    Material = mat.Id,
+                    Sheets = sheets,
+                });
+            }
+        }
+
+        materials.Sort(CompareMaterial);
+
+        var hasChip = false;
+        var chipName = string.Empty;
+        var quality = CyberwareQuality.Poor;
+        var isMax = false;
+        var costList = new List<CyberwareReworkMaterialInfo>();
+        var chance = 0f;
+        var canUpgrade = false;
+
+        if (_itemSlots.TryGetSlot(ent.Owner, ent.Comp.ImplantSlotId, out var slot)
+            && slot.ContainerSlot?.ContainedEntity is { } chip
+            && TryComp<CyberImplantComponent>(chip, out var implant))
+        {
+            hasChip = true;
+            chipName = Name(chip);
+            quality = implant.Quality;
+            isMax = implant.Quality == CyberwareQuality.High;
+
+            if (!isMax)
+            {
+                var cost = GetUpgradeCost(implant.Tier, implant.Quality);
+
+                if (cost != null)
+                {
+                    foreach (var (material, amount) in cost)
+                    {
+                        costList.Add(new CyberwareReworkMaterialInfo
+                        {
+                            Material = material,
+                            Sheets = amount / SheetVolume,
+                        });
+                    }
+
+                    var sorted = new List<CyberwareReworkMaterialInfo>(costList);
+                    sorted.Sort(CompareMaterial);
+                    costList = sorted;
+
+                    chance = GetSuccessChance(ent.Comp, implant.Quality);
+                    canUpgrade = !ent.Comp.Working && HasMaterials(ent.Owner, cost);
+                }
+            }
+        }
+
+        return new CyberwareReworkStationBoundUserInterfaceState(
+            materials,
+            ent.Comp.Working,
+            hasChip,
+            chipName,
+            quality,
+            isMax,
+            costList,
+            chance,
+            canUpgrade);
+    }
+
+    private static int CompareMaterial(CyberwareReworkMaterialInfo a, CyberwareReworkMaterialInfo b)
+    {
+        var ai = Array.IndexOf(MaterialOrder, a.Material);
+        var bi = Array.IndexOf(MaterialOrder, b.Material);
+        ai = ai < 0 ? int.MaxValue : ai;
+        bi = bi < 0 ? int.MaxValue : bi;
+
+        var cmp = ai.CompareTo(bi);
+        return cmp != 0 ? cmp : string.CompareOrdinal(a.Material, b.Material);
+    }
+
+    private static float GetSuccessChance(CyberwareReworkStationComponent comp, CyberwareQuality quality)
+    {
+        var chance = quality == CyberwareQuality.Poor
+            ? comp.PoorToStandardChance
+            : comp.StandardToHighChance;
+
+        return Math.Clamp(chance, 0f, 1f);
     }
 
     private void ResetStation(Entity<CyberwareReworkStationComponent> ent)
@@ -285,6 +490,7 @@ public sealed partial class CyberwareReworkStationSystem : EntitySystem
         ent.Comp.Working = false;
         ent.Comp.ActiveChip = null;
         SetWorkingVisual(ent, false);
+        UpdateUi(ent);
     }
 
     private void SetWorkingVisual(Entity<CyberwareReworkStationComponent> ent, bool working)
@@ -380,4 +586,3 @@ public sealed partial class CyberwareReworkStationSystem : EntitySystem
         };
     }
 }
-

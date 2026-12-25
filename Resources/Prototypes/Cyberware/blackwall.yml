@@ -39,6 +39,26 @@
   - type: NpcFactionMember
     factions:
     - Blackwall
+  # Collides with solid walls, doors/windows/grilles are ignored in code.
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeCircle
+          radius: 0.35
+        density: 15
+        mask:
+        - Impassable
+        layer:
+        - MobLayer
+  # Zaslon sees in the dark during the rift energy storm.
+  - type: NightVision
+    enabled: true
+    prioritized: true
+    noiseAmount: 0
+    noiseMultiplier: 0
+    overlayColor: "#FF000000"
+    lightingColor: "#FFFFFF20"
   - type: ViralAi
     level: 1
     stability: 100
@@ -46,6 +66,7 @@
     ram: 0
     maxRam: 100
     passiveRegen: 2
+    incarnateCharges: 1
 
 - type: entity
   id: AlertBlackwallRamView
@@ -206,6 +227,54 @@
   - type: InstantAction
     event: !type:BlackwallBreachActionEvent
 
+- type: entity
+  parent: BaseAction
+  id: ActionBlackwallDome
+  name: Zaslon dome
+  description: "Summon a red-black 3x3 dome for 5 seconds (22 second cooldown). Inside it you ignore bullets and projectiles but stay vulnerable to melee, EMP and hacks; you can pass through solid walls while inside and are moved to the nearest free tile when the dome ends or you leave it."
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 22
+  - type: Sprite
+    sprite: Cyberware/actions/blackwall_manifest.rsi
+    layers:
+    - state: icon
+  - type: InstantAction
+    event: !type:BlackwallDomeActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionBlackwallRift
+  name: open Breach Rift
+  description: "Level 3 only with no incarnation charges. Opens a 2x2 Breach Rift once per round and enters the Prime form: 300 physical HP, permanent damage, abilities cost no RAM within 7 tiles, passive energy storm and robot charges. If the rift is destroyed, you keep 20% HP, lose Prime and get one final posthumous incarnation charge."
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 1
+  - type: Sprite
+    sprite: Cyberware/actions/blackwall_breach.rsi
+    layers:
+    - state: icon
+  - type: InstantAction
+    event: !type:BlackwallRiftActionEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionBlackwallRiftRelease
+  name: release rift robots
+  description: "Release all robots accumulated by the active Breach Rift."
+  components:
+  - type: Action
+    itemIconStyle: NoItem
+    useDelay: 1
+  - type: Sprite
+    sprite: Cyberware/actions/blackwall_evolve.rsi
+    layers:
+    - state: icon
+  - type: InstantAction
+    event: !type:BlackwallRiftReleaseActionEvent
+
 # Visual effects and robots
 
 - type: entity
@@ -321,4 +390,86 @@
   # Ghost visibility layer: only the AI in its own network form (and observers) can see it.
   - type: Visibility
     layer: 2
+
+- type: entity
+  id: EffectBlackwallRift
+  name: Breach Rift
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Clickable
+  - type: InteractionOutline
+  - type: Physics
+    bodyType: Static
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape:
+          !type:PhysShapeAabb
+          bounds: "-1,-1,1,1"
+        density: 1000
+        layer:
+        - WallLayer
+        mask:
+        - FullTileMask
+  - type: Sprite
+    noRot: true
+    overrideContainerOcclusion: true
+    drawdepth: OverMobs
+    sprite: Cyberware/blackwall.rsi
+    scale: 2,2
+    layers:
+    - state: portal
+      color: "#FF2030"
+    - state: clot
+      color: "#0A0A0A"
+      offset: 0.1,0.1
+  - type: PointLight
+    color: "#FF2030"
+    energy: 9
+    radius: 8
+  - type: Damageable
+  - type: Injurable
+    damageContainer: StructuralInorganic
+  - type: BlackwallRift
+    maxHp: 650
+    bonusRadius: 7
+    stormRadius: 7
+
+- type: entity
+  id: EffectBlackwallDome
+  name: Zaslon dome
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    noRot: true
+    sprite: Cyberware/blackwall.rsi
+    state: portal
+    scale: 3,3
+    color: "#FF2030"
+    drawdepth: OverMobs
+  - type: PointLight
+    color: "#FF2030"
+    energy: 6
+    radius: 5
+  - type: TimedDespawn
+    lifetime: 5.2
+  - type: BlackwallDome
+    radius: 1.5
+
+- type: entity
+  id: EffectBlackwallGlitch
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    noRot: true
+    sprite: Cyberware/blackwall.rsi
+    state: clot
+    color: "#FF203055"
+    drawdepth: Ghosts
+  - type: TimedDespawn
+    lifetime: 0.7
 

@@ -1,0 +1,47 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               Title="{Loc 'cyberware-rework-title'}"
+               StyleClasses="cyberWindow"
+               SetSize="820 580"
+               MinSize="320 240">
+    <BoxContainer Orientation="Vertical" Margin="10" SeparationOverride="8" HorizontalExpand="True" VerticalExpand="True">
+        <PanelContainer StyleClasses="PanelDark cyberwareCard">
+            <BoxContainer Orientation="Horizontal" Margin="10 8 10 8" SeparationOverride="12" HorizontalExpand="True">
+                <Label Text="{Loc 'cyberware-rework-header'}" StyleClasses="cyberwareAccent" HorizontalExpand="True" VerticalAlignment="Center"/>
+                <Label Name="StatusLabel" StyleClasses="cyberwareWarn" VerticalAlignment="Center"/>
+            </BoxContainer>
+        </PanelContainer>
+
+        <BoxContainer Orientation="Horizontal" SeparationOverride="8" HorizontalExpand="True" VerticalExpand="True">
+            <PanelContainer StyleClasses="PanelDark cyberwareCard" HorizontalExpand="True" VerticalExpand="True" SizeFlagsStretchRatio="1.3">
+                <BoxContainer Orientation="Vertical" Margin="10 8 10 8" SeparationOverride="6" HorizontalExpand="True" VerticalExpand="True">
+                    <Label Text="{Loc 'cyberware-rework-stock-title'}" StyleClasses="cyberwareZone"/>
+                    <ScrollContainer HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="False">
+                        <BoxContainer Name="MaterialList" Orientation="Vertical" SeparationOverride="4" HorizontalExpand="True"/>
+                    </ScrollContainer>
+                    <Label Name="NoMaterialsLabel" Text="{Loc 'cyberware-rework-stock-empty'}" StyleClasses="cyberwareFaint" HorizontalAlignment="Center"/>
+                </BoxContainer>
+            </PanelContainer>
+
+            <PanelContainer StyleClasses="PanelDark cyberwareCard" HorizontalExpand="True" VerticalExpand="True">
+                <BoxContainer Orientation="Vertical" Margin="10 8 10 8" SeparationOverride="6" HorizontalExpand="True">
+                    <Label Text="{Loc 'cyberware-rework-upgrade-title'}" StyleClasses="cyberwareZone"/>
+                    <RichTextLabel Name="ChipLabel" StyleClasses="cyberwareName" HorizontalExpand="True"/>
+                    <RichTextLabel Name="QualityLabel" StyleClasses="cyberwareAccent" HorizontalExpand="True"/>
+                    <Label Text="{Loc 'cyberware-rework-next-level'}" StyleClasses="cyberwareDetail"/>
+                    <Label Name="NextLevelLabel" StyleClasses="cyberwareText" HorizontalExpand="True"/>
+                    <Label Text="{Loc 'cyberware-rework-cost-title'}" StyleClasses="cyberwareDetail"/>
+                    <BoxContainer Name="CostList" Orientation="Vertical" SeparationOverride="3" HorizontalExpand="True"/>
+                    <BoxContainer Orientation="Horizontal" SeparationOverride="8" HorizontalExpand="True" Margin="0 4 0 0">
+                        <Label Text="{Loc 'cyberware-rework-chance'}" StyleClasses="cyberwareDetail" VerticalAlignment="Center" HorizontalExpand="True"/>
+                        <Label Name="ChanceLabel" StyleClasses="cyberwareWarn" VerticalAlignment="Center"/>
+                    </BoxContainer>
+                    <ProgressBar Name="ChanceBar" StyleClasses="cyberwareLoad" MinValue="0" MaxValue="100" MinHeight="8"/>
+                    <Button Name="UpgradeButton" StyleClasses="cyberButtonPrimary" HorizontalExpand="True"/>
+                    <Button Name="EjectChipButton" StyleClasses="cyberButton" HorizontalExpand="True"/>
+                </BoxContainer>
+            </PanelContainer>
+        </BoxContainer>
+
+        <Label Name="HintLabel" StyleClasses="cyberwareFaint" Margin="4 0 4 0" HorizontalExpand="True"/>
+    </BoxContainer>
+</DefaultWindow>

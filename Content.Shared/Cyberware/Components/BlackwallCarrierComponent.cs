@@ -13,4 +13,8 @@ public sealed partial class BlackwallCarrierComponent : Component
     /// <summary>Mind entity of the original owner of the body.</summary>
     [DataField]
     public EntityUid OriginalMind;
+
+    /// <summary>True when this body is the final incarnation after the Prime rift collapsed.</summary>
+    [DataField]
+    public bool FinalCarrier;
 }

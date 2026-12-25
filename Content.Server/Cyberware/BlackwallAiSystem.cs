@@ -28,7 +28,9 @@ using Content.Shared.Examine;
 using Content.Shared.FixedPoint;
 using Content.Shared.Follower;
 using Content.Shared.Humanoid;
+using Content.Shared.Lathe;
 using Content.Shared.Light.Components;
+using Content.Shared.Maps;
 using Content.Shared.Mind;
 using Content.Shared.Mind.Components;
 using Content.Shared.Mobs;
@@ -39,13 +41,20 @@ using Content.Shared.Movement.Systems;
 using Content.Shared.NPC.Components;
 using Content.Shared.NPC.Prototypes;
 using Content.Shared.NPC.Systems;
+using Content.Shared.Physics;
 using Content.Shared.Popups;
+using Content.Shared.Projectiles;
 using Content.Shared.Radio.Components;
 using Content.Shared.Roles;
 using Content.Shared.Roles.Components;
 using Content.Shared.VendingMachines.Components;
+using Robust.Shared.Audio;
+using Robust.Shared.Audio.Systems;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Physics;
+using Robust.Shared.Physics.Components;
+using Robust.Shared.Physics.Events;
 using Robust.Shared.Player;
 using Robust.Shared.Prototypes;
 using Robust.Shared.Random;
@@ -81,10 +90,21 @@ public sealed partial class BlackwallAiSystem : EntitySystem
     private static readonly EntProtoId EvolveAction = "ActionBlackwallEvolve";
     private static readonly EntProtoId IncarnateAction = "ActionBlackwallIncarnate";
     private static readonly EntProtoId BreachAction = "ActionBlackwallBreach";
+    private static readonly EntProtoId DomeAction = "ActionBlackwallDome";
+    private static readonly EntProtoId RiftAction = "ActionBlackwallRift";
+    private static readonly EntProtoId RiftReleaseAction = "ActionBlackwallRiftRelease";
+
+    private static readonly EntProtoId MiniBotPrototype = "MobBlackwallBotMini";
+    private static readonly EntProtoId SparksProto = "EffectSparks";
+    private static readonly EntProtoId RiftPrototype = "EffectBlackwallRift";
+    private static readonly EntProtoId DomePrototype = "EffectBlackwallDome";
+    private static readonly EntProtoId GlitchPrototype = "EffectBlackwallGlitch";
+
+    private static readonly SoundSpecifier SparksSound = new SoundPathSpecifier("/Audio/Effects/sparks4.ogg");
 
     private static readonly EntProtoId[] AllActions =
     {
-        HackAction, TakeoverAction, ManifestAction, EvolveAction, IncarnateAction, BreachAction,
+        HackAction, TakeoverAction, ManifestAction, EvolveAction, IncarnateAction, BreachAction, DomeAction,
     };
 
     private const float HackRange = 7f;
@@ -96,8 +116,8 @@ public sealed partial class BlackwallAiSystem : EntitySystem
     private const float IncarnateCost = 80f;
     private const float BreachCost = 100f;
 
-    private const float LightReward = 5f;
-    private const float ConsoleReward = 30f;
+    private const float LightReward = 0f;
+    private const float ConsoleReward = 5f;
     private const float MachineReward = 25f;
 
     private const float LightCooldown = 60f;
@@ -143,6 +163,24 @@ public sealed partial class BlackwallAiSystem : EntitySystem
     private const float PortalLevelTwoHp = 85f;
     private const float PortalLevelThreeHp = 140f;
 
+    private const float LatheInfectSeconds = 10f;
+    private const float LatheCooldown = 60f;
+    private const float LatheCooldownStep = 6f;
+    private const int MaxLiveMiniBotsPerAi = 2;
+
+    private const float RiftMaxHp = 650f;
+    private const int RiftMaxCharges = 3;
+    private const float RiftChargeSeconds = 35f;
+    private const float RiftStormSeconds = 8f;
+    private const float RiftStormRadius = 7f;
+    private const float RiftBonusRadius = 7f;
+    private const float RiftStormDisableSeconds = 8f;
+
+    private const float PrimeMaxHealth = 300f;
+    private const float PrimeCollapseDamageFraction = 0.8f;
+    private const float DomeSeconds = 5f;
+    private const float DomeRadius = 1.5f;
+
     [Dependency] private ActionsSystem _actions = default!;
     [Dependency] private CyberwareSystem _cyberware = default!;
     [Dependency] private CyberdeckSystem _cyberdeck = default!;
@@ -167,6 +205,8 @@ public sealed partial class BlackwallAiSystem : EntitySystem
     [Dependency] private ResearchSystem _research = default!;
     [Dependency] private SharedStaminaSystem _stamina = default!;
     [Dependency] private EntityLookupSystem _lookup = default!;
+    [Dependency] private SharedAudioSystem _audio = default!;
+    [Dependency] private TurfSystem _turf = default!;
 
     /// <summary>Granted action entities, keyed by holder and action prototype.</summary>
     private readonly Dictionary<(EntityUid Holder, string Proto), EntityUid> _granted = new();
@@ -197,6 +237,12 @@ public sealed partial class BlackwallAiSystem : EntitySystem
 
     private float _chipMarkerAccumulator;
 
+    /// <summary>AI entities currently protected inside a Zaslon dome.</summary>
+    private readonly HashSet<EntityUid> _aiDomeProtected = new();
+
+    /// <summary>AI entities whose next damage event must pass the vulnerability filter.</summary>
+    private readonly HashSet<EntityUid> _bypassDamage = new();
+
     public override void Initialize()
     {
         base.Initialize();
@@ -213,6 +259,12 @@ public sealed partial class BlackwallAiSystem : EntitySystem
         SubscribeLocalEvent<BlackwallSlowedComponent, RefreshMovementSpeedModifiersEvent>(OnSlowedRefresh);
         SubscribeLocalEvent<BlackwallRobotComponent, DamageModifyEvent>(OnRobotDamageModify);
         SubscribeLocalEvent<ViralAiComponent, BeforeDamageChangedEvent>(OnAiBeforeDamage);
+        SubscribeLocalEvent<ViralAiComponent, PreventCollideEvent>(OnAiPreventCollide);
+        SubscribeLocalEvent<ProjectileComponent, ProjectileHitEvent>(OnProjectileHit);
+        SubscribeLocalEvent<BlackwallRiftActionEvent>(OnRift);
+        SubscribeLocalEvent<BlackwallRiftReleaseActionEvent>(OnRiftRelease);
+        SubscribeLocalEvent<BlackwallDomeActionEvent>(OnDome);
+        SubscribeLocalEvent<BlackwallDomeComponent, ComponentShutdown>(OnDomeShutdown);
     }
 
     private void OnAiMapInit(Entity<ViralAiComponent> ent, ref MapInitEvent args)
@@ -239,19 +291,39 @@ public sealed partial class BlackwallAiSystem : EntitySystem
                 continue;
             }
 
-            if (HasComp<BlackwallCarrierComponent>(uid))
+            if (TryComp<BlackwallCarrierComponent>(uid, out var carrierComp))
             {
-                if (_mobState.IsDead(uid) || !HasCoreChip(uid))
+                if (_mobState.IsDead(uid))
+                {
+                    if (carrierComp.FinalCarrier)
+                    {
+                        KillFinalCarrier(uid, viral);
+                        continue;
+                    }
+
+                    ExpelCarrier(uid);
+                    continue;
+                }
+
+                if (!HasCoreChip(uid))
                 {
                     ExpelCarrier(uid);
                     continue;
                 }
             }
-            else if (HasComp<DamageableComponent>(uid)
-                     && _damageable.GetTotalDamage(uid).Float() >= AiMaxHealth)
+            else if (HasComp<DamageableComponent>(uid))
             {
-                DestroyAi(uid, viral);
-                continue;
+                var maxHp = viral.PrimeActive || viral.RiftUsed ? PrimeMaxHealth : AiMaxHealth;
+
+                if (_damageable.GetTotalDamage(uid).Float() >= maxHp)
+                {
+                    DestroyAi(uid, viral);
+                    continue;
+                }
+
+                var totalDamage = _damageable.GetTotalDamage(uid).Float();
+                if (totalDamage > viral.PermanentDamage)
+                    viral.PermanentDamage = totalDamage;
             }
 
             var boosted = _manifestBoost.TryGetValue(uid, out var boostEnd) && now < boostEnd;
@@ -275,6 +347,101 @@ public sealed partial class BlackwallAiSystem : EntitySystem
                 continue;
 
             RemComp<ViralAiInfectedComponent>(uid);
+        }
+
+        // Lathe infections: sparks and sound for ten seconds, then a mini-bot.
+        var latheQuery = EntityQueryEnumerator<BlackwallLatheInfectionComponent>();
+        while (latheQuery.MoveNext(out var latheUid, out var infection))
+        {
+            if (TerminatingOrDeleted(latheUid))
+            {
+                RemComp<BlackwallLatheInfectionComponent>(latheUid);
+                continue;
+            }
+
+            if (now >= infection.NextSpark)
+            {
+                infection.NextSpark = now + TimeSpan.FromSeconds(0.5);
+                Spawn(SparksProto, Transform(latheUid).Coordinates);
+                _audio.PlayPvs(SparksSound, latheUid);
+            }
+
+            if (now < infection.EndTime)
+                continue;
+
+            var infectionAi = infection.Ai;
+            RemComp<BlackwallLatheInfectionComponent>(latheUid);
+            CompleteLatheInfection(latheUid, infectionAi, now);
+        }
+
+        // Active breach rifts: destruction, robot charges and the passive energy storm.
+        var riftUids = new List<EntityUid>();
+        var riftScan = EntityQueryEnumerator<BlackwallRiftComponent>();
+        while (riftScan.MoveNext(out var scannedRift, out _))
+            riftUids.Add(scannedRift);
+
+        foreach (var riftUid in riftUids)
+        {
+            if (TerminatingOrDeleted(riftUid) || !TryComp<BlackwallRiftComponent>(riftUid, out var rift))
+                continue;
+
+            if (_damageable.GetTotalDamage(riftUid).Float() >= rift.MaxHp)
+            {
+                CollapseRift(riftUid, rift);
+                continue;
+            }
+
+            if (now >= rift.NextBotCharge && rift.BotCharges < RiftMaxCharges)
+            {
+                rift.BotCharges++;
+                rift.NextBotCharge = now + TimeSpan.FromSeconds(RiftChargeSeconds);
+            }
+
+            if (now < rift.NextStorm)
+                continue;
+
+            rift.NextStorm = now + TimeSpan.FromSeconds(RiftStormSeconds);
+            DoEnergyStorm(riftUid, rift, now);
+        }
+
+        // Domes: track AI inside, protect from walls, move out of walls when it ends or is left.
+        var domeQuery = EntityQueryEnumerator<BlackwallDomeComponent>();
+        while (domeQuery.MoveNext(out var domeUid, out var dome))
+        {
+            if (TerminatingOrDeleted(domeUid))
+                continue;
+
+            if (now >= dome.EndTime)
+            {
+                ClearDomeInside(dome);
+                QueueDel(domeUid);
+                continue;
+            }
+
+            var insideNow = new HashSet<EntityUid>();
+            foreach (var (aiUid, _) in _lookup.GetEntitiesInRange<ViralAiComponent>(Transform(domeUid).Coordinates, dome.Radius))
+            {
+                if (!TerminatingOrDeleted(aiUid))
+                    insideNow.Add(aiUid);
+            }
+
+            foreach (var aiUid in dome.Inside)
+            {
+                if (insideNow.Contains(aiUid))
+                    continue;
+
+                _aiDomeProtected.Remove(aiUid);
+
+                if (Exists(aiUid))
+                    TryTeleportOutOfWall(aiUid);
+            }
+
+            foreach (var aiUid in insideNow)
+                _aiDomeProtected.Add(aiUid);
+
+            dome.Inside.Clear();
+            foreach (var aiUid in insideNow)
+                dome.Inside.Add(aiUid);
         }
 
         foreach (var (uid, end) in _powerDisabled.ToArray())
@@ -304,7 +471,9 @@ public sealed partial class BlackwallAiSystem : EntitySystem
             if (_takeoverMarkers.TryGetValue(uid, out var marker) && Exists(marker))
                 _transform.SetCoordinates(marker, Transform(uid).Coordinates);
 
-            if (TryComp<ViralAiComponent>(takeover.AiEntity, out var takeoverViral))
+            if (TryGetEntity(takeover.AiEntity, out var takeoverAi)
+                && takeoverAi != null
+                && TryComp<ViralAiComponent>(takeoverAi.Value, out var takeoverViral))
                 ShowRamAlert(uid, takeoverViral);
 
             if (now < takeover.NextHeat)
@@ -341,6 +510,8 @@ public sealed partial class BlackwallAiSystem : EntitySystem
                     break;
                 case BlackwallRobotKind.Elite:
                     liveElite++;
+                    break;
+                case BlackwallRobotKind.Mini:
                     break;
             }
 
@@ -410,7 +581,7 @@ public sealed partial class BlackwallAiSystem : EntitySystem
         var meleeQuery = EntityQueryEnumerator<BlackwallRobotComponent>();
         while (meleeQuery.MoveNext(out var robotUid, out var robotComp))
         {
-            if (robotComp.Kind == BlackwallRobotKind.Melee
+            if (robotComp.Kind is BlackwallRobotKind.Melee or BlackwallRobotKind.Mini
                 || TerminatingOrDeleted(robotUid)
                 || _mobState.IsDead(robotUid)
                 || now < robotComp.NextMelee)
@@ -596,6 +767,7 @@ public sealed partial class BlackwallAiSystem : EntitySystem
                 return;
             }
 
+            Spawn(SparksProto, Transform(target).Coordinates);
             AddRam(ai, viral, LightReward);
             _cooldowns[(target, "hack")] = now + TimeSpan.FromSeconds(LightCooldown);
             _popup.PopupEntity(Loc.GetString("blackwall-hack-light"), performer, performer, PopupType.Small);
@@ -603,20 +775,13 @@ public sealed partial class BlackwallAiSystem : EntitySystem
         }
 
         // Door or airlock: toggle bolts or open and close.
-        if (TryComp<DoorComponent>(target, out var door))
+        if (HasComp<DoorComponent>(target))
         {
             if (!CheckCooldown(target, "hack", now, DoorCooldown, performer))
                 return;
 
-            var hacked = false;
-
-            if (TryComp<DoorBoltComponent>(target, out var bolt))
-                hacked = _door.TrySetBoltDown((target, bolt), !bolt.BoltsDown, user: null);
-
-            if (!hacked)
-                hacked = _door.TryToggleDoor(target, door, user: null);
-
-            if (!hacked)
+            if (!TryComp<DoorBoltComponent>(target, out var bolt)
+                || !_door.TrySetBoltDown((target, bolt), true, user: null))
             {
                 _popup.PopupEntity(Loc.GetString("blackwall-hack-invalid"), performer, performer, PopupType.SmallCaution);
                 return;
@@ -624,6 +789,13 @@ public sealed partial class BlackwallAiSystem : EntitySystem
 
             _cooldowns[(target, "hack")] = now + TimeSpan.FromSeconds(DoorCooldown);
             _popup.PopupEntity(Loc.GetString("blackwall-hack-door"), performer, performer, PopupType.Small);
+            return;
+        }
+
+        // Autolathe and protolathe: spark for ten seconds, then hatch a mini-bot.
+        if (HasComp<LatheComponent>(target))
+        {
+            HandleLatheHack(performer, ai, viral, target, now);
             return;
         }
 
@@ -710,7 +882,6 @@ public sealed partial class BlackwallAiSystem : EntitySystem
     private bool IsHackableServer(EntityUid target)
     {
         return HasComp<ResearchServerComponent>(target)
-               || HasComp<CommunicationsConsoleComponent>(target)
                || HasComp<IdCardConsoleComponent>(target)
                || HasComp<TelecomServerComponent>(target)
                || HasComp<ApcComponent>(target);
@@ -756,13 +927,8 @@ public sealed partial class BlackwallAiSystem : EntitySystem
             return;
         }
 
-        if (HasComp<CommunicationsConsoleComponent>(target)
-            || HasComp<IdCardConsoleComponent>(target)
-            || HasComp<TelecomServerComponent>(target))
-        {
-            _power.SetPowerDisabled(target, true);
-            _hackPowerDisabled.Add(target);
-        }
+        _power.SetPowerDisabled(target, true);
+        _hackPowerDisabled.Add(target);
     }
 
     private void ApplyHackingTick(EntityUid target)
@@ -863,13 +1029,14 @@ public sealed partial class BlackwallAiSystem : EntitySystem
         }
 
         var takeover = EnsureComp<BlackwallTakeoverComponent>(target);
-        takeover.AiEntity = ai;
+        takeover.AiEntity = GetNetEntity(ai);
         takeover.AiMind = aiMindId;
         takeover.VictimMind = victimMindId;
         takeover.VictimGhost = ghost ?? EntityUid.Invalid;
         takeover.EndTime = now + TimeSpan.FromSeconds(seconds);
         takeover.NextHeat = now + TimeSpan.FromSeconds(1);
         takeover.HeatDamage = 1.5f;
+        Dirty(target, takeover);
 
         // No chip is installed during temporary takeover: the body is covered in AI glitches.
         var marker = Spawn(TakeoverMarkerPrototype, Transform(target).Coordinates);
@@ -933,6 +1100,7 @@ public sealed partial class BlackwallAiSystem : EntitySystem
         viral.MaxRam = viral.Level * 100f;
         viral.Stability = viral.MaxStability;
         Dirty(ai, viral);
+        EnsureActions(ai);
 
         ShowClot(performer, manifest: false);
         _popup.PopupEntity(Loc.GetString("blackwall-evolve-done", ("level", viral.Level)), performer, performer, PopupType.Medium);
@@ -991,8 +1159,36 @@ public sealed partial class BlackwallAiSystem : EntitySystem
         if (!_mind.TryGetMind(performer, out var aiMindId, out var aiMindComp))
             return;
 
+        var finalIncarnation = false;
+
+        if (!hasChip)
+        {
+            if (viral.IncarnateCharges > 0)
+            {
+                viral.IncarnateCharges--;
+            }
+            else if (viral.FinalCharge)
+            {
+                viral.FinalCharge = false;
+                finalIncarnation = true;
+            }
+            else
+            {
+                _popup.PopupEntity(Loc.GetString("blackwall-incarnate-no-charges"), performer, performer, PopupType.SmallCaution);
+                return;
+            }
+        }
+
         if (!TrySpendRam(ai, viral, IncarnateCost, performer))
+        {
+            if (finalIncarnation)
+                viral.FinalCharge = true;
+            else if (!hasChip)
+                viral.IncarnateCharges++;
+
+            Dirty(ai, viral);
             return;
+        }
 
         var targetXform = Transform(target);
 
@@ -1024,6 +1220,7 @@ public sealed partial class BlackwallAiSystem : EntitySystem
 
         var carrier = EnsureComp<BlackwallCarrierComponent>(target);
         carrier.OriginalMind = hasOldMind ? oldMindId : EntityUid.Invalid;
+        carrier.FinalCarrier = finalIncarnation;
         Dirty(target, carrier);
 
         // Move the viral AI state into the body. The overlay hides it while CarrierHost is set.
@@ -1036,15 +1233,23 @@ public sealed partial class BlackwallAiSystem : EntitySystem
         carrierViral.PassiveRegen = viral.PassiveRegen;
         carrierViral.CarrierHost = true;
         carrierViral.StructuralHits = 0;
+        carrierViral.IncarnateCharges = viral.IncarnateCharges;
+        carrierViral.FinalCharge = viral.FinalCharge;
+        carrierViral.RiftUsed = viral.RiftUsed;
+        carrierViral.PrimeActive = viral.PrimeActive;
+        carrierViral.PermanentDamage = viral.PermanentDamage;
+        carrierViral.LatheCooldownBonus = viral.LatheCooldownBonus;
         Dirty(target, carrierViral);
 
         _mind.TransferTo(aiMindId, target, mind: aiMindComp);
         _thresholds.SetMobStateThreshold(target, FixedPoint2.New(CarrierCritThreshold), MobState.Critical);
 
+        // Incarnation heals the host body.
+        _damageable.ClearAllDamage(target);
+
         if (wasDead)
         {
             // Raise a dead body from death at the carrier's 160 HP critical threshold.
-            _damageable.ClearAllDamage(target);
             _mobState.ChangeMobState(target, MobState.Alive);
         }
 
@@ -1059,6 +1264,9 @@ public sealed partial class BlackwallAiSystem : EntitySystem
         // The old AI entity is no longer needed; the AI now lives in the carrier body.
         RemoveActions(performer);
         _manifestBoost.Remove(performer);
+        _aiDomeProtected.Remove(performer);
+        TransferOwnership(performer, target);
+        EnsureActions(target);
         QueueDel(performer);
 
         _popup.PopupEntity(Loc.GetString("blackwall-incarnated"), target, PopupType.Large);
@@ -1165,10 +1373,11 @@ public sealed partial class BlackwallAiSystem : EntitySystem
         }
 
         if (TryComp<BlackwallTakeoverComponent>(performer, out var takeover)
-            && Exists(takeover.AiEntity)
-            && TryComp<ViralAiComponent>(takeover.AiEntity, out viral))
+            && TryGetEntity(takeover.AiEntity, out var parked)
+            && parked != null
+            && TryComp<ViralAiComponent>(parked.Value, out viral))
         {
-            aiHolder = takeover.AiEntity;
+            aiHolder = parked.Value;
             return true;
         }
 
@@ -1179,6 +1388,10 @@ public sealed partial class BlackwallAiSystem : EntitySystem
 
     private bool TrySpendRam(EntityUid ai, ViralAiComponent viral, float cost, EntityUid performer)
     {
+        // Near an active Breach Rift the AI pays no RAM for its abilities.
+        if (IsAiNearRift(ai, RiftBonusRadius))
+            return true;
+
         if (viral.Ram + 0.01f < cost)
         {
             _popup.PopupEntity(Loc.GetString("blackwall-not-enough-ram"), performer, performer, PopupType.SmallCaution);
@@ -1288,6 +1501,46 @@ public sealed partial class BlackwallAiSystem : EntitySystem
 
             _granted[key] = actionId.Value;
         }
+
+        SyncConditionalAction(holder, RiftAction, CanOpenRift(holder));
+        SyncConditionalAction(holder, RiftReleaseAction, HasActiveRiftFor(holder, out _));
+    }
+
+    private void SyncConditionalAction(EntityUid holder, EntProtoId proto, bool wanted)
+    {
+        var key = (holder, proto.Id);
+
+        if (!wanted)
+        {
+            if (_granted.Remove(key, out var existing) && !TerminatingOrDeleted(existing))
+                _actions.RemoveAction(holder, existing);
+
+            return;
+        }
+
+        if (_granted.TryGetValue(key, out var current) && !TerminatingOrDeleted(current))
+            return;
+
+        EntityUid? actionId = null;
+
+        if (!_actions.AddAction(holder, ref actionId, proto) || actionId == null)
+            return;
+
+        _granted[key] = actionId.Value;
+    }
+
+    private bool CanOpenRift(EntityUid holder)
+    {
+        if (!TryComp<ViralAiComponent>(holder, out var viral))
+            return false;
+
+        if (viral.CarrierHost || HasComp<BlackwallCarrierComponent>(holder))
+            return false;
+
+        if (viral.Level < 3 || viral.IncarnateCharges > 0 || viral.RiftUsed)
+            return false;
+
+        return !HasActiveRiftFor(holder, out _);
     }
 
     private void RemoveActions(EntityUid holder)
@@ -1355,18 +1608,28 @@ public sealed partial class BlackwallAiSystem : EntitySystem
         _manifestBoost.Remove(carrier);
         _alerts.ClearAlert(carrier, RamAlert);
 
+        TryComp<ViralAiComponent>(carrier, out var oldViral);
         var coords = Transform(carrier).Coordinates;
         var newAi = Spawn(AiPrototype, coords);
+        ViralAiComponent? spawnedViral = null;
 
-        if (TryComp<ViralAiComponent>(newAi, out var newViral))
+        if (TryComp<ViralAiComponent>(newAi, out spawnedViral))
         {
-            newViral.Level = 1;
-            newViral.MaxRam = 100f;
-            newViral.Ram = 0f;
-            newViral.MaxStability = 100f;
-            newViral.Stability = 50f;
-            newViral.CarrierHost = false;
-            Dirty(newAi, newViral);
+            var level = Math.Max(1, oldViral?.Level ?? 3);
+            spawnedViral.Level = level;
+            spawnedViral.MaxRam = level * 100f;
+            spawnedViral.Ram = oldViral?.Ram ?? 0f;
+            spawnedViral.MaxStability = oldViral?.MaxStability ?? 100f;
+            spawnedViral.Stability = spawnedViral.MaxStability;
+            spawnedViral.PassiveRegen = oldViral?.PassiveRegen ?? 2f;
+            spawnedViral.CarrierHost = false;
+            spawnedViral.IncarnateCharges = oldViral?.IncarnateCharges ?? 0;
+            spawnedViral.FinalCharge = oldViral?.FinalCharge ?? false;
+            spawnedViral.RiftUsed = oldViral?.RiftUsed ?? false;
+            spawnedViral.PrimeActive = oldViral?.PrimeActive ?? false;
+            spawnedViral.PermanentDamage = oldViral?.PermanentDamage ?? 0f;
+            spawnedViral.LatheCooldownBonus = oldViral?.LatheCooldownBonus ?? 0f;
+            Dirty(newAi, spawnedViral);
         }
 
         if (_mind.TryGetMind(carrier, out var aiMindId, out var aiMindComp))
@@ -1385,7 +1648,11 @@ public sealed partial class BlackwallAiSystem : EntitySystem
         if (TryComp<CyberwareContainerComponent>(carrier, out var container))
             _cyberware.RefreshLoad((carrier, container));
 
+        TransferOwnership(carrier, newAi);
         EnsureActions(newAi);
+
+        if (spawnedViral != null && spawnedViral.PermanentDamage > 0.01f)
+            ApplyPermanentDamage(newAi, spawnedViral.PermanentDamage);
 
         if (!TerminatingOrDeleted(carrier))
             _popup.PopupEntity(Loc.GetString("blackwall-expelled"), carrier, PopupType.LargeCaution);
@@ -1407,12 +1674,14 @@ public sealed partial class BlackwallAiSystem : EntitySystem
             _alerts.ClearAlert(body, RamAlert);
         }
 
-        if (Exists(takeover.AiEntity)
+        if (TryGetEntity(takeover.AiEntity, out var takeoverAi)
+            && takeoverAi != null
+            && Exists(takeoverAi.Value)
             && TryComp<MindComponent>(takeover.AiMind, out var aiMind)
             && _mind.TryGetMind(body, out var currentMindId, out _)
             && currentMindId == takeover.AiMind)
         {
-            _mind.TransferTo(takeover.AiMind, takeover.AiEntity, mind: aiMind);
+            _mind.TransferTo(takeover.AiMind, takeoverAi.Value, mind: aiMind);
         }
 
         var restored = false;
@@ -1519,8 +1788,24 @@ public sealed partial class BlackwallAiSystem : EntitySystem
 
     private void OnAiBeforeDamage(Entity<ViralAiComponent> ent, ref BeforeDamageChangedEvent args)
     {
+        if (_bypassDamage.Contains(ent.Owner))
+            return;
+
         // Carrier bodies use ordinary human damage rules.
         if (ent.Comp.CarrierHost || HasComp<BlackwallCarrierComponent>(ent.Owner))
+            return;
+
+        // Inside a Zaslon dome the AI ignores bullets, but melee, EMP and hacks still hurt.
+        if (_aiDomeProtected.Contains(ent.Owner))
+        {
+            if (args.Origin is { } domeOrigin && HasComp<ProjectileComponent>(domeOrigin))
+                args.Cancelled = true;
+
+            return;
+        }
+
+        // The Prime form is physical, takes all damage and keeps it permanently.
+        if (ent.Comp.PrimeActive)
             return;
 
         // The network form never takes radiation damage and never bleeds (no bloodstream).
@@ -1537,6 +1822,67 @@ public sealed partial class BlackwallAiSystem : EntitySystem
 
         if (args.Damage.DamageDict.Count == 0)
             args.Cancelled = true;
+    }
+
+    private void OnAiPreventCollide(Entity<ViralAiComponent> ent, ref PreventCollideEvent args)
+    {
+        if (ent.Comp.CarrierHost || HasComp<BlackwallCarrierComponent>(ent.Owner))
+            return;
+
+        if (TerminatingOrDeleted(args.OtherEntity) || args.OtherEntity == ent.Owner)
+            return;
+
+        // Doors, airlocks, windows and grilles never block the network form.
+        if (HasComp<DoorComponent>(args.OtherEntity)
+            || IsGlassPassableFixture(args.OtherEntity))
+        {
+            args.Cancelled = true;
+            return;
+        }
+
+        // Inside the Zaslon dome the AI may pass through solid walls.
+        if (_aiDomeProtected.Contains(ent.Owner) && IsSolidWallFixture(args.OtherEntity))
+            args.Cancelled = true;
+    }
+
+    private void OnProjectileHit(Entity<ProjectileComponent> ent, ref ProjectileHitEvent args)
+    {
+        if (!_aiDomeProtected.Contains(args.Target))
+            return;
+
+        args.Damage.DamageDict.Clear();
+    }
+
+    private bool IsGlassPassableFixture(EntityUid uid)
+    {
+        if (!TryComp<FixturesComponent>(uid, out var fixtures))
+            return false;
+
+        foreach (var fixture in fixtures.Fixtures.Values)
+        {
+            var layer = fixture.CollisionLayer;
+            if ((layer & (int) CollisionGroup.Impassable) != 0
+                && (layer & (int) CollisionGroup.Opaque) == 0)
+                return true;
+        }
+
+        return false;
+    }
+
+    private bool IsSolidWallFixture(EntityUid uid)
+    {
+        if (!TryComp<FixturesComponent>(uid, out var fixtures))
+            return false;
+
+        foreach (var fixture in fixtures.Fixtures.Values)
+        {
+            var layer = fixture.CollisionLayer;
+            if ((layer & (int) CollisionGroup.Impassable) != 0
+                && (layer & (int) CollisionGroup.Opaque) != 0)
+                return true;
+        }
+
+        return false;
     }
 
     private void UpdateRamAlert(EntityUid uid, ViralAiComponent viral)
@@ -1559,7 +1905,7 @@ public sealed partial class BlackwallAiSystem : EntitySystem
         var query = EntityQueryEnumerator<BlackwallTakeoverComponent>();
         while (query.MoveNext(out var body, out var takeover))
         {
-            if (takeover.AiEntity == ai)
+            if (TryGetEntity(takeover.AiEntity, out var takeoverAi) && takeoverAi == ai)
                 bodies.Add(body);
         }
 
@@ -1573,6 +1919,8 @@ public sealed partial class BlackwallAiSystem : EntitySystem
     private void DestroyAi(EntityUid ai, ViralAiComponent viral)
     {
         EndTakeoversForAi(ai);
+        _aiDomeProtected.Remove(ai);
+        DeleteOwnedRifts(ai);
 
         if (_revealMarkers.Remove(ai, out var reveal) && Exists(reveal.Marker))
             QueueDel(reveal.Marker);
@@ -1646,6 +1994,442 @@ public sealed partial class BlackwallAiSystem : EntitySystem
 
             _chipMarkers.Remove(target);
         }
+    }
+
+    #endregion
+
+    #region Rift, dome and lathe
+
+    private void OnRift(BlackwallRiftActionEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+
+        var performer = args.Performer;
+
+        if (!TryGetAi(performer, out var ai, out var viral))
+            return;
+
+        if (viral.CarrierHost
+            || HasComp<BlackwallCarrierComponent>(performer)
+            || viral.Level < 3
+            || viral.IncarnateCharges > 0
+            || viral.RiftUsed
+            || HasActiveRiftFor(ai, out _))
+        {
+            _popup.PopupEntity(Loc.GetString("blackwall-rift-invalid"), performer, performer, PopupType.SmallCaution);
+            return;
+        }
+
+        var now = _timing.CurTime;
+        var rift = Spawn(RiftPrototype, Transform(performer).Coordinates);
+        var riftComp = EnsureComp<BlackwallRiftComponent>(rift);
+        riftComp.AiOwner = ai;
+        riftComp.MaxHp = RiftMaxHp;
+        riftComp.BotCharges = 0;
+        riftComp.NextBotCharge = now + TimeSpan.FromSeconds(RiftChargeSeconds);
+        riftComp.NextStorm = now + TimeSpan.FromSeconds(RiftStormSeconds);
+        riftComp.BonusRadius = RiftBonusRadius;
+        riftComp.StormRadius = RiftStormRadius;
+
+        viral.RiftUsed = true;
+        viral.PrimeActive = true;
+        Dirty(ai, viral);
+
+        ShowClot(performer, manifest: false);
+        EnsureActions(performer);
+        _popup.PopupEntity(Loc.GetString("blackwall-rift-opened"), performer, performer, PopupType.LargeCaution);
+    }
+
+    private void OnRiftRelease(BlackwallRiftReleaseActionEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+
+        var performer = args.Performer;
+
+        if (!TryGetAi(performer, out var ai, out _))
+            return;
+
+        if (!TryGetRiftFor(ai, out var riftUid, out var rift))
+            return;
+
+        if (rift.BotCharges <= 0)
+        {
+            _popup.PopupEntity(Loc.GetString("blackwall-rift-robots-none"), performer, performer, PopupType.SmallCaution);
+            return;
+        }
+
+        var count = rift.BotCharges;
+        rift.BotCharges = 0;
+        var coords = Transform(riftUid).Coordinates;
+        EntProtoId[] botTypes = { MeleeBotPrototype, RangedBotPrototype, EliteBotPrototype };
+
+        for (var i = 0; i < count; i++)
+        {
+            var proto = _random.Pick(botTypes);
+            var offset = new Vector2((i % 2 == 0 ? -0.6f : 0.6f), (i / 2) * 0.6f);
+            var bot = Spawn(proto, coords.Offset(offset));
+
+            if (TryComp<BlackwallRobotComponent>(bot, out var robot))
+                robot.Master = ai;
+        }
+
+        _popup.PopupEntity(Loc.GetString("blackwall-rift-release", ("count", count)), performer, performer, PopupType.Medium);
+    }
+
+    private void OnDome(BlackwallDomeActionEvent args)
+    {
+        if (args.Handled)
+            return;
+
+        args.Handled = true;
+
+        var performer = args.Performer;
+
+        if (!TryGetAi(performer, out var ai, out _))
+            return;
+
+        var now = _timing.CurTime;
+        var dome = Spawn(DomePrototype, Transform(performer).Coordinates);
+        var domeComp = EnsureComp<BlackwallDomeComponent>(dome);
+        domeComp.AiOwner = ai;
+        domeComp.Radius = DomeRadius;
+        domeComp.EndTime = now + TimeSpan.FromSeconds(DomeSeconds);
+        domeComp.Inside.Clear();
+
+        ShowClot(performer, manifest: false);
+        _popup.PopupEntity(Loc.GetString("blackwall-dome"), performer, performer, PopupType.Medium);
+    }
+
+    private void OnDomeShutdown(Entity<BlackwallDomeComponent> ent, ref ComponentShutdown args)
+    {
+        ClearDomeInside(ent.Comp);
+    }
+
+    private void ClearDomeInside(BlackwallDomeComponent dome)
+    {
+        foreach (var aiUid in dome.Inside)
+        {
+            _aiDomeProtected.Remove(aiUid);
+
+            if (Exists(aiUid))
+                TryTeleportOutOfWall(aiUid);
+        }
+
+        dome.Inside.Clear();
+    }
+
+    private void CollapseRift(EntityUid riftUid, BlackwallRiftComponent rift)
+    {
+        var owner = rift.AiOwner;
+
+        if (!TerminatingOrDeleted(riftUid))
+        {
+            RemComp<BlackwallRiftComponent>(riftUid);
+            QueueDel(riftUid);
+        }
+
+        if (!Exists(owner) || !TryComp<ViralAiComponent>(owner, out var viral))
+            return;
+
+        var maxHp = viral.PrimeActive ? PrimeMaxHealth : AiMaxHealth;
+        viral.PrimeActive = false;
+        viral.FinalCharge = true;
+        viral.RiftUsed = true;
+
+        var total = _damageable.GetTotalDamage(owner).Float();
+        var currentHp = MathF.Max(1f, maxHp - total);
+        var damage = currentHp * PrimeCollapseDamageFraction;
+        ApplyPermanentDamage(owner, damage);
+        viral.PermanentDamage = MathF.Max(viral.PermanentDamage, _damageable.GetTotalDamage(owner).Float());
+        Dirty(owner, viral);
+        EnsureActions(owner);
+        _popup.PopupEntity(Loc.GetString("blackwall-rift-collapsed"), owner, PopupType.LargeCaution);
+    }
+
+    private void DoEnergyStorm(EntityUid riftUid, BlackwallRiftComponent rift, TimeSpan now)
+    {
+        var coords = Transform(riftUid).Coordinates;
+
+        foreach (var (lightUid, _) in _lookup.GetEntitiesInRange<PoweredLightComponent>(coords, rift.StormRadius))
+        {
+            if (TerminatingOrDeleted(lightUid))
+                continue;
+
+            _poweredLight.TryDestroyBulb(lightUid);
+        }
+
+        foreach (var (receiverUid, _) in _lookup.GetEntitiesInRange<ApcPowerReceiverComponent>(coords, rift.StormRadius))
+        {
+            if (HasComp<PoweredLightComponent>(receiverUid) || HasComp<BlackwallRiftComponent>(receiverUid))
+                continue;
+
+            DisableByStorm(receiverUid, now);
+        }
+
+        foreach (var (telecomUid, _) in _lookup.GetEntitiesInRange<TelecomServerComponent>(coords, rift.StormRadius))
+            DisableByStorm(telecomUid, now);
+
+        foreach (var (commsUid, _) in _lookup.GetEntitiesInRange<CommunicationsConsoleComponent>(coords, rift.StormRadius))
+            DisableByStorm(commsUid, now);
+
+        for (var i = 0; i < 3; i++)
+        {
+            var offset = new Vector2(_random.NextFloat(-3f, 3f), _random.NextFloat(-3f, 3f));
+            Spawn(GlitchPrototype, coords.Offset(offset));
+        }
+    }
+
+    private void DisableByStorm(EntityUid uid, TimeSpan now)
+    {
+        if (TerminatingOrDeleted(uid) || _powerDisabled.ContainsKey(uid))
+            return;
+
+        _power.SetPowerDisabled(uid, true);
+        _powerDisabled[uid] = now + TimeSpan.FromSeconds(RiftStormDisableSeconds);
+    }
+
+    private bool TryGetRiftFor(EntityUid ai, out EntityUid riftUid, [NotNullWhen(true)] out BlackwallRiftComponent? rift)
+    {
+        riftUid = default;
+        rift = null;
+
+        var query = EntityQueryEnumerator<BlackwallRiftComponent>();
+        while (query.MoveNext(out var uid, out var comp))
+        {
+            if (comp.Owner != ai)
+                continue;
+
+            riftUid = uid;
+            rift = comp;
+            return true;
+        }
+
+        return false;
+    }
+
+    private bool HasActiveRiftFor(EntityUid ai, out EntityUid riftUid)
+    {
+        return TryGetRiftFor(ai, out riftUid, out _);
+    }
+
+    private bool IsAiNearRift(EntityUid ai, float range)
+    {
+        var query = EntityQueryEnumerator<BlackwallRiftComponent>();
+        while (query.MoveNext(out var riftUid, out var rift))
+        {
+            if (rift.AiOwner == ai && InRange(ai, riftUid, range))
+                return true;
+        }
+
+        return false;
+    }
+
+    private void DeleteOwnedRifts(EntityUid ai)
+    {
+        var toDelete = new List<EntityUid>();
+        var query = EntityQueryEnumerator<BlackwallRiftComponent>();
+        while (query.MoveNext(out var riftUid, out var rift))
+        {
+            if (rift.AiOwner == ai)
+                toDelete.Add(riftUid);
+        }
+
+        foreach (var riftUid in toDelete)
+        {
+            if (TerminatingOrDeleted(riftUid))
+                continue;
+
+            RemComp<BlackwallRiftComponent>(riftUid);
+            QueueDel(riftUid);
+        }
+    }
+
+    private void TransferOwnership(EntityUid oldUid, EntityUid newUid)
+    {
+        var riftQuery = EntityQueryEnumerator<BlackwallRiftComponent>();
+        while (riftQuery.MoveNext(out _, out var rift))
+        {
+            if (rift.AiOwner == oldUid)
+                rift.AiOwner = newUid;
+        }
+
+        var domeQuery = EntityQueryEnumerator<BlackwallDomeComponent>();
+        while (domeQuery.MoveNext(out _, out var dome))
+        {
+            if (dome.AiOwner == oldUid)
+                dome.AiOwner = newUid;
+
+            if (dome.Inside.Remove(oldUid))
+                dome.Inside.Add(newUid);
+        }
+
+        if (_aiDomeProtected.Remove(oldUid))
+            _aiDomeProtected.Add(newUid);
+
+        var botQuery = EntityQueryEnumerator<BlackwallRobotComponent>();
+        while (botQuery.MoveNext(out _, out var robot))
+        {
+            if (robot.Master == oldUid)
+                robot.Master = newUid;
+        }
+    }
+
+    private bool IsInsideSolidWall(EntityUid uid)
+    {
+        if (!_turf.TryGetTileRef(Transform(uid).Coordinates, out var tile) || _turf.IsSpace(tile.Value))
+            return false;
+
+        return _turf.IsTileBlocked(tile.Value, CollisionGroup.Impassable);
+    }
+
+    private void TryTeleportOutOfWall(EntityUid uid)
+    {
+        if (TerminatingOrDeleted(uid) || !IsInsideSolidWall(uid))
+            return;
+
+        if (!_turf.TryGetTileRef(Transform(uid).Coordinates, out var tile))
+            return;
+
+        var origin = tile.Value.GridIndices;
+
+        for (var radius = 1; radius <= 10; radius++)
+        {
+            for (var dx = -radius; dx <= radius; dx++)
+            {
+                for (var dy = -radius; dy <= radius; dy++)
+                {
+                    if (Math.Max(Math.Abs(dx), Math.Abs(dy)) != radius)
+                        continue;
+
+                    var candidate = origin + new Vector2i(dx, dy);
+                    var coords = new EntityCoordinates(tile.Value.GridUid, new Vector2(candidate.X + 0.5f, candidate.Y + 0.5f));
+
+                    if (!_turf.TryGetTileRef(coords, out var candidateTile))
+                        continue;
+
+                    if (candidateTile.Value.Tile.IsEmpty || _turf.IsSpace(candidateTile.Value))
+                        continue;
+
+                    if (_turf.IsTileBlocked(candidateTile.Value, CollisionGroup.Impassable))
+                        continue;
+
+                    _transform.SetCoordinates(uid, coords);
+                    return;
+                }
+            }
+        }
+    }
+
+    private void ApplyPermanentDamage(EntityUid target, float amount)
+    {
+        if (amount <= 0.01f || TerminatingOrDeleted(target) || !HasComp<DamageableComponent>(target))
+            return;
+
+        _bypassDamage.Add(target);
+        var damage = new DamageSpecifier { DamageDict = { ["Heat"] = amount } };
+        _damageable.TryChangeDamage(target, damage, ignoreResistances: true);
+        _bypassDamage.Remove(target);
+    }
+
+    private void HandleLatheHack(EntityUid performer, EntityUid ai, ViralAiComponent viral, EntityUid target, TimeSpan now)
+    {
+        if (!CheckCooldown(target, "hack", now, LatheCooldown, performer))
+            return;
+
+        if (HasComp<BlackwallLatheInfectionComponent>(target))
+        {
+            _popup.PopupEntity(Loc.GetString("blackwall-hack-invalid"), performer, performer, PopupType.SmallCaution);
+            return;
+        }
+
+        var infection = EnsureComp<BlackwallLatheInfectionComponent>(target);
+        infection.Ai = ai;
+        infection.EndTime = now + TimeSpan.FromSeconds(LatheInfectSeconds);
+        infection.NextSpark = now;
+
+        _cooldowns[(target, "hack")] = now + TimeSpan.FromSeconds(LatheCooldown + viral.LatheCooldownBonus);
+        _popup.PopupEntity(Loc.GetString("blackwall-hack-lathe"), performer, performer, PopupType.Medium);
+    }
+
+    private void CompleteLatheInfection(EntityUid lathe, EntityUid ai, TimeSpan now)
+    {
+        if (TerminatingOrDeleted(lathe) || TerminatingOrDeleted(ai) || !TryComp<ViralAiComponent>(ai, out var viral))
+            return;
+
+        var liveMinis = 0;
+        var botQuery = EntityQueryEnumerator<BlackwallRobotComponent>();
+        while (botQuery.MoveNext(out var botUid, out var robot))
+        {
+            if (robot.Kind != BlackwallRobotKind.Mini || robot.Master != ai)
+                continue;
+
+            if (TerminatingOrDeleted(botUid) || _mobState.IsDead(botUid))
+                continue;
+
+            liveMinis++;
+        }
+
+        if (liveMinis >= MaxLiveMiniBotsPerAi)
+        {
+            _popup.PopupEntity(Loc.GetString("blackwall-lathe-max"), ai, ai, PopupType.SmallCaution);
+            return;
+        }
+
+        var bot = Spawn(MiniBotPrototype, Transform(lathe).Coordinates);
+        var mini = EnsureComp<BlackwallRobotComponent>(bot);
+        mini.Kind = BlackwallRobotKind.Mini;
+        mini.Master = ai;
+
+        var bonus = viral.LatheCooldownBonus + LatheCooldownStep;
+        viral.LatheCooldownBonus = bonus;
+        Dirty(ai, viral);
+        _cooldowns[(lathe, "hack")] = now + TimeSpan.FromSeconds(LatheCooldown + bonus);
+        Spawn(SparksProto, Transform(lathe).Coordinates);
+        _popup.PopupEntity(Loc.GetString("blackwall-lathe-minion"), ai, ai, PopupType.Medium);
+    }
+
+    public bool TryCancelLatheInfection(EntityUid target, EntityUid user)
+    {
+        if (TerminatingOrDeleted(target) || !HasComp<BlackwallLatheInfectionComponent>(target))
+            return false;
+
+        RemComp<BlackwallLatheInfectionComponent>(target);
+        _popup.PopupEntity(Loc.GetString("cyberdeck-hack-deinfected"), user, user, PopupType.Medium);
+        return true;
+    }
+
+    private void KillFinalCarrier(EntityUid carrier, ViralAiComponent viral)
+    {
+        StopHacking(carrier);
+        EndTakeoversForAi(carrier);
+        RemoveActions(carrier);
+        _alerts.ClearAlert(carrier, RamAlert);
+        _aiDomeProtected.Remove(carrier);
+        DeleteOwnedRifts(carrier);
+
+        if (_mind.TryGetMind(carrier, out var mindId, out var mindComp))
+        {
+            var ghost = _ghost.SpawnGhost((mindId, mindComp), carrier, canReturn: false);
+
+            if (ghost != null)
+                _popup.PopupEntity(Loc.GetString("blackwall-final-death"), ghost.Value, ghost.Value, PopupType.LargeCaution);
+        }
+
+        RemComp<ViralAiComponent>(carrier);
+        RemComp<BlackwallCarrierComponent>(carrier);
+        _manifestBoost.Remove(carrier);
+        _factions.RemoveFaction(carrier, BlackwallFaction);
+        _thresholds.SetMobStateThreshold(carrier, FixedPoint2.New(NormalCritThreshold), MobState.Critical);
+        _thresholds.VerifyThresholds(carrier);
+
+        if (TryComp<CyberwareContainerComponent>(carrier, out var container))
+            _cyberware.RefreshLoad((carrier, container));
     }
 
     #endregion

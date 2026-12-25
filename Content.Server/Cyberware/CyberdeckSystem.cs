@@ -258,6 +258,10 @@ public sealed partial class CyberdeckSystem : EntitySystem
             return;
         }
 
+        // Remote hack on a sparking lathe cancels the Blackwall infection.
+        if (_blackwall.TryCancelLatheInfection(target, user))
+            return;
+
         // Viral AI or a body under its control: burn RAM, slow, reveal and hit its structure.
         if (isAiTarget && viral != null)
         {
@@ -315,10 +319,11 @@ public sealed partial class CyberdeckSystem : EntitySystem
             return true;
 
         if (TryComp<BlackwallTakeoverComponent>(target, out var takeover)
-            && Exists(takeover.AiEntity)
-            && TryComp<ViralAiComponent>(takeover.AiEntity, out viral))
+            && TryGetEntity(takeover.AiEntity, out var parked)
+            && parked != null
+            && TryComp<ViralAiComponent>(parked.Value, out viral))
         {
-            ai = takeover.AiEntity;
+            ai = parked.Value;
             return true;
         }
 

@@ -1,0 +1,15 @@
+- type: entity
+  parent: BaseMachineCircuitboard
+  id: CyberwareReworkStationCircuitboard
+  name: implant rework station machine board
+  description: A machine printed circuit board for an implant rework station.
+  components:
+  - type: Sprite
+    sprite: Objects/Misc/module.rsi
+    state: science
+  - type: MachineBoard
+    prototype: CyberwareReworkStation
+    stackRequirements:
+      Steel: 4
+      Glass: 2
+      Manipulator: 2

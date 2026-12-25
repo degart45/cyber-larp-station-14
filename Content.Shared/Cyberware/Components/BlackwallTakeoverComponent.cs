@@ -1,4 +1,5 @@
 using Robust.Shared.GameObjects;
+using Robust.Shared.GameStates;
 
 namespace Content.Shared.Cyberware.Components;
 
@@ -6,12 +7,12 @@ namespace Content.Shared.Cyberware.Components;
 /// Temporary full control over a host body by the viral AI. The AI player walks the body,
 /// the body burns with heat, and the victim is put into an observer ghost until it ends.
 /// </summary>
-[RegisterComponent]
+[RegisterComponent, NetworkedComponent, AutoGenerateComponentState]
 public sealed partial class BlackwallTakeoverComponent : Component
 {
     /// <summary>The AI entity parked in the network while the mind is in the body.</summary>
-    [DataField]
-    public EntityUid AiEntity;
+    [DataField, AutoNetworkedField]
+    public NetEntity AiEntity;
 
     /// <summary>Mind of the AI player.</summary>
     [DataField]

@@ -23,3 +23,4 @@ cyberdeck-hack-invalid = This target cannot be hacked.
 cyberdeck-hack-door = Remote door hack done.
 cyberdeck-hack-locked = Remote hack: the target's implant abilities are disabled.
 cyberdeck-hack-ai = Remote hack: AI RAM burned, slowed, exposed and structurally damaged.
+cyberdeck-hack-deinfected = Remote hack cancelled the lathe infection.

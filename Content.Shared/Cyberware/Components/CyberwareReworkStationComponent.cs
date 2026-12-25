@@ -23,6 +23,18 @@ public sealed partial class CyberwareReworkStationComponent : Component
     public float UpgradeTime = 4f;
 
     /// <summary>
+    /// Success chance for a Poor -> Standard rework, from 0 to 1.
+    /// </summary>
+    [DataField]
+    public float PoorToStandardChance = 0.85f;
+
+    /// <summary>
+    /// Success chance for a Standard -> High rework, from 0 to 1.
+    /// </summary>
+    [DataField]
+    public float StandardToHighChance = 0.65f;
+
+    /// <summary>
     /// True while the soldering DoAfter is running.
     /// </summary>
     [ViewVariables]

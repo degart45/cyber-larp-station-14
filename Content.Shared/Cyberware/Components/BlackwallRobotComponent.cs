@@ -7,6 +7,7 @@ public enum BlackwallRobotKind : byte
     Melee,
     Ranged,
     Elite,
+    Mini,
 }
 
 /// <summary>
@@ -26,4 +27,8 @@ public sealed partial class BlackwallRobotComponent : Component
     /// <summary>Next allowed point-blank stamina strike for ranged robots.</summary>
     [ViewVariables]
     public TimeSpan NextMelee;
+
+    /// <summary>The AI that owns this robot, used for the mini-bot limit.</summary>
+    [ViewVariables]
+    public EntityUid Master;
 }
