@@ -57,6 +57,32 @@ public sealed partial class HumanoidProfileSystem : EntitySystem
         }
     }
 
+    /// <summary>
+    /// Copies the visible humanoid profile (sex, gender, age, species, voice) from one entity to another.
+    /// </summary>
+    public void CopyProfileTo(Entity<HumanoidProfileComponent?> source, Entity<HumanoidProfileComponent?> target)
+    {
+        if (!Resolve(source, ref source.Comp) || !Resolve(target, ref target.Comp))
+            return;
+
+        var oldVoice = target.Comp.Voice;
+        target.Comp.Sex = source.Comp.Sex;
+        target.Comp.Gender = source.Comp.Gender;
+        target.Comp.Age = source.Comp.Age;
+        target.Comp.Species = source.Comp.Species;
+        target.Comp.Voice = source.Comp.Voice;
+        target.Comp.TTSVoice = source.Comp.TTSVoice;
+        Dirty(target);
+
+        var voiceChanged = new VoiceChangedEvent(oldVoice, target.Comp.Voice);
+        RaiseLocalEvent(target, ref voiceChanged);
+
+        if (TryComp<GrammarComponent>(target, out var grammar))
+        {
+            _grammar.SetGender((target, grammar), target.Comp.Gender);
+        }
+    }
+
     private void OnExamined(Entity<HumanoidProfileComponent> ent, ref ExaminedEvent args)
     {
         if (!ent.Comp.Examinable)
@@ -88,7 +114,7 @@ public sealed partial class HumanoidProfileSystem : EntitySystem
     {
         if (!ProtoMan.TryIndex(species, out var speciesPrototype))
         {
-            Log.Error("Tried to get age representation of species that couldn't be indexed: " + species);
+            Log.Error("Tried to get age representation of unknown species that can't be indexed: " + species);
             return Loc.GetString("identity-age-young");
         }
 

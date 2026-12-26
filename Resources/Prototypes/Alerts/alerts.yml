@@ -10,6 +10,7 @@
     - category: Internals
     - alertType: CyberwareLoad
     - alertType: BlackwallRam
+    - alertType: StandArmor
     - alertType: Fire
     - alertType: Handcuffed
     - alertType: Ensnared

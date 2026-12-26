@@ -2,7 +2,7 @@
   parent: MobStandBase
   id: MobStandAssassin
   name: The assassin
-  description: A ruthless spectral stand with burning crimson blades. Fast and deadly in close combat, but it cannot block.
+  description: A ruthless spectral stand with burning crimson blades. Fast and deadly in close combat, it reflects bullets and attacks on its own.
   categories: [ Stands ]
   components:
   - type: Sprite
@@ -13,8 +13,8 @@
     - state: base
       map: ["enum.DamageStateVisualLayers.Base"]
   - type: MovementSpeedModifier
-    baseWalkSpeed: 7
-    baseSprintSpeed: 10
+    baseWalkSpeed: 8
+    baseSprintSpeed: 11
   - type: Damageable
   - type: Injurable
     damageContainer: Biological
@@ -27,26 +27,26 @@
     hidden: false
     altDisarm: false
     animation: WeaponArcFist
-    attackRate: 2.6
+    attackRate: 4
     autoAttack: true
     soundHit:
       collection: Punch
     damage:
       types:
-        Blunt: 16
+        Blunt: 22
   - type: Stand
     kind: Assassin
     maxRange: 10
-    viewRange: 14
-    moveSpeed: 7
-    meleeDamage: 16
-    meleeCooldown: 0.5
+    viewRange: 16
+    moveSpeed: 8
+    meleeDamage: 22
+    meleeCooldown: 0.25
 
 - type: entity
   parent: MobStandBase
   id: MobStandAssassinRequiem
   name: The assassin requiem
-  description: The awakened assassin. It guards its master, appoints a new owner and tears enemies apart.
+  description: The awakened assassin. It controls space, protects its ward, transforms into creatures and tears enemies apart with rapid attacks.
   categories: [ Stands ]
   components:
   - type: Sprite
@@ -63,31 +63,79 @@
     color: "#ffe08a"
     castShadows: false
   - type: MovementSpeedModifier
-    baseWalkSpeed: 5
-    baseSprintSpeed: 7
+    baseWalkSpeed: 6
+    baseSprintSpeed: 8
   - type: Damageable
   - type: Injurable
     damageContainer: Biological
   - type: MobThresholds
     thresholds:
       0: Alive
-      100: Critical
-      200: Dead
+      150: Critical
+      300: Dead
   - type: MeleeWeapon
     hidden: false
     altDisarm: false
     animation: WeaponArcFist
-    attackRate: 1.8
+    attackRate: 2.2
     autoAttack: true
     soundHit:
       collection: Punch
     damage:
       types:
-        Blunt: 8
+        Blunt: 12
+  - type: UserInterface
+    interfaces:
+      enum.StandMorphUiKey.Key:
+        type: StandMorphBoundUserInterface
+        interactionRange: 100
+        requireInputValidation: false
   - type: Stand
     kind: AssassinRequiem
-    maxRange: 10
-    viewRange: 16
-    moveSpeed: 5.5
-    meleeDamage: 8
-    meleeCooldown: 0.9
+    maxRange: 0
+    viewRange: 18
+    moveSpeed: 7
+    meleeDamage: 12
+    meleeCooldown: 0.45
+    armorMax: 250
+
+- type: entity
+  id: StandAwakenGlow
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: PointLight
+    enabled: true
+    color: "#ffd24a"
+    radius: 5
+    energy: 4
+    castShadows: false
+  - type: LightFade
+    duration: 10
+  - type: TimedDespawn
+    lifetime: 10
+
+- type: entity
+  name: red stand lightning
+  id: StandRedLightning
+  parent: BaseLightning
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: /Textures/Effects/lightning.rsi
+    drawdepth: Effects
+    layers:
+    - state: "red_lightning"
+      shader: unshaded
+  - type: PointLight
+    enabled: true
+    color: "#ff2020"
+    radius: 3.5
+    softness: 1
+    autoRot: true
+    castShadows: false
+  - type: Electrified
+    requirePower: false
+    shockDamage: 20
+  - type: Lightning
+    canArc: false
+    lightningPrototype: StandRedLightning

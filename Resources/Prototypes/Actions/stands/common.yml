@@ -7,6 +7,7 @@
   components:
   - type: Action
     useDelay: 2
+    priority: 0
   - type: Sprite
     sprite: Mobs/Stands/robust_power.rsi
     layers:
@@ -24,6 +25,7 @@
   components:
   - type: Action
     useDelay: 1
+    priority: 1
   - type: Sprite
     sprite: Mobs/Stands/robust_power.rsi
     layers:
@@ -41,6 +43,7 @@
   components:
   - type: Action
     useDelay: 1
+    priority: 2
   - type: Sprite
     sprite: Mobs/Stands/fallen_from_heaven.rsi
     layers:
@@ -61,6 +64,7 @@
   components:
   - type: Action
     useDelay: 1
+    priority: 3
   - type: Sprite
     sprite: Mobs/Stands/robust_power.rsi
     layers:

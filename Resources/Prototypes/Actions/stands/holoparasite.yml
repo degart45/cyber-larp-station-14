@@ -9,6 +9,7 @@
   components:
   - type: Action
     useDelay: 12
+    priority: 10
   - type: Sprite
     sprite: Mobs/Stands/holoparasite.rsi
     layers:
@@ -29,6 +30,7 @@
   components:
   - type: Action
     useDelay: 2
+    priority: 11
   - type: Sprite
     sprite: Mobs/Stands/holoparasite.rsi
     layers:
@@ -49,6 +51,7 @@
   components:
   - type: Action
     useDelay: 6
+    priority: 12
   - type: Sprite
     sprite: Mobs/Stands/holoparasite.rsi
     layers:
@@ -66,6 +69,7 @@
   components:
   - type: Action
     useDelay: 15
+    priority: 13
   - type: Sprite
     sprite: Mobs/Stands/holoparasite.rsi
     layers:
@@ -83,6 +87,7 @@
   components:
   - type: Action
     useDelay: 15
+    priority: 14
   - type: Sprite
     sprite: Mobs/Stands/holoparasite_awakened.rsi
     layers:

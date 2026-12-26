@@ -1,0 +1,33 @@
+<DefaultWindow xmlns="https://spacestation14.io"
+               Title="Формы"
+               StyleClasses="cyberWindow"
+               SetSize="820 520"
+               MinSize="280 200">
+    <BoxContainer Orientation="Vertical" Margin="8" SeparationOverride="6" HorizontalExpand="True" VerticalExpand="True">
+        <PanelContainer StyleClasses="PanelDark cyberwareCard">
+            <BoxContainer Orientation="Vertical" Margin="10 8 10 8" SeparationOverride="4" HorizontalExpand="True">
+                <BoxContainer Orientation="Horizontal" SeparationOverride="10">
+                    <Label Text="ТЕКУЩАЯ ФОРМА" StyleClasses="cyberwareZone" VerticalAlignment="Center"/>
+                    <Label Name="CurrentForm" StyleClasses="cyberwareAccent" VerticalAlignment="Center" HorizontalExpand="True"/>
+                    <Label Name="FormCount" StyleClasses="cyberwareText" VerticalAlignment="Center"/>
+                </BoxContainer>
+                <Label Name="FormStatus" StyleClasses="cyberwareDetail"/>
+            </BoxContainer>
+        </PanelContainer>
+        <BoxContainer Orientation="Horizontal" SeparationOverride="10" HorizontalExpand="True" VerticalExpand="True">
+            <ScrollContainer HorizontalExpand="True" VerticalExpand="True" HScrollEnabled="True" VScrollEnabled="True" SizeFlagsStretchRatio="1.6">
+                <BoxContainer Name="FormList" Orientation="Vertical" SeparationOverride="6" HorizontalExpand="True" Margin="0 0 4 4"/>
+            </ScrollContainer>
+            <BoxContainer Orientation="Vertical" MinWidth="200" SeparationOverride="6">
+                <Control SetSize="200 260" HorizontalExpand="True" VerticalExpand="True">
+                    <PanelContainer StyleClasses="PanelInsetDark cyberwareSlotFrame">
+                        <TextureRect TexturePath="/Textures/Interface/Cyber/grid_tile.png" Stretch="Tile" StyleClasses="cyberwareGrid" />
+                    </PanelContainer>
+                    <SpriteView Name="BodySprite" SetSize="200 260" Scale="4 4" Stretch="Fit" OverrideDirection="South" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Control>
+                <Button Name="ReturnButton" Text="ВЕРНУТЬ ФОРМУ СТЕНДА" StyleClasses="cyberButton"/>
+                <RichTextLabel Name="HintLabel" StyleClasses="cyberwareFaint" Margin="4 2 4 0"/>
+            </BoxContainer>
+        </BoxContainer>
+    </BoxContainer>
+</DefaultWindow>

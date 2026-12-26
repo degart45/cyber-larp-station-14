@@ -1,0 +1,17 @@
+- type: alert
+  id: StandArmor
+  icons:
+  - sprite: /Textures/Interface/Alerts/stand_armor.rsi
+    state: armor0
+  - sprite: /Textures/Interface/Alerts/stand_armor.rsi
+    state: armor1
+  - sprite: /Textures/Interface/Alerts/stand_armor.rsi
+    state: armor2
+  - sprite: /Textures/Interface/Alerts/stand_armor.rsi
+    state: armor3
+  - sprite: /Textures/Interface/Alerts/stand_armor.rsi
+    state: armor4
+  minSeverity: 0
+  maxSeverity: 4
+  name: alerts-stand-armor-name
+  description: alerts-stand-armor-desc

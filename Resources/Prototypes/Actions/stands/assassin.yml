@@ -2,13 +2,16 @@
 
 - type: entity
   parent: BaseAction
-  id: ActionStandAssassinBleed
-  name: Bleeding strike
-  description: Strikes the target and makes it bleed.
+  id: ActionStandAssassinOrder
+  name: "Приказать атаковать"
+  description: "Приказывает стенду атаковать выбранную цель. Владельца выбрать нельзя."
   categories: [ HideSpawnMenu ]
   components:
   - type: Action
-    useDelay: 4
+    useDelay: 2
+    priority: 10
+    checkCanInteract: false
+    checkConsciousness: false
   - type: Sprite
     sprite: Mobs/Stands/assassin.rsi
     layers:
@@ -18,17 +21,63 @@
     checkCanAccess: false
     range: 0
   - type: EntityTargetAction
-    event: !type:StandAssassinBleedEvent
+    event: !type:StandAssassinOrderEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinCancelOrder
+  name: "Отозвать приказ"
+  description: "Отменяет приказ атаковать. Работает без выбора цели."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+    priority: 30
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/assassin.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandAssassinCancelOrderEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinPowerStrike
+  name: "Мощный удар"
+  description: "Наносит сильный удар и вызывает сильное кровотечение."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 4
+    priority: 11
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/assassin.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: EntityTargetAction
+    event: !type:StandAssassinPowerStrikeEvent
 
 - type: entity
   parent: BaseAction
   id: ActionStandAssassinBreakCuffs
-  name: Break handcuffs
-  description: Tears handcuffs off the stand master. Works while cuffed.
+  name: "Сломать наручники"
+  description: "Ломает наручники владельца. Работает даже в оковах."
   categories: [ HideSpawnMenu ]
   components:
   - type: Action
     useDelay: 5
+    priority: 12
+    checkCanInteract: false
+    checkConsciousness: false
   - type: Sprite
     sprite: Mobs/Stands/assassin.rsi
     layers:
@@ -39,13 +88,16 @@
 
 - type: entity
   parent: BaseAction
-  id: ActionStandAssassinStun
-  name: Stunning strike
-  description: Instantly stuns the target and deals 25 blunt damage.
+  id: ActionStandAssassinLightningStrike
+  name: "Удар красной молнией"
+  description: "Наносит удар, после которого в цель бьёт красная молния."
   categories: [ HideSpawnMenu ]
   components:
   - type: Action
-    useDelay: 8
+    useDelay: 7
+    priority: 13
+    checkCanInteract: false
+    checkConsciousness: false
   - type: Sprite
     sprite: Mobs/Stands/assassin.rsi
     layers:
@@ -55,58 +107,253 @@
     checkCanAccess: false
     range: 0
   - type: EntityTargetAction
-    event: !type:StandAssassinStunEvent
-
-# The assassin requiem actions
+    event: !type:StandAssassinLightningStrikeEvent
 
 - type: entity
   parent: BaseAction
-  id: ActionStandAssassinAppoint
-  name: Appoint owner
-  description: Gives another player the right to command the stand until you revoke it. Use it on the appointed player again to revoke.
+  id: ActionStandAssassinRage
+  name: "Ярость"
+  description: "На 15 секунд атакует всех кроме владельца. Крик оглушает всех рядом на 15 секунд. Перезарядка 60 секунд."
   categories: [ HideSpawnMenu ]
   components:
   - type: Action
-    useDelay: 2
-  - type: Sprite
-    sprite: Mobs/Stands/assassin.rsi
-    layers:
-    - state: icon
-      map: ["enum.ActionVisuals.Icon"]
-  - type: TargetAction
-    checkCanAccess: false
-    range: 0
-  - type: EntityTargetAction
-    event: !type:StandAssassinAppointEvent
-
-- type: entity
-  parent: BaseAction
-  id: ActionStandAssassinBlock
-  name: Guard
-  description: Blocks all incoming damage and transfers it to the stand. If the stand runs out of health, it is recalled.
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Action
-    useDelay: 1
+    useDelay: 60
+    priority: 14
+    checkCanInteract: false
+    checkConsciousness: false
   - type: Sprite
     sprite: Mobs/Stands/assassin.rsi
     layers:
     - state: icon
       map: ["enum.ActionVisuals.Icon"]
   - type: InstantAction
-    event: !type:StandAssassinBlockEvent
+    event: !type:StandAssassinRageEvent
 
 - type: entity
   parent: BaseAction
-  id: ActionStandAssassinBarrage
-  name: Flurry of blows
-  description: Delivers a series of strikes to an enemy nearby, 10 blunt damage per hit.
+  id: ActionStandAssassinHold
+  name: "Стойка"
+  description: "Стенд остаётся на месте и не защищает владельца. Повторное нажатие возвращает обычное поведение."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+    priority: 15
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/assassin.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandAssassinHoldEvent
+
+# The assassin requiem actions
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinCancelRequiem
+  name: "Отменить реквием"
+  description: "Возвращает стенд в обычную форму и приносит владельцу стрелу улучшения."
   categories: [ HideSpawnMenu ]
   components:
   - type: Action
     useDelay: 5
+    priority: 31
+    checkCanInteract: false
+    checkConsciousness: false
   - type: Sprite
-    sprite: Mobs/Stands/assassin.rsi
+    sprite: Mobs/Stands/assassin_requiem.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandAssassinCancelRequiemEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinControl
+  name: "Управление стендом"
+  description: "Позволяет вести стенд в любой точке той же карты. Другое измерение недоступно."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+    priority: 20
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/assassin_requiem.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandControlEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinMorph
+  name: "Превращение стенда"
+  description: "Открывает панель выбора разумного существа для превращения стенда."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 2
+    priority: 21
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/assassin_requiem_morph.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandAssassinMorphEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinAssignWard
+  name: "Назначить защищаемого"
+  description: "Назначает игрока, которого защищает стенд. Он получает команды стенда."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 2
+    priority: 22
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/assassin_requiem.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: EntityTargetAction
+    event: !type:StandAssassinAssignWardEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinGiveItem
+  name: "Передать предмет"
+  description: "Приказывает стенду взять предмет и передать его защищаемому."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+    priority: 23
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/assassin_requiem.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: EntityTargetAction
+    event: !type:StandAssassinGiveItemEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinWardAttack
+  name: "Атаковать цель"
+  description: "Приказывает стенду атаковать выбранную цель. Владельца выбрать нельзя."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 2
+    priority: 24
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/assassin_requiem.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: EntityTargetAction
+    event: !type:StandAssassinWardAttackEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinHeal
+  name: "Лечение"
+  description: "Лечит владельца и восстанавливает здоровье и броню стенда."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 20
+    priority: 25
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/assassin_requiem.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandAssassinHealEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinStunPulse
+  name: "Оглушающий импульс"
+  description: "Оглушает всех рядом, кроме владельца и защищаемого."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 20
+    priority: 26
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/assassin_requiem.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandAssassinStunPulseEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinHide
+  name: "Скрыть стенд в носителе"
+  description: "Скрывает стенд в защищаемом. Стенд невидим, не сталкивается и продолжает защищать, пока не начнётся бой."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 3
+    priority: 27
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/assassin_requiem.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandAssassinHideEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionStandAssassinBarrage
+  name: "Серия атак"
+  description: "Быстрая серия из трёх ударов по 16 тупого урона. Доступна защищаемому, но не по владельцу."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 2
+    priority: 28
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/assassin_requiem.rsi
     layers:
     - state: icon
       map: ["enum.ActionVisuals.Icon"]
@@ -116,36 +363,4 @@
   - type: EntityTargetAction
     event: !type:StandAssassinBarrageEvent
 
-- type: entity
-  parent: BaseAction
-  id: ActionStandAssassinHeal
-  name: Restoration
-  description: Heals the master and the stand itself.
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Action
-    useDelay: 20
-  - type: Sprite
-    sprite: Mobs/Stands/assassin.rsi
-    layers:
-    - state: icon
-      map: ["enum.ActionVisuals.Icon"]
-  - type: InstantAction
-    event: !type:StandAssassinHealEvent
 
-- type: entity
-  parent: BaseAction
-  id: ActionStandAssassinCancelRequiem
-  name: Cancel Requiem
-  description: Pulls the arrow out of the stand and returns it to its normal form. Only the master can use it.
-  categories: [ HideSpawnMenu ]
-  components:
-  - type: Action
-    useDelay: 5
-  - type: Sprite
-    sprite: Mobs/Stands/assassin.rsi
-    layers:
-    - state: icon
-      map: ["enum.ActionVisuals.Icon"]
-  - type: InstantAction
-    event: !type:StandAssassinCancelRequiemEvent

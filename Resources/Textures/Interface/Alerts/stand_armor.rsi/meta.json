@@ -1,0 +1,26 @@
+{
+    "version": 1,
+    "license": "CC0-1.0",
+    "copyright": "Created for CyberLarp, inspired by classic iron chestplate durability icons",
+    "size": {
+        "x": 32,
+        "y": 32
+    },
+    "states": [
+        {
+            "name": "armor0"
+        },
+        {
+            "name": "armor1"
+        },
+        {
+            "name": "armor2"
+        },
+        {
+            "name": "armor3"
+        },
+        {
+            "name": "armor4"
+        }
+    ]
+}

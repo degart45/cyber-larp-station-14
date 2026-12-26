@@ -76,13 +76,20 @@ public sealed partial class StandOwnerComponent : Component
     public TimeSpan SavedZeroGEnd;
 
     /// <summary>
-    /// The player appointed by the Assassin requiem to control the stand until revoked.
+    /// The player protected and commanded by The assassin requiem.
     /// </summary>
-    public EntityUid? AssassinAuthorized;
+    [DataField]
+    public EntityUid? AssassinProtected;
+
+    /// <summary>
+    /// The stand cannot be used until this time after its armor breaks.
+    /// </summary>
+    [DataField]
+    public TimeSpan AssassinCooldownEnd;
 }
 
 /// <summary>
-/// Placed on a player appointed by the Assassin requiem. Grants access to the stand actions.
+/// Placed on a player protected by The assassin requiem. Grants the carrier commands.
 /// </summary>
 [RegisterComponent]
 public sealed partial class StandAppointedOwnerComponent : Component
@@ -231,22 +238,103 @@ public sealed partial class StandComponent : Component
     /// <summary>
     /// The current target was chosen by the stand AI, not by the owner.
     /// </summary>
+    [DataField]
     public bool AiTarget;
+
+    /// <summary>
+    /// The stand holds its position and does not follow or protect its owner.
+    /// </summary>
+    [DataField]
+    public bool HoldPosition;
 
     /// <summary>
     /// The current guard was raised by the stand AI, not by the owner.
     /// </summary>
+    [DataField]
     public bool AiAutoGuard;
 
     /// <summary>
     /// Time when the automatic guard is lowered.
     /// </summary>
+    [DataField]
     public TimeSpan AiGuardUntil;
 
     /// <summary>
     /// Next time the stand AI scans for nearby hostile mobs.
     /// </summary>
+    [DataField]
     public TimeSpan AiNextScan;
+
+    // The assassin / requiem state.
+    [DataField]
+    public EntityUid? OrderedTarget;
+
+    [DataField]
+    public EntityUid? ProtectedTarget;
+
+    [DataField]
+    public bool HiddenInWard;
+
+    [DataField]
+    public EntityUid? DeliveryItem;
+
+    [DataField]
+    public EntityUid? DeliveryRecipient;
+
+    [DataField]
+    public EntityUid? LastThreat;
+
+    [DataField]
+    public TimeSpan LastThreatEnd;
+
+    [DataField]
+    public TimeSpan RageEnd;
+
+    [DataField]
+    public float DamageResistance;
+
+    /// <summary>
+    /// Maximum armor points of the stand's iron chestplate. 0 means no armor.
+    /// </summary>
+    [DataField]
+    public float ArmorMax;
+
+    /// <summary>
+    /// Remaining armor points. Armor absorbs all damage before it breaks.
+    /// </summary>
+    [DataField]
+    public float Armor;
+
+    /// <summary>
+    /// The armor is broken and the stand is disabled until this time.
+    /// </summary>
+    [DataField]
+    public TimeSpan ArmorBrokenUntil;
+
+    /// <summary>
+    /// The mob prototype the requiem stand is currently morphed into.
+    /// </summary>
+    [DataField]
+    public string? MorphProto;
+
+    /// <summary>
+    /// The station player whose form and clothing the stand copied.
+    /// </summary>
+    [DataField]
+    public EntityUid? MorphSource;
+
+    [DataField]
+    public string? MorphName;
+
+    /// <summary>
+    /// Visual-only copy of a creature that imitates its race while the stand itself stays a stand.
+    /// </summary>
+    public EntityUid? MorphVisual;
+
+    /// <summary>
+    /// Phantom clothing copies worn by the morphed stand. Deleted when the form changes or the stand is destroyed.
+    /// </summary>
+    public List<EntityUid> PhantomClothing = new();
 }
 
 /// <summary>

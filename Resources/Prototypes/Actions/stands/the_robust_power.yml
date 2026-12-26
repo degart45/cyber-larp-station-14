@@ -9,6 +9,7 @@
   components:
   - type: Action
     useDelay: 5
+    priority: 10
   - type: Sprite
     sprite: Mobs/Stands/robust_power.rsi
     layers:
@@ -26,6 +27,7 @@
   components:
   - type: Action
     useDelay: 1
+    priority: 11
   - type: Sprite
     sprite: Mobs/Stands/robust_power.rsi
     layers:
@@ -46,6 +48,7 @@
   components:
   - type: Action
     useDelay: 1
+    priority: 12
   - type: Sprite
     sprite: Mobs/Stands/robust_power.rsi
     layers:
@@ -66,6 +69,7 @@
   components:
   - type: Action
     useDelay: 10
+    priority: 13
   - type: Sprite
     sprite: Mobs/Stands/robust_power.rsi
     layers:
@@ -86,6 +90,7 @@
   components:
   - type: Action
     useDelay: 2
+    priority: 14
   - type: Sprite
     sprite: Mobs/Stands/robust_power.rsi
     layers:
@@ -103,6 +108,7 @@
   components:
   - type: Action
     useDelay: 60
+    priority: 18
   - type: Sprite
     sprite: Mobs/Stands/robust_power.rsi
     layers:
@@ -120,6 +126,7 @@
   components:
   - type: Action
     useDelay: 1
+    priority: 15
   - type: Sprite
     sprite: Mobs/Stands/robust_power.rsi
     layers:
@@ -137,6 +144,7 @@
   components:
   - type: Action
     useDelay: 1
+    priority: 16
   - type: Sprite
     sprite: Mobs/Stands/robust_power.rsi
     layers:
@@ -154,6 +162,7 @@
   components:
   - type: Action
     useDelay: 1
+    priority: 17
   - type: Sprite
     sprite: Mobs/Stands/robust_power.rsi
     layers:
