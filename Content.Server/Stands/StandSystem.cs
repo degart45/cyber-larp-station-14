@@ -1,5 +1,6 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server.Atmos.EntitySystems;
 using Content.Server.Chat.Systems;
 using Content.Server.Drunk;
 using Content.Server.Jittering;
@@ -11,6 +12,7 @@ using Content.Server.Singularity.Components;
 using Content.Server.Stunnable;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
+using Content.Shared.Atmos;
 using Content.Shared.Atmos.Components;
 using Content.Shared.DoAfter;
 using Content.Shared.Eye;
@@ -24,6 +26,7 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Destructible;
 using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
 using Content.Shared.Maps;
@@ -160,6 +163,7 @@ public sealed partial class StandSystem : EntitySystem
         "ActionStandAssassinControl",
         "ActionStandAssassinMorph",
         "ActionStandAssassinAssignWard",
+        "ActionStandAssassinCancelWard",
         "ActionStandAssassinGiveItem",
         "ActionStandAssassinWardAttack",
         "ActionStandAssassinHeal",
@@ -461,6 +465,7 @@ public sealed partial class StandSystem : EntitySystem
                 "ActionStandAssassinControl",
                 "ActionStandAssassinMorph",
                 "ActionStandAssassinAssignWard",
+                "ActionStandAssassinCancelWard",
                 "ActionStandAssassinCancelRequiem",
             };
         }
@@ -717,6 +722,8 @@ public sealed partial class StandSystem : EntitySystem
             EnsureComp<StandEchoLocationComponent>(master);
         }
         GrantActions(stand, owner.Kind);
+        if (owner.Kind == StandKind.AssassinRequiem && owner.AssassinProtected is { } summonWard && !Deleted(summonWard))
+            GrantAssassinWardActions(stand);
         _popup.PopupEntity("The stand appears.", master, master);
         return stand;
     }

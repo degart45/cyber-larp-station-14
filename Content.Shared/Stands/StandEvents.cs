@@ -79,6 +79,8 @@ public sealed partial class StandAssassinMorphEvent : InstantActionEvent;
 
 public sealed partial class StandAssassinAssignWardEvent : EntityTargetActionEvent;
 
+public sealed partial class StandAssassinCancelWardEvent : InstantActionEvent;
+
 public sealed partial class StandAssassinGiveItemEvent : EntityTargetActionEvent;
 
 public sealed partial class StandAssassinWardAttackEvent : EntityTargetActionEvent;

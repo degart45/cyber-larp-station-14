@@ -236,6 +236,26 @@
 
 - type: entity
   parent: BaseAction
+  id: ActionStandAssassinCancelWard
+  name: "Отменить защищаемого"
+  description: "Снимает защиту со выбранного игрока и забирает у него команды стенда."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 2
+    priority: 29
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/assassin_requiem.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandAssassinCancelWardEvent
+
+- type: entity
+  parent: BaseAction
   id: ActionStandAssassinGiveItem
   name: "Передать предмет"
   description: "Приказывает стенду взять предмет и передать его защищаемому."
@@ -362,5 +382,3 @@
     range: 0
   - type: EntityTargetAction
     event: !type:StandAssassinBarrageEvent
-
-

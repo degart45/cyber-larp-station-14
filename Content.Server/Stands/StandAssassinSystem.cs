@@ -1,11 +1,13 @@
 using System.Linq;
 using System.Numerics;
+using Content.Server.Atmos.EntitySystems;
 using Content.Server.Lightning;
 using Content.Server.Stunnable;
 using Content.Shared.Actions;
 using Content.Shared.Actions.Components;
 using Content.Shared.Alert;
 using Content.Shared.Armor;
+using Content.Shared.Atmos;
 using Content.Shared.Body;
 using Content.Shared.Clothing;
 using Content.Shared.Clothing.Components;
@@ -15,12 +17,17 @@ using Content.Shared.Damage;
 using Content.Shared.Damage.Components;
 using Content.Shared.Damage.Prototypes;
 using Content.Shared.Damage.Systems;
+using Content.Shared.Destructible;
+using Content.Shared.Gravity;
 using Content.Shared.Hands.EntitySystems;
 using Content.Shared.Humanoid;
 using Content.Shared.IdentityManagement;
 using Content.Shared.Inventory;
 using Content.Shared.Inventory.Events;
+using Content.Shared.Interaction;
+using Content.Shared.Interaction.Events;
 using Content.Shared.Item;
+using Content.Shared.Maps;
 using Content.Shared.Mobs;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Mobs.Systems;
@@ -34,6 +41,7 @@ using Content.Shared.Stealth;
 using Content.Shared.Stealth.Components;
 using Content.Shared.Storage;
 using Content.Shared.UserInterface;
+using Content.Shared.Verbs;
 using Content.Shared.Weapons.Melee;
 using Robust.Server.Player;
 using Robust.Shared.Audio;
@@ -41,6 +49,7 @@ using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
 using Robust.Shared.GameObjects;
 using Robust.Shared.Map;
+using Robust.Shared.Map.Components;
 using Robust.Shared.Maths;
 using Robust.Shared.Physics;
 using Robust.Shared.Physics.Components;
@@ -109,6 +118,7 @@ public sealed partial class StandSystem
         SubscribeAssassinAction<StandAssassinCancelRequiemEvent>(HandleAssassinCancelRequiem);
         SubscribeAssassinAction<StandAssassinMorphEvent>(HandleAssassinMorph);
         SubscribeAssassinAction<StandAssassinAssignWardEvent>(HandleAssassinAssignWard);
+        SubscribeAssassinAction<StandAssassinCancelWardEvent>(HandleAssassinCancelWard);
         SubscribeAssassinAction<StandAssassinGiveItemEvent>(HandleAssassinGiveItem);
         SubscribeAssassinAction<StandAssassinWardAttackEvent>(HandleAssassinWardAttack);
         SubscribeAssassinAction<StandAssassinHealEvent>(HandleAssassinHeal);
@@ -454,6 +464,31 @@ public sealed partial class StandSystem
         SetAssassinWard(master, owner, stand, comp, target);
     }
 
+    private void HandleAssassinCancelWard(EntityUid performer, StandAssassinCancelWardEvent args)
+    {
+        if (!TryResolve(performer, out var stand, out var master, out var owner, out var comp) || comp == null || owner == null)
+            return;
+
+        if (!IsRequiem(comp))
+            return;
+
+        if (!IsAssassinMasterActor(performer, stand, master, comp))
+        {
+            _popup.PopupEntity("Only the master can remove the protected target.", performer, performer);
+            return;
+        }
+
+        if (owner.AssassinProtected == null)
+        {
+            _popup.PopupEntity("There is no protected target.", performer, performer);
+            return;
+        }
+
+        args.Handled = true;
+        RevokeAssassinWard(master, owner, stand, comp);
+        _popup.PopupEntity("The protected target is removed.", master, master);
+    }
+
     private void SetAssassinWard(EntityUid master, StandOwnerComponent owner, EntityUid stand, StandComponent comp, EntityUid target)
     {
         if (owner.AssassinProtected is { } old && old != target)
@@ -476,8 +511,13 @@ public sealed partial class StandSystem
         {
             var appointed = EnsureComp<StandAppointedOwnerComponent>(target);
             appointed.Master = master;
-            GrantAssassinWardActions(target);
         }
+
+        // The ward, the requiem owner and the requiem stand all get the ward commands.
+        GrantAssassinWardActions(target);
+        GrantAssassinWardActions(master);
+        if (!Deleted(stand) && stand != master)
+            GrantAssassinWardActions(stand);
 
         _popup.PopupEntity($"{MetaData(target).EntityName} is now protected by the stand.", master, master);
         if (target != master)
@@ -504,7 +544,16 @@ public sealed partial class StandSystem
                 comp.OrderedTarget = null;
         }
 
+        // The requiem owner and the requiem stand lose only the ward commands.
+        RemoveAssassinWardCommands(master);
+        var masterStand = stand ?? (owner.Stand is { } ownerStand && !Deleted(ownerStand) ? ownerStand : null);
+        if (masterStand is { } ms && ms != master)
+            RemoveAssassinWardCommands(ms);
+
         if (Deleted(old))
+            return;
+
+        if (old == master)
             return;
 
         if (TryComp<StandAppointedOwnerComponent>(old, out var appointed) && appointed.Master == master)
@@ -514,21 +563,55 @@ public sealed partial class StandSystem
         }
     }
 
+    private static readonly string[] AssassinWardActionIds =
+    {
+        "ActionStandSummon",
+        "ActionStandAssassinHold",
+        "ActionStandAssassinOrder",
+        "ActionStandAssassinGiveItem",
+        "ActionStandAssassinWardAttack",
+        "ActionStandAssassinHeal",
+        "ActionStandAssassinStunPulse",
+        "ActionStandAssassinHide",
+        "ActionStandAssassinBarrage",
+        "ActionStandAssassinCancelOrder",
+    };
+
+    private static readonly string[] AssassinWardCommandIds =
+    {
+        "ActionStandAssassinHold",
+        "ActionStandAssassinOrder",
+        "ActionStandAssassinGiveItem",
+        "ActionStandAssassinWardAttack",
+        "ActionStandAssassinHeal",
+        "ActionStandAssassinStunPulse",
+        "ActionStandAssassinHide",
+        "ActionStandAssassinBarrage",
+        "ActionStandAssassinCancelOrder",
+    };
+
+    private void RemoveAssassinWardCommands(EntityUid target)
+    {
+        if (Deleted(target) || !TryComp<ActionsComponent>(target, out var actions))
+            return;
+
+        foreach (var actionUid in actions.Actions.ToArray())
+        {
+            if (Deleted(actionUid))
+                continue;
+
+            var proto = MetaData(actionUid).EntityPrototype?.ID;
+            if (proto == null || !AssassinWardCommandIds.Contains(proto))
+                continue;
+
+            _actions.RemoveAction(target, actionUid);
+            QueueDel(actionUid);
+        }
+    }
+
     private void GrantAssassinWardActions(EntityUid target)
     {
-        var ids = new[]
-        {
-            "ActionStandSummon",
-            "ActionStandAssassinHold",
-            "ActionStandAssassinOrder",
-            "ActionStandAssassinGiveItem",
-            "ActionStandAssassinWardAttack",
-            "ActionStandAssassinHeal",
-            "ActionStandAssassinStunPulse",
-            "ActionStandAssassinHide",
-            "ActionStandAssassinBarrage",
-            "ActionStandAssassinCancelOrder",
-        };
+        var ids = AssassinWardActionIds;
 
         var existing = new HashSet<string>();
         if (TryComp<ActionsComponent>(target, out var actionsComp))
@@ -849,11 +932,15 @@ public sealed partial class StandSystem
         owner.Awakened = false;
         owner.Stand = newStand;
 
+        // Cancelling Requiem ends control: the mind returns to the body.
         if (comp.Controlled && comp.ControllerMind is { } mindId)
         {
-            newComp.Controlled = true;
-            newComp.ControllerMind = mindId;
-            _mind.TransferTo(mindId, newStand, ghostCheckOverride: true);
+            comp.Controlled = false;
+            comp.ControllerMind = null;
+            newComp.Controlled = false;
+            newComp.ControllerMind = null;
+            if (!Deleted(master))
+                _mind.TransferTo(mindId, master, ghostCheckOverride: true);
         }
 
         if (!Deleted(stand))
