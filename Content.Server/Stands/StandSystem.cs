@@ -171,6 +171,14 @@ public sealed partial class StandSystem : EntitySystem
         "ActionStandAssassinHide",
         "ActionStandAssassinBarrage",
         "ActionStandAssassinCancelRequiem",
+        "ActionSwarmAwaken",
+        "ActionSwarmAbsorb",
+        "ActionSwarmSacrifice",
+        "ActionSwarmInjectSpore",
+        "ActionSwarmCommandRegroup",
+        "ActionSwarmCommandAttack",
+        "ActionSwarmCommandGuard",
+        "ActionSwarmCommandVent",
     };
 
     private readonly List<RadioSilenceZone> _radioSilence = new();
@@ -442,7 +450,22 @@ public sealed partial class StandSystem : EntitySystem
             "ActionStandBlock",
         };
 
-        if (kind == StandKind.Assassin)
+        if (kind == StandKind.XenoSwarm)
+        {
+            // The Heart of the Swarm is controlled directly: its mind always lives in the stand.
+            ids = new List<string>
+            {
+                "ActionSwarmAwaken",
+                "ActionSwarmAbsorb",
+                "ActionSwarmSacrifice",
+                "ActionSwarmInjectSpore",
+                "ActionSwarmCommandRegroup",
+                "ActionSwarmCommandAttack",
+                "ActionSwarmCommandGuard",
+                "ActionSwarmCommandVent",
+            };
+        }
+        else if (kind == StandKind.Assassin)
         {
             ids = new List<string>
             {
@@ -691,6 +714,7 @@ public sealed partial class StandSystem : EntitySystem
             StandKind.RobustPowerRequiem => RobustPowerRequiemProto,
             StandKind.Assassin => AssassinProto,
             StandKind.AssassinRequiem => AssassinRequiemProto,
+            StandKind.XenoSwarm => "MobHeartOfTheSwarm",
             _ => "MobStandRobustPower",
         };
 
@@ -726,6 +750,45 @@ public sealed partial class StandSystem : EntitySystem
             GrantAssassinWardActions(stand);
         _popup.PopupEntity("The stand appears.", master, master);
         return stand;
+    }
+
+    /// <summary>
+    /// Gives the player a stand of the given kind and summons it next to them.
+    /// The xeno heart uses this to make the Heart of the Swarm a regular stand.
+    /// </summary>
+    public EntityUid? GrantStand(EntityUid master, StandKind kind)
+    {
+        if (Deleted(master) || HasComp<StandOwnerComponent>(master))
+            return null;
+
+        var owner = EnsureComp<StandOwnerComponent>(master);
+        owner.Kind = kind;
+        owner.Awakened = false;
+        owner.ForeverLost = false;
+        owner.Stand = null;
+        GrantActions(master, kind);
+        return SpawnStand(master, owner);
+    }
+
+    /// <summary>
+    /// Moves the master's mind into their stand without the usual health checks.
+    /// Used when the xeno heart awakens.
+    /// </summary>
+    public bool TakeControlOfStand(EntityUid master)
+    {
+        if (!TryResolve(master, out var stand, out _, out _, out var comp) || comp == null || Deleted(stand))
+            return false;
+
+        if (comp.Controlled)
+            return true;
+
+        if (!TryComp<MindContainerComponent>(master, out var mindContainer) || mindContainer.Mind is not { } mindId)
+            return false;
+
+        comp.Controlled = true;
+        comp.ControllerMind = mindId;
+        _mind.TransferTo(mindId, stand, ghostCheckOverride: true);
+        return true;
     }
 
     private void HandleControl(EntityUid performer, StandControlEvent args)
@@ -1590,6 +1653,10 @@ public sealed partial class StandSystem : EntitySystem
 
     private void OnBeforeStandDamage(EntityUid uid, StandComponent comp, ref BeforeDamageChangedEvent args)
     {
+        // The Heart of the Swarm takes damage itself instead of its master.
+        if (comp.Kind == StandKind.XenoSwarm)
+            return;
+
         if (comp.Kind == StandKind.AssassinRequiem)
         {
             HandleAssassinArmorDamage(uid, comp, ref args);
@@ -1622,6 +1689,10 @@ public sealed partial class StandSystem : EntitySystem
     private void OnStandDamage(EntityUid uid, StandComponent comp, DamageChangedEvent args)
     {
         if (comp.Kind == StandKind.PatchToHeaven)
+            return;
+
+        // The swarm collapse on death is handled by SwarmTransmutationSystem.
+        if (comp.Kind == StandKind.XenoSwarm)
             return;
 
         if (comp.Kind == StandKind.AssassinRequiem)
@@ -1901,10 +1972,19 @@ public sealed partial class StandSystem : EntitySystem
                         // The master is gone.
             if (Deleted(comp.Master) || !TryComp<StandOwnerComponent>(comp.Master, out var owner))
             {
-                RemoveStandActions(uid);
-                Cleanup(comp, uid);
-                QueueDel(uid);
-                continue;
+                // The Heart of the Swarm outlives its original body: anchor it to itself.
+                if (comp.Kind == StandKind.XenoSwarm && !Deleted(uid))
+                {
+                    comp.Master = uid;
+                    owner = null;
+                }
+                else
+                {
+                    RemoveStandActions(uid);
+                    Cleanup(comp, uid);
+                    QueueDel(uid);
+                    continue;
+                }
             }
 
             // An exhausted stand stays inert until recalled.
@@ -1977,7 +2057,8 @@ public sealed partial class StandSystem : EntitySystem
                 if (masterPos.MapId == standPos.MapId &&
                     (masterPos.Position - standPos.Position).Length() > comp.MaxRange)
                 {
-                    DespawnStand(uid, comp, owner, false);
+                    if (owner != null)
+                        DespawnStand(uid, comp, owner, false);
                     continue;
                 }
             }
@@ -2130,6 +2211,18 @@ public sealed partial class StandSystem : EntitySystem
     {
         if (Deleted(master))
             return;
+
+        if (owner.Kind == StandKind.XenoSwarm)
+        {
+            // The original body is only a xeno ally. The swarm lives as long as its Heart does.
+            if (owner.Stand is { } swarmStand && !Deleted(swarmStand) && TryComp<StandComponent>(swarmStand, out var swarmComp))
+                swarmComp.Master = swarmStand;
+
+            owner.Stand = null;
+            RemoveStandActions(master);
+            RemComp<StandOwnerComponent>(master);
+            return;
+        }
 
         if (owner.Kind == StandKind.FalledFromHeaven)
         {

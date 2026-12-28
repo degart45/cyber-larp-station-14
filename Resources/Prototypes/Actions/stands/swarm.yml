@@ -1,0 +1,173 @@
+# Heart of the Swarm actions
+
+- type: entity
+  parent: BaseAction
+  id: ActionSwarmAwaken
+  name: "Пробуждение улья"
+  description: "Превращает предмет, пол или стену в ксеноморфа роя. Тратит биомассу."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+    priority: 10
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/heart_of_the_swarm.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: WorldTargetAction
+    event: !type:SwarmAwakenEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionSwarmAbsorb
+  name: "Поглотить биомассу"
+  description: "Поглощает труп, еду или мусор рядом с Сердцем и восстанавливает биомассу."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+    priority: 11
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/heart_of_the_swarm.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: EntityTargetAction
+    event: !type:SwarmAbsorbEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionSwarmSacrifice
+  name: "Жертвенное слияние"
+  description: "Поглощает союзного ксеноса рядом, восстанавливая 45 HP и останавливая кровотечения."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 8
+    priority: 12
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/heart_of_the_swarm.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:SwarmSacrificeEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionSwarmInjectSpore
+  name: "Внедрить спору"
+  description: "Захватывает разум цели ксено-вирусом."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 6
+    priority: 13
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/heart_of_the_swarm.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: EntityTargetAction
+    event: !type:SwarmInjectSporeEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionSwarmCommandRegroup
+  name: "Стянуться к Сердцу"
+  description: "Все миньоны бегут к Сердцу и прикрывают его."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 2
+    priority: 20
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/heart_of_the_swarm.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:SwarmCommandRegroupEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionSwarmCommandAttack
+  name: "Разорвать цель"
+  description: "Все миньоны в радиусе 15 тайлов фокусируют атаки на выбранной цели."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 2
+    priority: 21
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/heart_of_the_swarm.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: TargetAction
+    checkCanAccess: false
+    range: 0
+  - type: EntityTargetAction
+    event: !type:SwarmCommandAttackEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionSwarmCommandGuard
+  name: "Охрана территории"
+  description: "Миньоны патрулируют текущую точку и атакуют всех, кто не из фракции Xeno."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 2
+    priority: 22
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/heart_of_the_swarm.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:SwarmCommandGuardEvent
+
+- type: entity
+  parent: BaseAction
+  id: ActionSwarmCommandVent
+  name: "Охота по вентиляции"
+  description: "Мелкие касты (Паразит, Бегун, Сталкер) уходят в ближайшие вентиляции и рассредоточиваются по станции."
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 5
+    priority: 23
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/heart_of_the_swarm.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:SwarmCommandVentEvent

@@ -181,7 +181,7 @@ public sealed class StationOsUiState : BoundUserInterfaceState
     public string Theme = "classic";
     public bool FingerprintBound;
     public int BoundPdaCount;
-    public int ActivityPoints;
+    public int Money;
     public string Clock = string.Empty;
     public int MySs15Rounds;
     public int MyMinesweeperBest;

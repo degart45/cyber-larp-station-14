@@ -93,6 +93,7 @@
     spawned:
     - id: FoodMeatXeno
       amount: 5
+    - id: ItemXenoHeart
   - type: GhostRole
     allowMovement: true
     allowSpeech: true

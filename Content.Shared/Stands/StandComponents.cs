@@ -11,7 +11,8 @@ public enum StandKind : byte
     HoloparasiteAwakened,
     RobustPowerRequiem,
     Assassin,
-    AssassinRequiem
+    AssassinRequiem,
+    XenoSwarm
 }
 
 /// <summary>

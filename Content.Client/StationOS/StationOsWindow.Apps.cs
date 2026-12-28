@@ -26,7 +26,7 @@ public sealed partial class StationOsWindow
             _steamTab = "library";
             RedrawDeferred();
         }));
-        top.AddChild(MakeLabel($"Очки активности: {state.ActivityPoints}", null, false));
+        top.AddChild(MakeLabel($"Деньги: {state.Money} $", null, false));
         root.AddChild(top);
 
         var scroll = new ScrollContainer
@@ -46,7 +46,7 @@ public sealed partial class StationOsWindow
                 AddWrappedText(card, game.Description, 100);
 
                 var row = HBox(6);
-                var priceText = game.Price <= 0 ? "Бесплатно" : $"{game.Price} очков активности";
+                var priceText = game.Price <= 0 ? "Бесплатно" : $"{game.Price} $";
                 row.AddChild(MakeLabel(priceText, null, false));
 
                 if (game.Owned)
@@ -153,7 +153,7 @@ public sealed partial class StationOsWindow
         var top = HBox(6);
         top.AddChild(MakeButton("← Рабочий стол", () => OpenApp("desktop")));
         top.AddChild(MakeLabel("Маркетплейс — доставка дронами из космоса", Color.FromHex("#9fd3ff"), false));
-        top.AddChild(MakeLabel($"Очки активности: {state.ActivityPoints}", Color.FromHex("#ffe98a"), false));
+        top.AddChild(MakeLabel($"Деньги: {state.Money} $", Color.FromHex("#ffe98a"), false));
         top.AddChild(MakeLabel(
             string.IsNullOrEmpty(state.IdCardName) ? "Вставьте ID-карту" : $"ID доступа: {state.IdCardName}",
             string.IsNullOrEmpty(state.IdCardName) ? Color.FromHex("#ff9a8a") : Color.FromHex("#9be89b"),
@@ -185,7 +185,7 @@ public sealed partial class StationOsWindow
             AddWrappedText(card, item.Description, 100);
 
             var row = HBox(6);
-            row.AddChild(MakeLabel($"{item.Price} очков активности", null, false));
+            row.AddChild(MakeLabel($"{item.Price} $", null, false));
             row.AddChild(MakeButton($"Купить и заказать доставку", () => Send(StationOsAction.BuyMarketItem, item.Id), !state.HasIdCard));
             card.AddChild(row);
             list.AddChild(card);

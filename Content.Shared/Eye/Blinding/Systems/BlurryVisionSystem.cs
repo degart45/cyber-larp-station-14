@@ -46,6 +46,20 @@ public sealed partial class BlurryVisionSystem : EntitySystem
         Dirty(ent, blurry);
     }
 
+    /// <summary>
+    /// Directly sets blurry vision, for example from a status effect or a hit.
+    /// </summary>
+    public void SetBlur(EntityUid uid, float magnitude, float correctionPower = BlurryVisionComponent.DefaultCorrectionPower)
+    {
+        if (Deleted(uid) || magnitude <= 0f)
+            return;
+
+        var blurry = EnsureComp<BlurryVisionComponent>(uid);
+        blurry.Magnitude = Math.Clamp(magnitude, 0f, BlurryVisionComponent.MaxMagnitude);
+        blurry.CorrectionPower = correctionPower;
+        Dirty(uid, blurry);
+    }
+
     private void OnGlassesEquipped(Entity<VisionCorrectionComponent> glasses, ref GotEquippedEvent args)
     {
         UpdateBlurMagnitude(args.EquipTarget);

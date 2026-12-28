@@ -18,6 +18,7 @@ health-analyzer-window-damage-type-text = { $damageType }: { $amount }
 
 health-analyzer-window-entity-unrevivable-text = [color=yellow]Обнаружено уникальное строение тела! Пациент не может быть реанимирован стандартными средствами![/color]
 health-analyzer-window-entity-bleeding-text = [color=red]У пациента открытые раны![/color]
+health-analyzer-window-entity-xeno-virus-text = [color=red]ВНИМАНИЕ: Обнаружена чужеродная био-сигнатура (Ксено-вирус — Стадия { $stage })[/color]
 
 health-analyzer-window-scan-mode-text = Режим сканирования:
 health-analyzer-window-scan-mode-active = АКТИВЕН

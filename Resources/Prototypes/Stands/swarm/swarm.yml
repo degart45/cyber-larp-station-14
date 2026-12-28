@@ -1,0 +1,223 @@
+- type: entity
+  parent: MobStandBase
+  id: MobHeartOfTheSwarm
+  name: Сердце роя
+  description: Автономный голопаразит-улей. Парит в невесомости, превращает материю в ксеноморфов и подчиняет экипаж рою.
+  categories: [ Stands ]
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    noRot: true
+    sprite: Mobs/Stands/heart_of_the_swarm.rsi
+    layers:
+    - state: base
+      map: ["enum.DamageStateVisualLayers.Base"]
+  - type: PointLight
+    radius: 4
+    energy: 2.5
+    color: "#7dff4a"
+    castShadows: false
+  - type: MovementSpeedModifier
+    baseWalkSpeed: 6
+    baseSprintSpeed: 9
+  - type: FloatingVisuals
+  - type: Physics
+    bodyType: KinematicController
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.35
+        density: 50
+        hard: false
+        mask: []
+        layer: []
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      150: Critical
+      250: Dead
+  - type: MeleeWeapon
+    hidden: false
+    altDisarm: false
+    animation: WeaponArcFist
+    attackRate: 1.5
+    autoAttack: true
+    soundHit:
+      collection: Punch
+    damage:
+      types:
+        Blunt: 18
+  - type: NpcFactionMember
+    factions:
+    - Xeno
+  - type: Stand
+    kind: XenoSwarm
+    maxRange: 0
+    viewRange: 14
+    moveSpeed: 9
+    meleeDamage: 18
+    meleeCooldown: 0.7
+    meleeDamageType: Blunt
+  - type: HeartOfTheSwarm
+
+- type: entity
+  parent: FoodMeatBase
+  id: ItemXenoHeart
+  name: Сердце ксеноса
+  description: Пульсирующий орган ксеноморфа. Съевший его пробуждает Сердце роя.
+  categories: [ Stands ]
+  components:
+  - type: Sprite
+    sprite: Objects/Consumable/Food/xeno_heart.rsi
+    state: xeno_heart
+  - type: Solution
+    solution:
+      reagents:
+      - ReagentId: Nutriment
+        Quantity: 10
+  - type: XenoHeart
+
+- type: entity
+  parent: BaseStructure
+  id: XenoWeeds
+  name: ксено-слизь
+  description: Живая слизь улья. На ней ксеноморфы восстанавливаются, а заражённые роем — регенерируют.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Sprite
+    sprite: Structures/Specific/xeno_weeds.rsi
+    state: weeds
+  - type: XenoWeeds
+
+- type: entity
+  parent: MobXeno
+  id: MobXenoParasite
+  name: лицехват
+  description: Мелкий паразит роя. Прыгает на цель и вводит ксено-вирус.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Aliens/Xenos/rouny.rsi
+    offset: 0,0.4
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: running
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      30: Dead
+  - type: MovementSpeedModifier
+    baseSprintSpeed: 5.5
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 4
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.25
+        density: 150
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+
+- type: entity
+  parent: MobXeno
+  id: MobXenoLurker
+  name: сталкер
+  description: Скрытный охотник роя с мощным ударом.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Aliens/Xenos/runner.rsi
+    offset: 0,0.6
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: running
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      70: Dead
+  - type: MovementSpeedModifier
+    baseSprintSpeed: 5.5
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 12
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.35
+        density: 300
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+
+- type: entity
+  parent: MobXeno
+  id: MobXenoDefender
+  name: защитник
+  description: Тяжёлый ксенос роя с крепким панцирем.
+  components:
+  - type: Sprite
+    drawdepth: Mobs
+    sprite: Mobs/Aliens/Xenos/praetorian.rsi
+    offset: 0,0.4
+    layers:
+    - map: ["enum.DamageStateVisualLayers.Base"]
+      state: running
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      140: Dead
+  - type: MovementSpeedModifier
+    baseSprintSpeed: 3.5
+  - type: MeleeWeapon
+    damage:
+      types:
+        Slash: 8
+  - type: Fixtures
+    fixtures:
+      fix1:
+        shape: !type:PhysShapeCircle
+          radius: 0.45
+        density: 900
+        mask:
+        - MobMask
+        layer:
+        - MobLayer
+
+- type: entity
+  parent: BaseStructure
+  id: StructureXenoHiveNode
+  name: матка-кокон
+  description: Неподвижная структура роя. Лечит Сердце роя, растит слизь и спавнит паразитов.
+  categories: [ Stands ]
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: Structures/Specific/xeno_building.rsi
+    state: recoverytower
+  - type: PointLight
+    radius: 3
+    energy: 2
+    color: "#7dff4a"
+    castShadows: false
+  - type: Damageable
+  - type: Injurable
+    damageContainer: Biological
+  - type: MobState
+  - type: MobThresholds
+    thresholds:
+      0: Alive
+      120: Dead
+  - type: SwarmHiveNode

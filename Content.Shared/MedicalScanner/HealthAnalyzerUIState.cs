@@ -14,10 +14,11 @@ public sealed class HealthAnalyzerUiState : BoundUserInterfaceState
     public bool ScanMode;
     public bool Bleeding;
     public bool Unrevivable;
+    public int XenoVirusStage;
 
     public HealthAnalyzerUiState() {}
 
-    public HealthAnalyzerUiState(NetEntity? targetEntity, float temperature, float bloodLevel, bool scanMode, bool bleeding, bool unrevivable)
+    public HealthAnalyzerUiState(NetEntity? targetEntity, float temperature, float bloodLevel, bool scanMode, bool bleeding, bool unrevivable, int xenoVirusStage = 0)
     {
         TargetEntity = targetEntity;
         Temperature = temperature;
@@ -25,5 +26,6 @@ public sealed class HealthAnalyzerUiState : BoundUserInterfaceState
         ScanMode = scanMode;
         Bleeding = bleeding;
         Unrevivable = unrevivable;
+        XenoVirusStage = xenoVirusStage;
     }
 }

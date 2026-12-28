@@ -114,7 +114,7 @@ public sealed partial class StationOsWindow : PdaWindow
         sb.Append((int) state.Stage).Append('|').Append(state.IsPda).Append('|').Append(state.DeviceName).Append('|')
             .Append(state.Notice).Append('|').Append(state.MyId).Append('|').Append(state.Nickname).Append('|')
             .Append(state.Theme).Append('|').Append(state.FingerprintBound).Append('|').Append(state.BoundPdaCount)
-            .Append('|').Append(state.ActivityPoints).Append('|')
+            .Append('|').Append(state.Money).Append('|')
             .Append(state.Clock).Append('|').Append(state.MySs15Rounds).Append('|').Append(state.MyMinesweeperBest)
             .Append('|').Append(state.MyClickerBest).Append('|');
         sb.Append(state.Ss15.Running).Append('|').Append(state.Ss15.Rounds).Append('|').Append(state.Ss15.Log).Append('|');
@@ -175,7 +175,7 @@ public sealed partial class StationOsWindow : PdaWindow
         ClockLabel.Text = state.Clock;
         DeviceLabel.Text = state.DeviceName;
         UserLabel.Text = string.IsNullOrEmpty(state.Nickname) ? "—" : state.Nickname;
-        PointsLabel.Text = $"Очки активности: {state.ActivityPoints}";
+        PointsLabel.Text = $"Деньги: {state.Money} $";
         NoticeLabel.Text = state.Notice;
         LogoutButton.Visible = state.Stage == StationOsStage.Desktop;
         FooterDeviceLabel.Text = state.DeviceName;

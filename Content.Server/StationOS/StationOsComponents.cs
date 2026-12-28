@@ -65,6 +65,17 @@ public sealed partial class StationOsAiCarComponent : Component
 }
 
 /// <summary>
+/// An ATM that accepts cash. The inserted money is credited to the StationOS account
+/// after the player says "перевести".
+/// </summary>
+[RegisterComponent]
+public sealed partial class StationOsAtmComponent : Component
+{
+    [ViewVariables]
+    public Dictionary<NetUserId, int> Pending = new();
+}
+
+/// <summary>
 /// A marketplace delivery drone that flies from space to the order target.
 /// Runtime only.
 /// </summary>

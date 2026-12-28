@@ -1,0 +1,11 @@
+- type: polymorph
+  id: XenoHeartDrone
+  configuration:
+    entity: MobXenoDrone
+    forced: true
+    inventory: Drop
+    transferName: true
+    transferDamage: false
+    revertOnCrit: false
+    revertOnDeath: false
+    revertOnDelete: false

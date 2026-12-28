@@ -1,0 +1,14 @@
+- type: entity
+  parent: BaseObjective
+  id: XenoSwarmProtectObjective
+  name: "Защищать Сердце роя"
+  description: "Вы часть Улья. Защищайте Сердце роя и помогайте рою захватывать станцию."
+  components:
+  - type: Objective
+    difficulty: 1.5
+    issuer: XenoSwarm
+    unique: false
+    icon:
+      sprite: Mobs/Stands/heart_of_the_swarm.rsi
+      state: icon
+  - type: SwarmHeartCondition

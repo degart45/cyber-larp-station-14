@@ -65,6 +65,7 @@ public sealed partial class StationOsSystem : EntitySystem
 
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
         InitializeMarket();
+        InitializeAtm();
     }
 
     public override void Update(float frameTime)
@@ -327,8 +328,6 @@ public sealed partial class StationOsSystem : EntitySystem
                     : string.Empty;
 
                 _net.SendRoundChat(account.Nickname, job, isPda ? "[КПК]" : "[ПК]", text);
-                account.ActivityPoints += 1;
-                _net.Save();
                 break;
             }
             case StationOsAction.SendDirect:
@@ -572,7 +571,7 @@ public sealed partial class StationOsSystem : EntitySystem
         state.Theme = account.Theme;
         state.FingerprintBound = account.BiometricHash != null;
         state.BoundPdaCount = CountBoundPdas(userId);
-        state.ActivityPoints = account.ActivityPoints;
+        state.Money = account.Money;
         state.Store = _net.GetStore(account);
         state.Library = new List<string>(account.OwnedGames);
         state.OnlineUsers = BuildOnlineUsers();

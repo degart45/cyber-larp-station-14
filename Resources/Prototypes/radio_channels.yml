@@ -113,3 +113,12 @@
   color: "#ff2222"
   # long range since I don't wanna make a special xenoborg telecomm server
   longRange: true
+
+- type: radioChannel
+  id: XenoHive
+  name: chat-radio-xenohive
+  keycode: 'ъ'
+  frequency: 200.4
+  color: "#7dff4a"
+  # long range: the swarm mind is not limited by station telecomms
+  longRange: true

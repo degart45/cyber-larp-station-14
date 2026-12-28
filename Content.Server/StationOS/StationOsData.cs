@@ -19,7 +19,7 @@ public sealed class StationOsAccount
     public string? BiometricHash { get; set; }
     public string Theme { get; set; } = "classic";
     public List<string> OwnedGames { get; set; } = new();
-    public int ActivityPoints { get; set; }
+    public int Money { get; set; }
     public int Ss15Rounds { get; set; }
     public int MinesweeperBest { get; set; }
     public int ClickerBest { get; set; }

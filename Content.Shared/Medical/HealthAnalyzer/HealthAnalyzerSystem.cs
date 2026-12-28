@@ -9,6 +9,7 @@ using Content.Shared.Interaction.Events;
 using Content.Shared.MedicalScanner;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Popups;
+using Content.Shared.Stands;
 using Content.Shared.Traits.Assorted;
 using Robust.Shared.Audio.Systems;
 using Robust.Shared.Containers;
@@ -188,6 +189,10 @@ public abstract partial class HealthAnalyzerSystem : EntitySystem
         var bloodAmount = float.NaN;
         var bleeding = false;
         var unrevivable = false;
+        var xenoVirusStage = 0;
+
+        if (TryComp<XenoVirusComponent>(entity, out var xenoVirus))
+            xenoVirusStage = (int) xenoVirus.Stage;
 
         if (_bloodstreamQuery.TryComp(entity, out var bloodstream) &&
             _solutionContainer.ResolveSolution(entity, bloodstream.BloodSolutionName, ref bloodstream.BloodSolution, out _))
@@ -205,7 +210,8 @@ public abstract partial class HealthAnalyzerSystem : EntitySystem
             bloodAmount,
             scanMode,
             bleeding,
-            unrevivable
+            unrevivable,
+            xenoVirusStage
         );
     }
 

@@ -319,13 +319,13 @@ public sealed partial class StationNetSystem : EntitySystem
             return false;
         }
 
-        if (account.ActivityPoints < game.Price)
+        if (account.Money < game.Price)
         {
-            error = $"Недостаточно очков активности. Нужно {game.Price}, есть {account.ActivityPoints}.";
+            error = $"Недостаточно денег. Нужно {game.Price}, есть {account.Money}.";
             return false;
         }
 
-        account.ActivityPoints -= game.Price;
+        account.Money -= game.Price;
         account.OwnedGames.Add(gameId);
         Save();
         error = game.Price == 0 ? "Игра добавлена в библиотеку." : "Покупка совершена.";
@@ -336,9 +336,9 @@ public sealed partial class StationNetSystem : EntitySystem
 
     #region Round chat and direct messages
 
-    public void AddActivityPoints(StationOsAccount account, int points)
+    public void AddMoney(StationOsAccount account, int amount)
     {
-        account.ActivityPoints += points;
+        account.Money += amount;
         Save();
     }
 
@@ -413,7 +413,6 @@ public sealed partial class StationNetSystem : EntitySystem
         if (_db.DirectMessages.Count > 1000)
             _db.DirectMessages.RemoveAt(0);
 
-        fromAccount.ActivityPoints += 1;
         Save();
         return true;
     }
@@ -490,7 +489,6 @@ public sealed partial class StationNetSystem : EntitySystem
             Time = DateTime.Now.ToString("dd.MM HH:mm")
         });
 
-        account.ActivityPoints += 2;
         Save();
         return true;
     }
@@ -525,7 +523,6 @@ public sealed partial class StationNetSystem : EntitySystem
             Time = DateTime.Now.ToString("dd.MM HH:mm")
         });
 
-        account.ActivityPoints += 1;
         Save();
         return true;
     }

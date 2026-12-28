@@ -1,0 +1,18 @@
+- type: entity
+  parent: BaseMachine
+  id: StationOsAtm
+  name: банкомат
+  description: Банкомат Robust#OS. Вставьте наличные и скажите «перевести», чтобы зачислить их на счёт.
+  components:
+  - type: Transform
+    anchored: true
+  - type: Sprite
+    sprite: Structures/Machines/computers.rsi
+    layers:
+    - state: generic
+  - type: PointLight
+    color: "#66e0ff"
+    radius: 2
+    energy: 1.5
+    castShadows: false
+  - type: StationOsAtm

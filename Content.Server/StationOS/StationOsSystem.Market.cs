@@ -14,7 +14,7 @@ using Robust.Shared.Player;
 namespace Content.Server.StationOS;
 
 /// <summary>
-/// Robust#OS marketplace: orders are paid with activity points, bound to the buyer ID card name
+/// Robust#OS marketplace: orders are paid with money, bound to the buyer ID card name
 /// and delivered from space by a drone. The parcel opens only for that ID card name.
 /// </summary>
 public sealed partial class StationOsSystem
@@ -111,13 +111,13 @@ public sealed partial class StationOsSystem
         }
 
         var account = _net.GetOrCreateAccount(session.UserId);
-        if (account.ActivityPoints < entry.Price)
+        if (account.Money < entry.Price)
         {
-            SetNotice(term, isPda, $"Недостаточно очков активности. Нужно {entry.Price}, есть {account.ActivityPoints}.");
+            SetNotice(term, isPda, $"Недостаточно денег. Нужно {entry.Price}, есть {account.Money}.");
             return;
         }
 
-        account.ActivityPoints -= entry.Price;
+        account.Money -= entry.Price;
         _net.Save();
 
         var target = !Deleted(actor) ? actor : term;
