@@ -96,7 +96,7 @@
         - id: NotekeeperCartridge
         - id: NanoTaskCartridge
         - id: NewsReaderCartridge
-        - id: StationOsCartridge
+        - id: RobustOsCartridge
   - type: ActivatableUI
     key: enum.PdaUiKey.Key
     singleUser: true
@@ -112,8 +112,8 @@
         type: InstrumentBoundUserInterface
       enum.HealthAnalyzerUiKey.Key:
         type: HealthAnalyzerBoundUserInterface
-      enum.StationOsUiKey.Key:
-        type: StationOsBoundUserInterface
+      enum.RobustOsUiKey.Key:
+        type: RobustOsBoundUserInterface
   - type: RemoteStore # PDAs can access uplinks so they need this component.
   - type: Tag
     tags:
@@ -164,7 +164,7 @@
         - id: NotekeeperCartridge
         - id: NanoTaskCartridge
         - id: NewsReaderCartridge
-        - id: StationOsCartridge
+        - id: RobustOsCartridge
         - id: WantedListCartridge
 
 - type: entity
@@ -180,7 +180,7 @@
         - id: NotekeeperCartridge
         - id: NanoTaskCartridge
         - id: NewsReaderCartridge
-        - id: StationOsCartridge
+        - id: RobustOsCartridge
         - id: MedTekCartridge
 
 - type: entity
@@ -544,7 +544,7 @@
         - id: NotekeeperCartridge
         - id: NanoTaskCartridge
         - id: NewsReaderCartridge
-        - id: StationOsCartridge
+        - id: RobustOsCartridge
         - id: AstroNavCartridge
 
 - type: entity
@@ -591,7 +591,7 @@
         - id: NotekeeperCartridge
         - id: NanoTaskCartridge
         - id: NewsReaderCartridge
-        - id: StationOsCartridge
+        - id: RobustOsCartridge
         - id: AstroNavCartridge
 
 - type: entity
@@ -955,7 +955,7 @@
         - id: NotekeeperCartridge
         - id: NanoTaskCartridge
         - id: NewsReaderCartridge
-        - id: StationOsCartridge
+        - id: RobustOsCartridge
         - id: WantedListCartridge
         - id: LogProbeCartridge
 
@@ -1033,7 +1033,7 @@
         - id: NotekeeperCartridge
         - id: NanoTaskCartridge
         - id: NewsReaderCartridge
-        - id: StationOsCartridge
+        - id: RobustOsCartridge
         - id: MedTekCartridge
         - id: WantedListCartridge
         - id: LogProbeCartridge
@@ -1062,7 +1062,7 @@
         - id: NotekeeperCartridge
         - id: NanoTaskCartridge
         - id: NewsReaderCartridge
-        - id: StationOsCartridge
+        - id: RobustOsCartridge
         - id: LogProbeCartridge
         - id: WantedListCartridge
         - id: MedTekCartridge
@@ -1297,7 +1297,7 @@
         - id: NotekeeperCartridge
         - id: NanoTaskCartridge
         - id: NewsReaderCartridge
-        - id: StationOsCartridge
+        - id: RobustOsCartridge
         - id: MedTekCartridge
         - id: WantedListCartridge
         - id: LogProbeCartridge
@@ -1538,7 +1538,7 @@
         - id: NotekeeperCartridge
         - id: NanoTaskCartridge
         - id: NewsReaderCartridge
-        - id: StationOsCartridge
+        - id: RobustOsCartridge
         - id: WantedListCartridge
         - id: LogProbeCartridge
 
@@ -1569,7 +1569,7 @@
         - id: NotekeeperCartridge
         - id: NanoTaskCartridge
         - id: NewsReaderCartridge
-        - id: StationOsCartridge
+        - id: RobustOsCartridge
         - id: WantedListCartridge
         - id: MedTekCartridge
 

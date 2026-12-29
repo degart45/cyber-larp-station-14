@@ -57,6 +57,26 @@
 
 - type: entity
   parent: BaseAction
+  id: ActionStandCancelTarget
+  name: Cancel target
+  description: Clears the stand's attack target.
+  categories: [ HideSpawnMenu ]
+  components:
+  - type: Action
+    useDelay: 1
+    priority: 2
+    checkCanInteract: false
+    checkConsciousness: false
+  - type: Sprite
+    sprite: Mobs/Stands/fallen_from_heaven.rsi
+    layers:
+    - state: icon
+      map: ["enum.ActionVisuals.Icon"]
+  - type: InstantAction
+    event: !type:StandCancelTargetEvent
+
+- type: entity
+  parent: BaseAction
   id: ActionStandBlock
   name: Block
   description: The stand guards the chosen target and takes hits instead of it. The robust power guards only itself.

@@ -60,6 +60,36 @@
     },
     {
       "name": "implant_mantis_blades"
+    },
+    {
+      "name": "implant_biomonitor"
+    },
+    {
+      "name": "implant_heal_on_kill"
+    },
+    {
+      "name": "implant_pain_editor"
+    },
+    {
+      "name": "implant_chitin"
+    },
+    {
+      "name": "implant_black_mamba"
+    },
+    {
+      "name": "implant_lynx_paws"
+    },
+    {
+      "name": "implant_jenkins_tendons"
+    },
+    {
+      "name": "implant_adrenaline_converter"
+    },
+    {
+      "name": "implant_newton_module"
+    },
+    {
+      "name": "implant_gorilla_arms"
     }
   ]
 }

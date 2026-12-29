@@ -1,13 +1,13 @@
 - type: entity
   parent: BaseMachine
-  id: StationOsAtm
+  id: RobustOsAtm
   name: банкомат
   description: Банкомат Robust#OS. Принимает наличные и выдаёт кредиты по ID-карте и PIN-коду.
   components:
   - type: Transform
     anchored: true
   - type: Sprite
-    sprite: Structures/Machines/station_os_terminals.rsi
+    sprite: Structures/Machines/robust_os_terminals.rsi
     layers:
     - state: atm
   - type: PointLight
@@ -15,81 +15,81 @@
     radius: 2
     energy: 1.5
     castShadows: false
-  - type: StationOsAtm
+  - type: RobustOsAtm
   - type: ActivatableUI
-    key: enum.StationOsTerminalUiKey.Key
+    key: enum.RobustOsTerminalUiKey.Key
     singleUser: true
   - type: UserInterface
     interfaces:
-      enum.StationOsTerminalUiKey.Key:
-        type: StationOsTerminalBoundUserInterface
+      enum.RobustOsTerminalUiKey.Key:
+        type: RobustOsTerminalBoundUserInterface
 
 - type: entity
-  parent: StationOsAtm
-  id: StationOsAtmCargo
+  parent: RobustOsAtm
+  id: RobustOsAtmCargo
   name: банкомат отдела снабжения
   components:
-  - type: StationOsAtm
+  - type: RobustOsAtm
     department: Cargo
 
 - type: entity
-  parent: StationOsAtm
-  id: StationOsAtmMedical
+  parent: RobustOsAtm
+  id: RobustOsAtmMedical
   name: банкомат медицинского отдела
   components:
-  - type: StationOsAtm
+  - type: RobustOsAtm
     department: Medical
 
 - type: entity
-  parent: StationOsAtm
-  id: StationOsAtmScience
+  parent: RobustOsAtm
+  id: RobustOsAtmScience
   name: банкомат научного отдела
   components:
-  - type: StationOsAtm
+  - type: RobustOsAtm
     department: Science
 
 - type: entity
-  parent: StationOsAtm
-  id: StationOsAtmEngineering
+  parent: RobustOsAtm
+  id: RobustOsAtmEngineering
   name: банкомат инженерного отдела
   components:
-  - type: StationOsAtm
+  - type: RobustOsAtm
     department: Engineering
 
 - type: entity
-  parent: StationOsAtm
-  id: StationOsAtmSecurity
+  parent: RobustOsAtm
+  id: RobustOsAtmSecurity
   name: банкомат службы безопасности
   components:
-  - type: StationOsAtm
+  - type: RobustOsAtm
     department: Security
 
 - type: entity
-  parent: StationOsAtm
-  id: StationOsAtmCommand
+  parent: RobustOsAtm
+  id: RobustOsAtmCommand
   name: банкомат командования
   components:
-  - type: StationOsAtm
+  - type: RobustOsAtm
     department: Command
 
 - type: entity
-  parent: StationOsAtm
-  id: StationOsAtmService
+  parent: RobustOsAtm
+  id: RobustOsAtmService
   name: банкомат сервисного отдела
   components:
-  - type: StationOsAtm
+  - type: RobustOsAtm
     department: Service
 
 - type: entity
   parent: BaseMachine
-  id: StationOsFineTerminal
+  id: RobustOsFineTerminal
   name: терминал штрафов и услуг
   description: Терминал Robust#OS для оплаты штрафов и услуг. Деньги поступают в фонд Службы безопасности.
   components:
   - type: Transform
     anchored: true
   - type: Sprite
-    sprite: Structures/Machines/station_os_terminals.rsi
+    sprite: Structures/Machines/robust_os_terminals.rsi
     layers:
     - state: fine
   - type: PointLight
@@ -97,11 +97,11 @@
     radius: 2
     energy: 1.5
     castShadows: false
-  - type: StationOsFineTerminal
+  - type: RobustOsFineTerminal
   - type: ActivatableUI
-    key: enum.StationOsTerminalUiKey.Key
+    key: enum.RobustOsTerminalUiKey.Key
     singleUser: true
   - type: UserInterface
     interfaces:
-      enum.StationOsTerminalUiKey.Key:
-        type: StationOsTerminalBoundUserInterface
+      enum.RobustOsTerminalUiKey.Key:
+        type: RobustOsTerminalBoundUserInterface

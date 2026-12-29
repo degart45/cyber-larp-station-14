@@ -220,7 +220,7 @@
     noRot: true
     layers:
     - state: vehicle
-  - type: StationOsAiCar
+  - type: RobustOsAiCar
 
 - type: entity
   id: VehicleCyberShionAi
@@ -233,7 +233,7 @@
     noRot: true
     layers:
     - state: vehicle
-  - type: StationOsAiCar
+  - type: RobustOsAiCar
 
 - type: entity
   id: VehicleCyberType66
@@ -474,7 +474,7 @@
     noRot: true
     layers:
     - state: vehicle
-  - type: StationOsAiCar
+  - type: RobustOsAiCar
 
 - type: entity
   id: VehicleCyberType66Ai
@@ -494,4 +494,4 @@
     frictionNoInput: 6
     baseWalkSpeed: 7
     baseSprintSpeed: 11
-  - type: StationOsAiCar
+  - type: RobustOsAiCar

@@ -1,72 +1,72 @@
 - type: entity
   parent: BaseComputer
-  id: ComputerStationOs
+  id: ComputerRobustOs
   name: station OS computer
   description: A stationary computer running Robust#OS. Logs in by fingerprint.
   components:
-  - type: StationOsComputer
+  - type: RobustOsComputer
   - type: ActivatableUI
-    key: enum.StationOsUiKey.Key
+    key: enum.RobustOsUiKey.Key
     singleUser: true
   - type: UserInterface
     interfaces:
-      enum.StationOsUiKey.Key:
-        type: StationOsBoundUserInterface
+      enum.RobustOsUiKey.Key:
+        type: RobustOsBoundUserInterface
       enum.WiresUiKey.Key:
         type: WiresBoundUserInterface
 
 - type: entity
-  parent: ComputerStationOs
-  id: ComputerStationOsCargo
+  parent: ComputerRobustOs
+  id: ComputerRobustOsCargo
   name: station OS computer (cargo)
   components:
-  - type: StationOsComputer
+  - type: RobustOsComputer
     department: Cargo
 
 - type: entity
-  parent: ComputerStationOs
-  id: ComputerStationOsMedical
+  parent: ComputerRobustOs
+  id: ComputerRobustOsMedical
   name: station OS computer (medical)
   components:
-  - type: StationOsComputer
+  - type: RobustOsComputer
     department: Medical
 
 - type: entity
-  parent: ComputerStationOs
-  id: ComputerStationOsScience
+  parent: ComputerRobustOs
+  id: ComputerRobustOsScience
   name: station OS computer (science)
   components:
-  - type: StationOsComputer
+  - type: RobustOsComputer
     department: Science
 
 - type: entity
-  parent: ComputerStationOs
-  id: ComputerStationOsEngineering
+  parent: ComputerRobustOs
+  id: ComputerRobustOsEngineering
   name: station OS computer (engineering)
   components:
-  - type: StationOsComputer
+  - type: RobustOsComputer
     department: Engineering
 
 - type: entity
-  parent: ComputerStationOs
-  id: ComputerStationOsSecurity
+  parent: ComputerRobustOs
+  id: ComputerRobustOsSecurity
   name: station OS computer (security)
   components:
-  - type: StationOsComputer
+  - type: RobustOsComputer
     department: Security
 
 - type: entity
-  parent: ComputerStationOs
-  id: ComputerStationOsCommand
+  parent: ComputerRobustOs
+  id: ComputerRobustOsCommand
   name: station OS computer (command)
   components:
-  - type: StationOsComputer
+  - type: RobustOsComputer
     department: Command
 
 - type: entity
-  parent: ComputerStationOs
-  id: ComputerStationOsService
+  parent: ComputerRobustOs
+  id: ComputerRobustOsService
   name: station OS computer (service)
   components:
-  - type: StationOsComputer
+  - type: RobustOsComputer
     department: Service

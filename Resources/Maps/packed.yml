@@ -107136,119 +107136,119 @@ entities:
     - type: Transform
       parent: 2
       pos: 71.78979,31.37478
-- proto: ComputerStationOs
+- proto: ComputerRobustOs
   entities:
   - uid: 20001
     components:
     - type: Transform
       parent: 2
       pos: 13.5,23.5
-- proto: ComputerStationOsCargo
+- proto: ComputerRobustOsCargo
   entities:
   - uid: 20002
     components:
     - type: Transform
       parent: 2
       pos: 9.5,21.5
-- proto: StationOsAtmCargo
+- proto: RobustOsAtmCargo
   entities:
   - uid: 20003
     components:
     - type: Transform
       parent: 2
       pos: 11.5,21.5
-- proto: ComputerStationOsMedical
+- proto: ComputerRobustOsMedical
   entities:
   - uid: 20004
     components:
     - type: Transform
       parent: 2
       pos: 56.5,-11.5
-- proto: StationOsAtmMedical
+- proto: RobustOsAtmMedical
   entities:
   - uid: 20005
     components:
     - type: Transform
       parent: 2
       pos: 58.5,-11.5
-- proto: ComputerStationOsScience
+- proto: ComputerRobustOsScience
   entities:
   - uid: 20006
     components:
     - type: Transform
       parent: 2
       pos: 53.5,20.5
-- proto: StationOsAtmScience
+- proto: RobustOsAtmScience
   entities:
   - uid: 20007
     components:
     - type: Transform
       parent: 2
       pos: 55.5,20.5
-- proto: ComputerStationOsEngineering
+- proto: ComputerRobustOsEngineering
   entities:
   - uid: 20008
     components:
     - type: Transform
       parent: 2
       pos: 22.5,-23.5
-- proto: StationOsAtmEngineering
+- proto: RobustOsAtmEngineering
   entities:
   - uid: 20009
     components:
     - type: Transform
       parent: 2
       pos: 24.5,-23.5
-- proto: ComputerStationOsCommand
+- proto: ComputerRobustOsCommand
   entities:
   - uid: 20010
     components:
     - type: Transform
       parent: 2
       pos: 15.5,23.5
-- proto: StationOsAtmCommand
+- proto: RobustOsAtmCommand
   entities:
   - uid: 20011
     components:
     - type: Transform
       parent: 2
       pos: 17.5,23.5
-- proto: ComputerStationOsSecurity
+- proto: ComputerRobustOsSecurity
   entities:
   - uid: 20012
     components:
     - type: Transform
       parent: 2
       pos: 19.5,23.5
-- proto: StationOsAtmSecurity
+- proto: RobustOsAtmSecurity
   entities:
   - uid: 20013
     components:
     - type: Transform
       parent: 2
       pos: 21.5,23.5
-- proto: ComputerStationOsService
+- proto: ComputerRobustOsService
   entities:
   - uid: 20014
     components:
     - type: Transform
       parent: 2
       pos: 11.5,19.5
-- proto: StationOsAtmService
+- proto: RobustOsAtmService
   entities:
   - uid: 20015
     components:
     - type: Transform
       parent: 2
       pos: 13.5,19.5
-- proto: StationOsAtm
+- proto: RobustOsAtm
   entities:
   - uid: 20016
     components:
     - type: Transform
       parent: 2
       pos: 13.5,22.5
-- proto: StationOsFineTerminal
+- proto: RobustOsFineTerminal
   entities:
   - uid: 20017
     components:
