@@ -2,7 +2,7 @@ using Content.Shared.Access.Components;
 using Content.Shared.Buckle;
 using Content.Shared.Buckle.Components;
 using Content.Shared.PDA;
-using Content.Shared.StationOS;
+using Content.Shared.RobustOS;
 using Content.Shared.Vehicle;
 using Content.Shared.Vehicle.Components;
 using Content.Shared.Vehicle.Systems;
@@ -11,18 +11,18 @@ using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
-namespace Content.Server.StationOS;
+namespace Content.Server.RobustOS;
 
 /// <summary>
 /// Robust#OS AI cars: runtime-only binding to an ID card, unbinding and AI activation.
-/// The binding lives in <see cref="StationOsAiCarComponent"/> and is not saved to disk.
+/// The binding lives in <see cref="RobustOsAiCarComponent"/> and is not saved to disk.
 /// </summary>
-public sealed partial class StationOsSystem
+public sealed partial class RobustOsSystem
 {
     [Dependency] private VehicleSystem _vehicle = default!;
     [Dependency] private SharedBuckleSystem _buckle = default!;
 
-    private void OnAiCarCanRun(Entity<StationOsAiCarComponent> ent, ref VehicleCanRunEvent args)
+    private void OnAiCarCanRun(Entity<RobustOsAiCarComponent> ent, ref VehicleCanRunEvent args)
     {
         // The AI car works only when it is bound and activated, and only its owner can drive it.
         if (!ent.Comp.Active || ent.Comp.BoundUser is null)
@@ -38,7 +38,7 @@ public sealed partial class StationOsSystem
         }
     }
 
-    private void OnAiCarStrapped(Entity<StationOsAiCarComponent> ent, ref StrappedEvent args)
+    private void OnAiCarStrapped(Entity<RobustOsAiCarComponent> ent, ref StrappedEvent args)
     {
         var buckle = args.Buckle;
         if (ent.Comp.Active &&
@@ -60,13 +60,13 @@ public sealed partial class StationOsSystem
         _popup.PopupEntity("Сначала привяжите машину к своей ID-карте и активируйте ИИ.", rider, rider);
     }
 
-    private List<StationOsVehicleInfo> BuildVehicleList(NetUserId userId)
+    private List<RobustOsVehicleInfo> BuildVehicleList(NetUserId userId)
     {
-        var result = new List<StationOsVehicleInfo>();
-        var query = EntityQueryEnumerator<StationOsAiCarComponent>();
+        var result = new List<RobustOsVehicleInfo>();
+        var query = EntityQueryEnumerator<RobustOsAiCarComponent>();
         while (query.MoveNext(out var uid, out var ai))
         {
-            result.Add(new StationOsVehicleInfo
+            result.Add(new RobustOsVehicleInfo
             {
                 Id = uid.ToString(),
                 Name = MetaData(uid).EntityName,
@@ -110,10 +110,10 @@ public sealed partial class StationOsSystem
         return false;
     }
 
-    private void HandleVehicleAction(EntityUid term, bool isPda, StationOsUiMessage msg, ICommonSession session, EntityUid actor)
+    private void HandleVehicleAction(EntityUid term, bool isPda, RobustOsUiMessage msg, ICommonSession session, EntityUid actor)
     {
         if (!EntityUid.TryParse(msg.Argument, out var vehicleUid) ||
-            !TryComp<StationOsAiCarComponent>(vehicleUid, out var ai))
+            !TryComp<RobustOsAiCarComponent>(vehicleUid, out var ai))
         {
             SetNotice(term, isPda, "Машина не найдена.");
             return;
@@ -121,7 +121,7 @@ public sealed partial class StationOsSystem
 
         switch (msg.Action)
         {
-            case StationOsAction.BindVehicle:
+            case RobustOsAction.BindVehicle:
             {
                 if (!TryGetCardName(term, actor, isPda, out var cardName))
                 {
@@ -142,7 +142,7 @@ public sealed partial class StationOsSystem
                 SetNotice(term, isPda, "Машина привязана к ID-карте.");
                 break;
             }
-            case StationOsAction.UnbindVehicle:
+            case RobustOsAction.UnbindVehicle:
             {
                 if (ai.BoundUser != session.UserId)
                 {
@@ -157,7 +157,7 @@ public sealed partial class StationOsSystem
                 SetNotice(term, isPda, "Машина отвязана. Её можно привязать снова.");
                 break;
             }
-            case StationOsAction.ToggleVehicleAi:
+            case RobustOsAction.ToggleVehicleAi:
             {
                 if (!TryGetCardName(term, actor, isPda, out _))
                 {

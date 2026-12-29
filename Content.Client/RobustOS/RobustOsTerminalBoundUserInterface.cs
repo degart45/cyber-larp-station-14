@@ -1,22 +1,22 @@
-using Content.Shared.StationOS;
+using Content.Shared.RobustOS;
 using Robust.Client.UserInterface;
 
-namespace Content.Client.StationOS;
+namespace Content.Client.RobustOS;
 
-public sealed class StationOsTerminalBoundUserInterface : BoundUserInterface
+public sealed class RobustOsTerminalBoundUserInterface : BoundUserInterface
 {
-    private StationOsTerminalWindow? _window;
+    private RobustOsTerminalWindow? _window;
 
-    public StationOsTerminalBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
+    public RobustOsTerminalBoundUserInterface(EntityUid owner, Enum uiKey) : base(owner, uiKey)
     {
     }
 
     protected override void Open()
     {
         base.Open();
-        _window = new StationOsTerminalWindow();
+        _window = new RobustOsTerminalWindow();
         _window.OnSend += (action, argument, text, value) =>
-            SendMessage(new StationOsTerminalMessage(action, argument, text, value));
+            SendMessage(new RobustOsTerminalMessage(action, argument, text, value));
         _window.OnClose += Close;
         _window.OpenCentered();
     }
@@ -24,7 +24,7 @@ public sealed class StationOsTerminalBoundUserInterface : BoundUserInterface
     protected override void UpdateState(BoundUserInterfaceState state)
     {
         base.UpdateState(state);
-        if (state is StationOsTerminalState terminalState)
+        if (state is RobustOsTerminalState terminalState)
             _window?.UpdateState(terminalState);
     }
 }

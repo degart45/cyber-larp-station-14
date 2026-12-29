@@ -5,12 +5,13 @@
               SetSize="820 560">
     <BoxContainer Name="NavigationBar" HorizontalExpand="True" MinHeight="32" Margin="1 1 3 0">
         <pda:PdaNavigationButton Name="HomeTab" MinWidth="105" LabelText="Рабочий стол" IsCurrent="True"/>
-        <pda:PdaNavigationButton Name="SteamTab" MinWidth="105" LabelText="СтанцСтим"/>
-        <pda:PdaNavigationButton Name="QuackerTab" MinWidth="105" LabelText="Квакер"/>
-        <pda:PdaNavigationButton Name="ForumTab" MinWidth="105" LabelText="РедиСтанция"/>
-        <pda:PdaNavigationButton Name="CarsTab" MinWidth="105" LabelText="Автопарк"/>
+        <pda:PdaNavigationButton Name="SteamTab" MinWidth="95" LabelText="СтанцСтим"/>
+        <pda:PdaNavigationButton Name="QuackerTab" MinWidth="80" LabelText="Квакер"/>
+        <pda:PdaNavigationButton Name="ForumTab" MinWidth="100" LabelText="РедиСтанция"/>
+        <pda:PdaNavigationButton Name="CarsTab" MinWidth="85" LabelText="Автопарк"/>
         <pda:PdaNavigationButton Name="MarketTab" MinWidth="110" LabelText="Маркетплейс"/>
-        <pda:PdaNavigationButton Name="BankTab" MinWidth="105" LabelText="Банк"/>
+        <pda:PdaNavigationButton Name="BankTab" MinWidth="70" LabelText="Банк"/>
+        <pda:PdaNavigationButton Name="PdaTab" MinWidth="65" LabelText="КПК"/>
         <pda:PdaNavigationButton HorizontalExpand="True"/>
     </BoxContainer>
     <BoxContainer Orientation="Vertical" VerticalExpand="True" HorizontalExpand="True" Margin="8" SeparationOverride="4">

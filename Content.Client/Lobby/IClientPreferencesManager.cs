@@ -7,6 +7,7 @@ namespace Content.Client.Lobby
     public interface IClientPreferencesManager
     {
         event Action OnServerDataLoaded;
+        event Action<string, string, bool>? OnRobustOsCharSettingsReceived;
 
         bool ServerDataLoaded => Settings != null;
 
@@ -20,5 +21,8 @@ namespace Content.Client.Lobby
         void DeleteCharacter(HumanoidCharacterProfile profile);
         void DeleteCharacter(int slot);
         void UpdateConstructionFavorites(List<ProtoId<ConstructionPrototype>> favorites);
+        void RequestRobustOsCharSettings(string characterName);
+        void SetRobustOsCharNickname(string characterName, string nickname);
+        void SetRobustOsCharPin(string characterName, string pin);
     }
 }

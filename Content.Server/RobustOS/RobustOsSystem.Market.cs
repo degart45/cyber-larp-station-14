@@ -6,23 +6,23 @@ using Content.Shared.Access.Components;
 using Content.Shared.Interaction;
 using Content.Shared.Interaction.Events;
 using Content.Shared.PDA;
-using Content.Shared.StationOS;
+using Content.Shared.RobustOS;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 
-namespace Content.Server.StationOS;
+namespace Content.Server.RobustOS;
 
 /// <summary>
 /// Robust#OS marketplace: orders are paid with money, bound to the buyer ID card name
 /// and delivered from space by a drone. The parcel opens only for that ID card name.
 /// </summary>
-public sealed partial class StationOsSystem
+public sealed partial class RobustOsSystem
 {
     [Dependency] private SharedTransformSystem _transform = default!;
 
-    private const string DeliveryDroneProto = "StationOsDeliveryDrone";
-    private const string DeliveryParcelProto = "StationOsDeliveryParcel";
+    private const string DeliveryDroneProto = "RobustOsDeliveryDrone";
+    private const string DeliveryParcelProto = "RobustOsDeliveryParcel";
     private const float DroneSpawnDistance = 80f;
 
     private sealed record MarketEntry(string Id, string Name, string Description, string Tag, int Price, string Proto);
@@ -40,14 +40,14 @@ public sealed partial class StationOsSystem
 
     private void InitializeMarket()
     {
-        SubscribeLocalEvent<StationOsDeliveryParcelComponent, ActivateInWorldEvent>(OnParcelActivate);
-        SubscribeLocalEvent<StationOsDeliveryParcelComponent, InteractHandEvent>(OnParcelInteractHand);
-        SubscribeLocalEvent<StationOsDeliveryParcelComponent, InteractUsingEvent>(OnParcelInteractUsing);
+        SubscribeLocalEvent<RobustOsDeliveryParcelComponent, ActivateInWorldEvent>(OnParcelActivate);
+        SubscribeLocalEvent<RobustOsDeliveryParcelComponent, InteractHandEvent>(OnParcelInteractHand);
+        SubscribeLocalEvent<RobustOsDeliveryParcelComponent, InteractUsingEvent>(OnParcelInteractUsing);
     }
 
-    private static List<StationOsMarketItemInfo> BuildMarketList()
+    private static List<RobustOsMarketItemInfo> BuildMarketList()
     {
-        return MarketEntries.Select(e => new StationOsMarketItemInfo
+        return MarketEntries.Select(e => new RobustOsMarketItemInfo
         {
             Id = e.Id,
             Name = e.Name,
@@ -57,11 +57,11 @@ public sealed partial class StationOsSystem
         }).ToList();
     }
 
-    private List<StationOsDeliveryInfo> BuildDeliveryList(NetUserId userId)
+    private List<RobustOsDeliveryInfo> BuildDeliveryList(NetUserId userId)
     {
-        var result = new List<StationOsDeliveryInfo>();
+        var result = new List<RobustOsDeliveryInfo>();
 
-        var droneQuery = EntityQueryEnumerator<StationOsDeliveryDroneComponent>();
+        var droneQuery = EntityQueryEnumerator<RobustOsDeliveryDroneComponent>();
         while (droneQuery.MoveNext(out var uid, out var drone))
         {
             if (drone.BuyerId != userId)
@@ -70,7 +70,7 @@ public sealed partial class StationOsSystem
             var pos = _transform.GetMapCoordinates(uid);
             var dist = (drone.TargetPosition - pos.Position).Length();
             var eta = (int) Math.Ceiling(dist / Math.Max(1f, drone.Speed));
-            result.Add(new StationOsDeliveryInfo
+            result.Add(new RobustOsDeliveryInfo
             {
                 ItemName = drone.ItemName,
                 BuyerName = drone.BuyerName,
@@ -78,13 +78,13 @@ public sealed partial class StationOsSystem
             });
         }
 
-        var parcelQuery = EntityQueryEnumerator<StationOsDeliveryParcelComponent>();
+        var parcelQuery = EntityQueryEnumerator<RobustOsDeliveryParcelComponent>();
         while (parcelQuery.MoveNext(out _, out var parcel))
         {
             if (parcel.OwnerId != userId)
                 continue;
 
-            result.Add(new StationOsDeliveryInfo
+            result.Add(new RobustOsDeliveryInfo
             {
                 ItemName = parcel.ItemName,
                 BuyerName = parcel.OwnerName,
@@ -95,7 +95,7 @@ public sealed partial class StationOsSystem
         return result;
     }
 
-    private void HandleMarketAction(EntityUid term, bool isPda, StationOsUiMessage msg, ICommonSession session, EntityUid actor, string accountId)
+    private void HandleMarketAction(EntityUid term, bool isPda, RobustOsUiMessage msg, ICommonSession session, EntityUid actor, string accountId)
     {
         var entry = MarketEntries.FirstOrDefault(e => e.Id == msg.Argument);
         if (entry == null)
@@ -124,7 +124,7 @@ public sealed partial class StationOsSystem
         var dropCoords = _transform.GetMapCoordinates(target);
         var spawnPos = new MapCoordinates(dropCoords.Position + new Vector2(0f, DroneSpawnDistance), dropCoords.MapId);
         var drone = Spawn(DeliveryDroneProto, spawnPos);
-        var droneComp = EnsureComp<StationOsDeliveryDroneComponent>(drone);
+        var droneComp = EnsureComp<RobustOsDeliveryDroneComponent>(drone);
         droneComp.BuyerId = session.UserId;
         droneComp.BuyerName = cardName;
         droneComp.ItemProto = entry.Proto;
@@ -138,7 +138,7 @@ public sealed partial class StationOsSystem
 
     private void UpdateMarketDeliveries(float frameTime)
     {
-        var query = EntityQueryEnumerator<StationOsDeliveryDroneComponent>();
+        var query = EntityQueryEnumerator<RobustOsDeliveryDroneComponent>();
         while (query.MoveNext(out var uid, out var drone))
         {
             if (Deleted(uid))
@@ -169,7 +169,7 @@ public sealed partial class StationOsSystem
                 dropCoords = _transform.ToCoordinates(new MapCoordinates(drone.TargetPosition, drone.TargetMap));
 
             var parcel = Spawn(DeliveryParcelProto, dropCoords);
-            var parcelComp = EnsureComp<StationOsDeliveryParcelComponent>(parcel);
+            var parcelComp = EnsureComp<RobustOsDeliveryParcelComponent>(parcel);
             parcelComp.OwnerId = drone.BuyerId;
             parcelComp.OwnerName = drone.BuyerName;
             parcelComp.ItemName = drone.ItemName;
@@ -189,7 +189,7 @@ public sealed partial class StationOsSystem
         }
     }
 
-    private void OnParcelActivate(EntityUid uid, StationOsDeliveryParcelComponent comp, ActivateInWorldEvent args)
+    private void OnParcelActivate(EntityUid uid, RobustOsDeliveryParcelComponent comp, ActivateInWorldEvent args)
     {
         if (args.Handled)
             return;
@@ -198,7 +198,7 @@ public sealed partial class StationOsSystem
         TryOpenParcelWithActorCard(uid, comp, args.User);
     }
 
-    private void OnParcelInteractHand(EntityUid uid, StationOsDeliveryParcelComponent comp, InteractHandEvent args)
+    private void OnParcelInteractHand(EntityUid uid, RobustOsDeliveryParcelComponent comp, InteractHandEvent args)
     {
         if (args.Handled)
             return;
@@ -207,7 +207,7 @@ public sealed partial class StationOsSystem
         TryOpenParcelWithActorCard(uid, comp, args.User);
     }
 
-    private void TryOpenParcelWithActorCard(EntityUid uid, StationOsDeliveryParcelComponent comp, EntityUid user)
+    private void TryOpenParcelWithActorCard(EntityUid uid, RobustOsDeliveryParcelComponent comp, EntityUid user)
     {
         string? name = null;
         if (_idCard.TryFindIdCard(user, out var idCard))
@@ -229,7 +229,7 @@ public sealed partial class StationOsSystem
         OpenParcel(uid, comp, user);
     }
 
-    private void OnParcelInteractUsing(EntityUid uid, StationOsDeliveryParcelComponent comp, InteractUsingEvent args)
+    private void OnParcelInteractUsing(EntityUid uid, RobustOsDeliveryParcelComponent comp, InteractUsingEvent args)
     {
         if (args.Handled)
             return;
@@ -273,7 +273,7 @@ public sealed partial class StationOsSystem
         return string.Equals(ownerName.Trim(), cardName.Trim(), StringComparison.OrdinalIgnoreCase);
     }
 
-    private void OpenParcel(EntityUid uid, StationOsDeliveryParcelComponent comp, EntityUid user)
+    private void OpenParcel(EntityUid uid, RobustOsDeliveryParcelComponent comp, EntityUid user)
     {
         var coords = Transform(uid).Coordinates;
         foreach (var proto in comp.Items)

@@ -1,27 +1,27 @@
 using System.Numerics;
-using Content.Shared.StationOS;
+using Content.Shared.RobustOS;
 using Robust.Client.UserInterface.Controls;
 using Robust.Client.UserInterface.CustomControls;
 using Robust.Shared.Maths;
 
-namespace Content.Client.StationOS;
+namespace Content.Client.RobustOS;
 
-public sealed class StationOsTerminalWindow : DefaultWindow
+public sealed class RobustOsTerminalWindow : DefaultWindow
 {
-    public event Action<StationOsTerminalAction, string, string, int>? OnSend;
+    public event Action<RobustOsTerminalAction, string, string, int>? OnSend;
 
-    private StationOsTerminalState? _state;
+    private RobustOsTerminalState? _state;
     private string _pinDraft = string.Empty;
     private string _amountDraft = string.Empty;
 
-    public StationOsTerminalWindow()
+    public RobustOsTerminalWindow()
     {
         MinSize = new Vector2(460, 420);
         SetSize = new Vector2(460, 420);
         Title = "Терминал";
     }
 
-    public void UpdateState(StationOsTerminalState state)
+    public void UpdateState(RobustOsTerminalState state)
     {
         _state = state;
         Title = state.Title;
@@ -29,7 +29,7 @@ public sealed class StationOsTerminalWindow : DefaultWindow
         Build(state);
     }
 
-    private void Build(StationOsTerminalState state)
+    private void Build(RobustOsTerminalState state)
     {
         var root = new BoxContainer
         {
@@ -45,7 +45,7 @@ public sealed class StationOsTerminalWindow : DefaultWindow
         root.AddChild(new Label { Text = state.HasCard ? $"ID-карта: {state.CardName}" : "ID-карта не приложена" });
         root.AddChild(new Label { Text = $"Ваш баланс: {state.Balance} кр.", Modulate = Color.FromHex("#ffe98a") });
         root.AddChild(new Label { Text = $"Фонд СБ: {state.DepartmentBalance} кр." });
-        if (state.Kind == StationOsTerminalKind.Atm)
+        if (state.Kind == RobustOsTerminalKind.Atm)
             root.AddChild(new Label { Text = $"Внесено наличных (ожидает перевода): {state.Pending} кр." });
 
         if (!string.IsNullOrEmpty(state.Notice))
@@ -65,7 +65,7 @@ public sealed class StationOsTerminalWindow : DefaultWindow
         pinEdit.OnTextChanged += _ => _pinDraft = pinEdit.Text;
         root.AddChild(pinRow);
 
-        if (state.Kind == StationOsTerminalKind.Atm)
+        if (state.Kind == RobustOsTerminalKind.Atm)
         {
             root.AddChild(new Label
             {
@@ -87,7 +87,7 @@ public sealed class StationOsTerminalWindow : DefaultWindow
             {
                 if (!int.TryParse(_amountDraft.Trim(), out var amount) || amount <= 0)
                     return;
-                OnSend?.Invoke(StationOsTerminalAction.Withdraw, string.Empty, _pinDraft, amount);
+                OnSend?.Invoke(RobustOsTerminalAction.Withdraw, string.Empty, _pinDraft, amount);
             };
             withdrawRow.AddChild(withdrawButton);
             root.AddChild(withdrawRow);
@@ -124,7 +124,7 @@ public sealed class StationOsTerminalWindow : DefaultWindow
                 card.AddChild(new Label { Text = option.Description, Modulate = Color.FromHex("#c9d6e3") });
                 var optionId = option.Id;
                 var payButton = new Button { Text = $"Оплатить {option.Price} кр." };
-                payButton.OnPressed += _ => OnSend?.Invoke(StationOsTerminalAction.PayOption, optionId, _pinDraft, 0);
+                payButton.OnPressed += _ => OnSend?.Invoke(RobustOsTerminalAction.PayOption, optionId, _pinDraft, 0);
                 card.AddChild(payButton);
                 list.AddChild(card);
             }

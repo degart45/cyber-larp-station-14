@@ -13,6 +13,8 @@ public sealed partial class StandControlEvent : InstantActionEvent;
 
 public sealed partial class StandTargetEvent : EntityTargetActionEvent;
 
+public sealed partial class StandCancelTargetEvent : InstantActionEvent;
+
 public sealed partial class StandBlockEvent : EntityTargetActionEvent;
 
 public sealed partial class StandGravityImpulseEvent : InstantActionEvent;

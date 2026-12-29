@@ -1,15 +1,15 @@
 using System.Linq;
 using System.Numerics;
-using Content.Shared.StationOS;
+using Content.Shared.RobustOS;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Maths;
 
-namespace Content.Client.StationOS;
+namespace Content.Client.RobustOS;
 
-public sealed partial class StationOsWindow
+public sealed partial class RobustOsWindow
 {
-    private Control BuildSteam(StationOsUiState state)
+    private Control BuildSteam(RobustOsUiState state)
     {
         var root = VBox(6);
 
@@ -58,7 +58,7 @@ public sealed partial class StationOsWindow
                 {
                     row.AddChild(MakeButton(
                         $"Купить за {game.Price} кр.",
-                        () => Send(StationOsAction.BuyGame, game.Id)));
+                        () => Send(RobustOsAction.BuyGame, game.Id)));
                 }
 
                 card.AddChild(row);
@@ -87,7 +87,7 @@ public sealed partial class StationOsWindow
         return root;
     }
 
-    private Control BuildCars(StationOsUiState state)
+    private Control BuildCars(RobustOsUiState state)
     {
         var root = VBox(4);
 
@@ -127,13 +127,13 @@ public sealed partial class StationOsWindow
             var id = car.Id;
             if (!car.Bound)
             {
-                row.AddChild(MakeButton("Привязать к ID-карте", () => Send(StationOsAction.BindVehicle, id), !state.HasIdCard));
+                row.AddChild(MakeButton("Привязать к ID-карте", () => Send(RobustOsAction.BindVehicle, id), !state.HasIdCard));
             }
             else if (car.BoundToMe)
             {
                 row.AddChild(MakeButton(car.Active ? "Отключить ИИ" : "Активировать",
-                    () => Send(StationOsAction.ToggleVehicleAi, id), !state.HasIdCard));
-                row.AddChild(MakeButton("Отвязать", () => Send(StationOsAction.UnbindVehicle, id)));
+                    () => Send(RobustOsAction.ToggleVehicleAi, id), !state.HasIdCard));
+                row.AddChild(MakeButton("Отвязать", () => Send(RobustOsAction.UnbindVehicle, id)));
             }
 
             card.AddChild(row);
@@ -145,7 +145,7 @@ public sealed partial class StationOsWindow
         return root;
     }
 
-    private Control BuildMarketplace(StationOsUiState state)
+    private Control BuildMarketplace(RobustOsUiState state)
     {
         var root = VBox(4);
 
@@ -185,7 +185,7 @@ public sealed partial class StationOsWindow
 
             var row = HBox(6);
             row.AddChild(MakeLabel($"{item.Price} кр.", null, false));
-            row.AddChild(MakeButton($"Купить и заказать доставку", () => Send(StationOsAction.BuyMarketItem, item.Id), !state.HasIdCard));
+            row.AddChild(MakeButton($"Купить и заказать доставку", () => Send(RobustOsAction.BuyMarketItem, item.Id), !state.HasIdCard));
             card.AddChild(row);
             list.AddChild(card);
         }
@@ -195,7 +195,7 @@ public sealed partial class StationOsWindow
         return root;
     }
 
-    private Control BuildQuacker(StationOsUiState state)
+    private Control BuildQuacker(RobustOsUiState state)
     {
         var root = VBox(4);
 
@@ -303,7 +303,7 @@ public sealed partial class StationOsWindow
         return root;
     }
 
-    private Control BuildRediStation(StationOsUiState state)
+    private Control BuildRediStation(RobustOsUiState state)
     {
         var root = VBox(4);
 
@@ -325,7 +325,7 @@ public sealed partial class StationOsWindow
 
             _postTitleDraft = string.Empty;
             _postTextDraft = string.Empty;
-            Send(StationOsAction.CreatePost, argument: title, text: body);
+            Send(RobustOsAction.CreatePost, argument: title, text: body);
         }));
         root.AddChild(createBox);
 
@@ -347,7 +347,7 @@ public sealed partial class StationOsWindow
 
             var postId = post.Id;
             var voteText = post.Voted ? $"♥ {post.Upvotes} (ваш лайк)" : $"♥ {post.Upvotes}";
-            card.AddChild(MakeButton(voteText, () => Send(StationOsAction.UpvotePost, value: postId)));
+            card.AddChild(MakeButton(voteText, () => Send(RobustOsAction.UpvotePost, value: postId)));
 
             foreach (var comment in post.Comments)
             {
@@ -365,7 +365,7 @@ public sealed partial class StationOsWindow
                     return;
 
                 _commentDrafts.Remove(postId);
-                Send(StationOsAction.AddComment, value: postId, text: commentText);
+                Send(RobustOsAction.AddComment, value: postId, text: commentText);
             }));
             card.AddChild(commentRow);
 
@@ -377,7 +377,7 @@ public sealed partial class StationOsWindow
         return root;
     }
 
-    private Control BuildSs15(StationOsUiState state)
+    private Control BuildSs15(RobustOsUiState state)
     {
         var root = VBox(4);
 
@@ -398,9 +398,9 @@ public sealed partial class StationOsWindow
             root.AddChild(MakeLabel("Прошлый раунд окончен. Выберите действие, чтобы начать новый.", Color.FromHex("#ff9a8a")));
 
         var actions = HBox(6);
-        actions.AddChild(MakeButton("Починить сингулярность", () => Send(StationOsAction.Ss15Action, "repair")));
-        actions.AddChild(MakeButton("Украсть диски у капитана", () => Send(StationOsAction.Ss15Action, "steal")));
-        actions.AddChild(MakeButton("Поскользнуться на банане", () => Send(StationOsAction.Ss15Action, "banana")));
+        actions.AddChild(MakeButton("Починить сингулярность", () => Send(RobustOsAction.Ss15Action, "repair")));
+        actions.AddChild(MakeButton("Украсть диски у капитана", () => Send(RobustOsAction.Ss15Action, "steal")));
+        actions.AddChild(MakeButton("Поскользнуться на банане", () => Send(RobustOsAction.Ss15Action, "banana")));
         root.AddChild(actions);
 
         var columns = HBox(12);
@@ -430,7 +430,7 @@ public sealed partial class StationOsWindow
         return root;
     }
 
-    private Control BuildClicker(StationOsUiState state)
+    private Control BuildClicker(RobustOsUiState state)
     {
         var root = VBox(4);
 
@@ -462,11 +462,11 @@ public sealed partial class StationOsWindow
             _clickerScore++;
             scoreLabel.Text = $"HONK: {_clickerScore}";
             if (_clickerScore % 10 == 0)
-                Send(StationOsAction.SubmitClicker, value: _clickerScore);
+                Send(RobustOsAction.SubmitClicker, value: _clickerScore);
         }));
 
         var row = HBox(6);
-        row.AddChild(MakeButton("Сохранить рекорд", () => Send(StationOsAction.SubmitClicker, value: _clickerScore)));
+        row.AddChild(MakeButton("Сохранить рекорд", () => Send(RobustOsAction.SubmitClicker, value: _clickerScore)));
         row.AddChild(MakeButton("Сбросить счёт", () =>
         {
             _clickerScore = 0;
@@ -485,7 +485,58 @@ public sealed partial class StationOsWindow
         return root;
     }
 
-    private Control BuildBank(StationOsUiState state)
+    private Control BuildPdaTab(RobustOsUiState state)
+    {
+        var root = VBox(6);
+
+        var top = HBox(6);
+        top.AddChild(MakeButton("← Рабочий стол", () => OpenApp("desktop")));
+        top.AddChild(MakeLabel("КПК Robust#OS", Color.FromHex("#9fd3ff"), false));
+        root.AddChild(top);
+
+        root.AddChild(MakeLabel($"ID-карта: {(state.HasIdCard ? state.IdCardName : "не вставлена")}", Color.FromHex("#ffe98a"), false));
+        root.AddChild(MakeLabel($"Тип аккаунта: {(state.RoundAccount ? "на 1 раунд" : "персонажа")}", Color.FromHex("#ffe98a"), false));
+
+        var nickBox = VBox(2);
+        nickBox.AddChild(MakeLabel($"Никнейм: {state.Nickname} {(state.NicknameCustom ? "(уникальный)" : "(по умолчанию)")}", Color.FromHex("#ffe98a")));
+        var nickRow = HBox(6);
+        nickRow.AddChild(MakeLineEdit(string.IsNullOrEmpty(_nickDraft) ? state.Nickname : _nickDraft, v => _nickDraft = v, "Уникальный никнейм (2–16 символов)"));
+        nickRow.AddChild(MakeButton("Сохранить никнейм", () =>
+        {
+            var nick = _nickDraft.Trim();
+            if (nick.Length == 0)
+                return;
+            Send(RobustOsAction.SetNickname, text: nick);
+        }));
+        nickBox.AddChild(nickRow);
+        root.AddChild(nickBox);
+
+        var pinBox = VBox(2);
+        pinBox.AddChild(MakeLabel($"PIN-код: {(state.PinSet ? "задан" : "не задан")}", Color.FromHex("#ffe98a")));
+        if (state.PinSet)
+        {
+            pinBox.AddChild(MakeLabel("PIN-код уже выбран. Изменить его нельзя.", Color.FromHex("#c9d6e3"), false));
+        }
+        else
+        {
+            var pinRow = HBox(6);
+            pinRow.AddChild(MakeLineEdit(_pinDraft, v => _pinDraft = v, "PIN-код (4 цифры)"));
+            pinRow.AddChild(MakeButton("Задать PIN", () =>
+            {
+                var pin = _pinDraft.Trim();
+                if (pin.Length != 4 || pin.Any(c => !char.IsDigit(c)))
+                    return;
+                _pinDraft = string.Empty;
+                Send(RobustOsAction.SetPin, argument: pin);
+            }));
+            pinBox.AddChild(pinRow);
+        }
+        root.AddChild(pinBox);
+
+        return root;
+    }
+
+    private Control BuildBank(RobustOsUiState state)
     {
         var root = VBox(6);
 
@@ -496,21 +547,6 @@ public sealed partial class StationOsWindow
         root.AddChild(top);
 
         root.AddChild(MakeLabel($"Должность: {(string.IsNullOrEmpty(state.JobTitle) ? "—" : state.JobTitle)}   |   Отдел: {state.DepartmentName}", null, false));
-
-        var pinBox = VBox(2);
-        pinBox.AddChild(MakeLabel($"PIN-код: {(state.PinSet ? "задан" : "не задан")}", Color.FromHex("#ffe98a")));
-        var pinRow = HBox(6);
-        pinRow.AddChild(MakeLineEdit(_pinDraft, v => _pinDraft = v, "Новый PIN (4 цифры)"));
-        pinRow.AddChild(MakeButton("Задать PIN", () =>
-        {
-            var pin = _pinDraft.Trim();
-            if (pin.Length == 0)
-                return;
-            _pinDraft = string.Empty;
-            Send(StationOsAction.SetPin, argument: pin);
-        }));
-        pinBox.AddChild(pinRow);
-        root.AddChild(pinBox);
 
         var transferBox = VBox(2);
         transferBox.AddChild(MakeLabel("Перевод игроку", Color.FromHex("#ffe98a")));
@@ -524,7 +560,7 @@ public sealed partial class StationOsWindow
                 return;
             _transferNickDraft = string.Empty;
             _transferAmountDraft = string.Empty;
-            Send(StationOsAction.TransferMoney, argument: nick, value: amount);
+            Send(RobustOsAction.TransferMoney, argument: nick, value: amount);
         }));
         transferBox.AddChild(transferRow);
         root.AddChild(transferBox);
@@ -558,7 +594,7 @@ public sealed partial class StationOsWindow
         return root;
     }
 
-    private Control BuildCoin(StationOsUiState state)
+    private Control BuildCoin(RobustOsUiState state)
     {
         var root = VBox(6);
 
@@ -576,8 +612,8 @@ public sealed partial class StationOsWindow
 
         root.AddChild(MakeLabel($"Текущая серия: {state.CoinStreak}   |   Лучшая серия: {state.MyCoinBest}", Color.FromHex("#ffe98a")));
         var actions = HBox(6);
-        actions.AddChild(MakeButton("Орёл", () => Send(StationOsAction.SubmitCoin, "heads")));
-        actions.AddChild(MakeButton("Решка", () => Send(StationOsAction.SubmitCoin, "tails")));
+        actions.AddChild(MakeButton("Орёл", () => Send(RobustOsAction.SubmitCoin, "heads")));
+        actions.AddChild(MakeButton("Решка", () => Send(RobustOsAction.SubmitCoin, "tails")));
         root.AddChild(actions);
         if (!string.IsNullOrEmpty(state.CoinLog))
             AddWrappedText(root, state.CoinLog, 90);
@@ -589,7 +625,7 @@ public sealed partial class StationOsWindow
         return root;
     }
 
-    private Control BuildGuess(StationOsUiState state)
+    private Control BuildGuess(RobustOsUiState state)
     {
         var root = VBox(6);
 
@@ -616,7 +652,7 @@ public sealed partial class StationOsWindow
             if (guess.Length == 0)
                 return;
             _guessDraft = string.Empty;
-            Send(StationOsAction.SubmitGuess, guess);
+            Send(RobustOsAction.SubmitGuess, guess);
         }));
         root.AddChild(row);
 

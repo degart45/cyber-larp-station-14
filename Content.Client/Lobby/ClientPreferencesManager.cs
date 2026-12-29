@@ -2,6 +2,7 @@ using System.Linq;
 using Content.Corvax.Interfaces.Shared;
 using Content.Shared.Construction.Prototypes;
 using Content.Shared.Preferences;
+using Content.Shared.RobustOS;
 using Robust.Client;
 using Robust.Client.Player;
 using Robust.Shared.Network;
@@ -24,6 +25,8 @@ namespace Content.Client.Lobby
 
         public event Action? OnServerDataLoaded;
 
+        public event Action<string, string, bool>? OnRobustOsCharSettingsReceived;
+
         public GameSettings Settings { get; private set; } = default!;
         public PlayerPreferences Preferences { get; private set; } = default!;
 
@@ -34,6 +37,7 @@ namespace Content.Client.Lobby
             _netManager.RegisterNetMessage<MsgUpdateCharacter>();
             _netManager.RegisterNetMessage<MsgSelectCharacter>();
             _netManager.RegisterNetMessage<MsgDeleteCharacter>();
+            _netManager.RegisterNetMessage<MsgRobustOsCharSettings>(HandleRobustOsCharSettings);
 
             _baseClient.RunLevelChanged += BaseClientOnRunLevelChanged;
         }
@@ -122,6 +126,43 @@ namespace Content.Client.Lobby
                 Favorites = favorites
             };
             _netManager.ClientSendMessage(msg);
+        }
+
+        public void RequestRobustOsCharSettings(string characterName)
+        {
+            var msg = new MsgRobustOsCharSettings
+            {
+                Action = RobustOsCharSettingsAction.Get,
+                CharacterName = characterName ?? string.Empty
+            };
+            _netManager.ClientSendMessage(msg);
+        }
+
+        public void SetRobustOsCharNickname(string characterName, string nickname)
+        {
+            var msg = new MsgRobustOsCharSettings
+            {
+                Action = RobustOsCharSettingsAction.SetNickname,
+                CharacterName = characterName ?? string.Empty,
+                Value = nickname ?? string.Empty
+            };
+            _netManager.ClientSendMessage(msg);
+        }
+
+        public void SetRobustOsCharPin(string characterName, string pin)
+        {
+            var msg = new MsgRobustOsCharSettings
+            {
+                Action = RobustOsCharSettingsAction.SetPin,
+                CharacterName = characterName ?? string.Empty,
+                Value = pin ?? string.Empty
+            };
+            _netManager.ClientSendMessage(msg);
+        }
+
+        private void HandleRobustOsCharSettings(MsgRobustOsCharSettings message)
+        {
+            OnRobustOsCharSettingsReceived?.Invoke(message.CharacterName, message.Nickname, message.PinSet);
         }
 
         private void HandlePreferencesAndSettings(MsgPreferencesAndSettings message)

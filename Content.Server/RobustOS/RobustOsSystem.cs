@@ -12,7 +12,7 @@ using Content.Shared.Mind;
 using Content.Shared.PDA;
 using Content.Shared.Popups;
 using Content.Shared.Roles.Jobs;
-using Content.Shared.StationOS;
+using Content.Shared.RobustOS;
 using Content.Shared.UserInterface;
 using Content.Shared.Vehicle;
 using Robust.Server.GameObjects;
@@ -22,15 +22,16 @@ using Robust.Shared.Network;
 using Robust.Shared.Player;
 using Robust.Shared.Timing;
 
-namespace Content.Server.StationOS;
+namespace Content.Server.RobustOS;
 
 /// <summary>
 /// Per-terminal SpaceOS logic: fingerprint login on PCs, ID card and binding checks on PDAs,
 /// desktop actions, store, Quacker messenger, RediStation forum and mini-game records.
 /// </summary>
-public sealed partial class StationOsSystem : EntitySystem
+public sealed partial class RobustOsSystem : EntitySystem
 {
     [Dependency] private StationNetSystem _net = default!;
+    [Dependency] private IServerNetManager _netManager = default!;
     [Dependency] private UserInterfaceSystem _ui = default!;
     [Dependency] private IPlayerManager _players = default!;
     [Dependency] private SharedPopupSystem _popup = default!;
@@ -59,19 +60,20 @@ public sealed partial class StationOsSystem : EntitySystem
         base.Initialize();
 
         // Stationary PC.
-        SubscribeLocalEvent<StationOsComputerComponent, BoundUIOpenedEvent>(OnComputerOpened);
-        SubscribeLocalEvent<StationOsComputerComponent, BoundUIClosedEvent>(OnComputerClosed);
-        SubscribeLocalEvent<StationOsComputerComponent, StationOsUiMessage>(OnComputerMessage);
-        SubscribeLocalEvent<StationOsComputerComponent, InteractHandEvent>(OnComputerInteractHand);
+        SubscribeLocalEvent<RobustOsComputerComponent, BoundUIOpenedEvent>(OnComputerOpened);
+        SubscribeLocalEvent<RobustOsComputerComponent, BoundUIClosedEvent>(OnComputerClosed);
+        SubscribeLocalEvent<RobustOsComputerComponent, RobustOsUiMessage>(OnComputerMessage);
+        SubscribeLocalEvent<RobustOsComputerComponent, InteractHandEvent>(OnComputerInteractHand);
 
         // PDA.
-        SubscribeLocalEvent<StationOsPdaComponent, BoundUIOpenedEvent>(OnPdaOpened);
-        SubscribeLocalEvent<StationOsPdaComponent, BoundUIClosedEvent>(OnPdaClosed);
-        SubscribeLocalEvent<StationOsPdaComponent, StationOsUiMessage>(OnPdaMessage);
-        SubscribeLocalEvent<StationOsAiCarComponent, VehicleCanRunEvent>(OnAiCarCanRun);
-        SubscribeLocalEvent<StationOsAiCarComponent, StrappedEvent>(OnAiCarStrapped);
+        SubscribeLocalEvent<RobustOsPdaComponent, BoundUIOpenedEvent>(OnPdaOpened);
+        SubscribeLocalEvent<RobustOsPdaComponent, BoundUIClosedEvent>(OnPdaClosed);
+        SubscribeLocalEvent<RobustOsPdaComponent, RobustOsUiMessage>(OnPdaMessage);
+        SubscribeLocalEvent<RobustOsAiCarComponent, VehicleCanRunEvent>(OnAiCarCanRun);
+        SubscribeLocalEvent<RobustOsAiCarComponent, StrappedEvent>(OnAiCarStrapped);
 
         SubscribeLocalEvent<RoundRestartCleanupEvent>(OnRoundRestartCleanup);
+        _netManager.RegisterNetMessage<MsgRobustOsCharSettings>(HandleCharSettingsMessage);
         InitializeMarket();
         InitializeAtm();
     }
@@ -93,21 +95,21 @@ public sealed partial class StationOsSystem : EntitySystem
             return;
         _nextRefresh = _timing.CurTime + TimeSpan.FromSeconds(1);
 
-        var pcQuery = EntityQueryEnumerator<StationOsComputerComponent>();
+        var pcQuery = EntityQueryEnumerator<RobustOsComputerComponent>();
         while (pcQuery.MoveNext(out var uid, out var comp))
         {
             if (comp.Viewer is not { } viewer || !Exists(viewer))
                 continue;
-            if (_ui.IsUiOpen(uid, StationOsUiKey.Key, viewer))
+            if (_ui.IsUiOpen(uid, RobustOsUiKey.Key, viewer))
                 UpdateComputerUi(uid, comp, viewer);
         }
 
-        var pdaQuery = EntityQueryEnumerator<StationOsPdaComponent>();
+        var pdaQuery = EntityQueryEnumerator<RobustOsPdaComponent>();
         while (pdaQuery.MoveNext(out var uid, out var comp))
         {
             if (comp.Viewer is not { } viewer || !Exists(viewer))
                 continue;
-            if (_ui.IsUiOpen(uid, StationOsUiKey.Key, viewer))
+            if (_ui.IsUiOpen(uid, RobustOsUiKey.Key, viewer))
                 UpdatePdaUi(uid, comp, viewer);
         }
     }
@@ -156,18 +158,18 @@ public sealed partial class StationOsSystem : EntitySystem
 
     #region Stationary PC
 
-    private void OnComputerOpened(EntityUid uid, StationOsComputerComponent comp, BoundUIOpenedEvent args)
+    private void OnComputerOpened(EntityUid uid, RobustOsComputerComponent comp, BoundUIOpenedEvent args)
     {
-        if (!args.UiKey.Equals(StationOsUiKey.Key))
+        if (!args.UiKey.Equals(RobustOsUiKey.Key))
             return;
 
         comp.Viewer = args.Actor;
         UpdateComputerUi(uid, comp, args.Actor);
     }
 
-    private void OnComputerClosed(EntityUid uid, StationOsComputerComponent comp, BoundUIClosedEvent args)
+    private void OnComputerClosed(EntityUid uid, RobustOsComputerComponent comp, BoundUIClosedEvent args)
     {
-        if (!args.UiKey.Equals(StationOsUiKey.Key))
+        if (!args.UiKey.Equals(RobustOsUiKey.Key))
             return;
 
         if (comp.Viewer == args.Actor)
@@ -175,7 +177,7 @@ public sealed partial class StationOsSystem : EntitySystem
         RemoveOnline(args.Actor, uid);
     }
 
-    private void OnComputerMessage(EntityUid uid, StationOsComputerComponent comp, StationOsUiMessage msg)
+    private void OnComputerMessage(EntityUid uid, RobustOsComputerComponent comp, RobustOsUiMessage msg)
     {
         if (!IsPowered(uid))
             return;
@@ -183,7 +185,7 @@ public sealed partial class StationOsSystem : EntitySystem
         comp.Viewer = msg.Actor;
         comp.Notice = string.Empty;
 
-        if (msg.Action == StationOsAction.ScanFingerprint)
+        if (msg.Action == RobustOsAction.ScanFingerprint)
         {
             TryFingerprintLogin(uid, comp, msg.Actor);
             UpdateComputerUi(uid, comp, msg.Actor);
@@ -203,7 +205,7 @@ public sealed partial class StationOsSystem : EntitySystem
         UpdateComputerUi(uid, comp, msg.Actor);
     }
 
-    private void OnComputerInteractHand(EntityUid uid, StationOsComputerComponent comp, InteractHandEvent args)
+    private void OnComputerInteractHand(EntityUid uid, RobustOsComputerComponent comp, InteractHandEvent args)
     {
         if (!IsPowered(uid))
             return;
@@ -214,11 +216,11 @@ public sealed partial class StationOsSystem : EntitySystem
             _popup.PopupEntity(comp.Notice, args.User, args.User);
 
         comp.Viewer = args.User;
-        if (_ui.IsUiOpen(uid, StationOsUiKey.Key, args.User))
+        if (_ui.IsUiOpen(uid, RobustOsUiKey.Key, args.User))
             UpdateComputerUi(uid, comp, args.User);
     }
 
-    private bool TryFingerprintLogin(EntityUid uid, StationOsComputerComponent comp, EntityUid actor)
+    private bool TryFingerprintLogin(EntityUid uid, RobustOsComputerComponent comp, EntityUid actor)
     {
         if (_inventory.TryGetSlotEntity(actor, "gloves", out _))
         {
@@ -241,6 +243,7 @@ public sealed partial class StationOsSystem : EntitySystem
 
         var accountId = GetActorAccountId(actor, session.UserId);
         var account = _net.GetOrCreateCharacterAccount(accountId, session.UserId, GetActorAccountNickname(actor));
+        _net.ApplyPendingCharacterSettings(account, session.UserId, GetActorAccountNickname(actor));
         account.BiometricHash = StationNetSystem.HashFingerprint(fingerprint.Fingerprint);
         _net.Save();
 
@@ -253,18 +256,18 @@ public sealed partial class StationOsSystem : EntitySystem
 
     #region PDA
 
-    private void OnPdaOpened(EntityUid uid, StationOsPdaComponent comp, BoundUIOpenedEvent args)
+    private void OnPdaOpened(EntityUid uid, RobustOsPdaComponent comp, BoundUIOpenedEvent args)
     {
-        if (!args.UiKey.Equals(StationOsUiKey.Key))
+        if (!args.UiKey.Equals(RobustOsUiKey.Key))
             return;
 
         comp.Viewer = args.Actor;
         UpdatePdaUi(uid, comp, args.Actor);
     }
 
-    private void OnPdaClosed(EntityUid uid, StationOsPdaComponent comp, BoundUIClosedEvent args)
+    private void OnPdaClosed(EntityUid uid, RobustOsPdaComponent comp, BoundUIClosedEvent args)
     {
-        if (!args.UiKey.Equals(StationOsUiKey.Key))
+        if (!args.UiKey.Equals(RobustOsUiKey.Key))
             return;
 
         if (comp.Viewer == args.Actor)
@@ -272,34 +275,35 @@ public sealed partial class StationOsSystem : EntitySystem
         RemoveOnline(args.Actor, uid);
     }
 
-    private void OnPdaMessage(EntityUid uid, StationOsPdaComponent comp, StationOsUiMessage msg)
+    private void OnPdaMessage(EntityUid uid, RobustOsPdaComponent comp, RobustOsUiMessage msg)
     {
         comp.Viewer = msg.Actor;
         comp.Notice = string.Empty;
 
-        if (msg.Action == StationOsAction.Logout)
+        if (msg.Action == RobustOsAction.Logout)
         {
-            _ui.CloseUi(uid, StationOsUiKey.Key, msg.Actor);
+            _ui.CloseUi(uid, RobustOsUiKey.Key, msg.Actor);
             return;
         }
 
         if (!TryGetSession(msg.Actor, out var session))
             return;
 
-        if (msg.Action is StationOsAction.UseCharacterAccount or StationOsAction.CreateRoundAccount)
+        if (msg.Action is RobustOsAction.UseCharacterAccount or RobustOsAction.CreateRoundAccount)
         {
-            TryBindCardAccount(uid, comp, session, msg.Action == StationOsAction.CreateRoundAccount);
+            TryBindCardAccount(uid, comp, session, msg.Action == RobustOsAction.CreateRoundAccount);
             UpdatePdaUi(uid, comp, msg.Actor);
             return;
         }
 
         if (comp.BoundAccountId is null)
-            TryBindPdaToCardAccount(uid, comp);
+            TryBindPdaToCardAccount(uid, comp, session, msg.Actor);
 
         if (comp.BoundAccountId is null ||
             !TryGetPdaCard(uid, out var cardUid) ||
-            !TryComp<StationOsCardAccountComponent>(cardUid, out var cardAccount) ||
-            cardAccount.AccountId != comp.BoundAccountId)
+            !TryComp<RobustOsCardAccountComponent>(cardUid, out var cardAccount) ||
+            cardAccount.AccountId != comp.BoundAccountId ||
+            !CanUseAccount(comp.BoundAccountId, session.UserId, GetActorAccountNickname(msg.Actor)))
         {
             UpdatePdaUi(uid, comp, msg.Actor);
             return;
@@ -313,7 +317,7 @@ public sealed partial class StationOsSystem : EntitySystem
 
     #region Desktop actions
 
-    private void HandleDesktopAction(EntityUid term, StationOsUiMessage msg, ICommonSession session, bool isPda, string accountId)
+    private void HandleDesktopAction(EntityUid term, RobustOsUiMessage msg, ICommonSession session, bool isPda, string accountId)
     {
         var account = _net.GetOrCreateAccount(accountId);
         if (isPda &&
@@ -331,7 +335,7 @@ public sealed partial class StationOsSystem : EntitySystem
 
         switch (msg.Action)
         {
-            case StationOsAction.UnbindPdas:
+            case RobustOsAction.UnbindPdas:
             {
                 if (isPda)
                     return;
@@ -339,7 +343,7 @@ public sealed partial class StationOsSystem : EntitySystem
                 SetNotice(term, isPda, $"Отвязано КПК: {count}.");
                 break;
             }
-            case StationOsAction.SetTheme:
+            case RobustOsAction.SetTheme:
             {
                 if (!StationNetSystem.Themes.Contains(msg.Argument))
                     return;
@@ -348,32 +352,32 @@ public sealed partial class StationOsSystem : EntitySystem
                 SetNotice(term, isPda, "Тема рабочего стола изменена.");
                 break;
             }
-            case StationOsAction.SetNickname:
+            case RobustOsAction.SetNickname:
             {
                 _net.TrySetNickname(account, msg.Text, out var nickError);
                 SetNotice(term, isPda, nickError);
                 break;
             }
-            case StationOsAction.Logout:
+            case RobustOsAction.Logout:
             {
                 if (isPda)
                     return;
-                if (TryComp<StationOsComputerComponent>(term, out var computer))
+                if (TryComp<RobustOsComputerComponent>(term, out var computer))
                 {
                     computer.LoggedInUser = null;
                     computer.Notice = string.Empty;
                 }
                 break;
             }
-            case StationOsAction.Refresh:
+            case RobustOsAction.Refresh:
                 break;
-            case StationOsAction.BuyGame:
+            case RobustOsAction.BuyGame:
             {
                 _net.BuyGame(account, msg.Argument, out var buyError);
                 SetNotice(term, isPda, buyError);
                 break;
             }
-            case StationOsAction.SendChat:
+            case RobustOsAction.SendChat:
             {
                 var text = msg.Text.Trim();
                 if (text.Length == 0)
@@ -386,7 +390,7 @@ public sealed partial class StationOsSystem : EntitySystem
                 _net.SendRoundChat(account.Nickname, job, isPda ? "[КПК]" : "[ПК]", text);
                 break;
             }
-            case StationOsAction.SendDirect:
+            case RobustOsAction.SendDirect:
             {
                 if (!Guid.TryParse(msg.Argument, out var targetGuid))
                 {
@@ -403,32 +407,32 @@ public sealed partial class StationOsSystem : EntitySystem
                     SetNotice(term, isPda, dmError);
                 break;
             }
-            case StationOsAction.CreatePost:
+            case RobustOsAction.CreatePost:
             {
                 _net.CreatePost(session.UserId, account.Nickname, msg.Argument, msg.Text, out var postError);
                 SetNotice(term, isPda, postError.Length > 0 ? postError : "Пост опубликован.");
                 break;
             }
-            case StationOsAction.AddComment:
+            case RobustOsAction.AddComment:
             {
                 _net.AddComment(session.UserId, account.Nickname, msg.Value, msg.Text, out var commentError);
                 if (commentError.Length > 0)
                     SetNotice(term, isPda, commentError);
                 break;
             }
-            case StationOsAction.UpvotePost:
+            case RobustOsAction.UpvotePost:
             {
                 _net.ToggleUpvote(session.UserId, msg.Value);
                 break;
             }
-            case StationOsAction.Ss15Action:
+            case RobustOsAction.Ss15Action:
             {
                 if (!_net.IsOwned(account, StationNetSystem.GameSs15))
                     return;
                 _net.ApplySs15Action(accountId, msg.Argument);
                 break;
             }
-            case StationOsAction.SubmitMinesweeper:
+            case RobustOsAction.SubmitMinesweeper:
             {
                 if (!_net.IsOwned(account, StationNetSystem.GameMinesweeper))
                     return;
@@ -436,7 +440,7 @@ public sealed partial class StationOsSystem : EntitySystem
                     SetNotice(term, isPda, "Рекорд сапёра сохранён.");
                 break;
             }
-            case StationOsAction.SubmitClicker:
+            case RobustOsAction.SubmitClicker:
             {
                 if (!_net.IsOwned(account, StationNetSystem.GameClicker))
                     return;
@@ -444,27 +448,27 @@ public sealed partial class StationOsSystem : EntitySystem
                     SetNotice(term, isPda, "Рекорд кликера сохранён.");
                 break;
             }
-            case StationOsAction.BindVehicle:
-            case StationOsAction.UnbindVehicle:
-            case StationOsAction.ToggleVehicleAi:
+            case RobustOsAction.BindVehicle:
+            case RobustOsAction.UnbindVehicle:
+            case RobustOsAction.ToggleVehicleAi:
                 HandleVehicleAction(term, isPda, msg, session, msg.Actor);
                 break;
-            case StationOsAction.BuyMarketItem:
+            case RobustOsAction.BuyMarketItem:
                 HandleMarketAction(term, isPda, msg, session, msg.Actor, accountId);
                 break;
-            case StationOsAction.SetPin:
+            case RobustOsAction.SetPin:
             {
                 _net.SetPin(account, msg.Argument, out var pinError);
                 SetNotice(term, isPda, pinError);
                 break;
             }
-            case StationOsAction.TransferMoney:
+            case RobustOsAction.TransferMoney:
             {
                 _net.TransferMoney(accountId, msg.Argument, msg.Value, out var transferError);
                 SetNotice(term, isPda, transferError);
                 break;
             }
-            case StationOsAction.SubmitCoin:
+            case RobustOsAction.SubmitCoin:
             {
                 if (!_net.IsOwned(account, StationNetSystem.GameCoin))
                     return;
@@ -476,7 +480,7 @@ public sealed partial class StationOsSystem : EntitySystem
                     : $"Вы поставили на {side}. Проигрыш. Серия сброшена.";
                 break;
             }
-            case StationOsAction.SubmitGuess:
+            case RobustOsAction.SubmitGuess:
             {
                 if (!_net.IsOwned(account, StationNetSystem.GameGuess))
                     return;
@@ -495,7 +499,7 @@ public sealed partial class StationOsSystem : EntitySystem
     private int UnbindPdas(string accountId)
     {
         var targets = new List<EntityUid>();
-        var query = EntityQueryEnumerator<StationOsPdaComponent>();
+        var query = EntityQueryEnumerator<RobustOsPdaComponent>();
         while (query.MoveNext(out var uid, out var pda))
         {
             if (pda.BoundAccountId == accountId)
@@ -504,10 +508,10 @@ public sealed partial class StationOsSystem : EntitySystem
 
         foreach (var uid in targets)
         {
-            var pda = Comp<StationOsPdaComponent>(uid);
+            var pda = Comp<RobustOsPdaComponent>(uid);
             pda.BoundAccountId = null;
             pda.Notice = "КПК отвязан от учётной записи.";
-            if (pda.Viewer is { } viewer && _ui.IsUiOpen(uid, StationOsUiKey.Key, viewer))
+            if (pda.Viewer is { } viewer && _ui.IsUiOpen(uid, RobustOsUiKey.Key, viewer))
                 UpdatePdaUi(uid, pda, viewer);
         }
 
@@ -518,48 +522,111 @@ public sealed partial class StationOsSystem : EntitySystem
     {
         if (isPda)
         {
-            if (TryComp<StationOsPdaComponent>(term, out var pda))
+            if (TryComp<RobustOsPdaComponent>(term, out var pda))
                 pda.Notice = text;
             return;
         }
 
-        if (TryComp<StationOsComputerComponent>(term, out var computer))
+        if (TryComp<RobustOsComputerComponent>(term, out var computer))
             computer.Notice = text;
+    }
+
+    #endregion
+
+    #region Char settings (lobby)
+
+    private void HandleCharSettingsMessage(MsgRobustOsCharSettings message)
+    {
+        var session = _players.GetSessionById(message.MsgChannel.UserId);
+        if (session == null)
+            return;
+
+        var userId = session.UserId;
+        var characterName = message.CharacterName?.Trim() ?? string.Empty;
+
+        var response = new MsgRobustOsCharSettings
+        {
+            CharacterName = characterName,
+            Action = message.Action
+        };
+
+        switch (message.Action)
+        {
+            case RobustOsCharSettingsAction.Get:
+                var (nick, pinSet) = _net.GetPendingCharacterSettings(userId, characterName);
+                response.Success = true;
+                response.Nickname = nick;
+                response.PinSet = pinSet;
+                break;
+            case RobustOsCharSettingsAction.SetNickname:
+                if (_net.TrySetPendingCharacterNickname(userId, characterName, message.Value, out var nickError))
+                {
+                    response.Success = true;
+                    response.Error = nickError;
+                }
+                else
+                {
+                    response.Success = false;
+                    response.Error = nickError;
+                }
+                var (n, _) = _net.GetPendingCharacterSettings(userId, characterName);
+                response.Nickname = n;
+                response.PinSet = _net.GetPendingCharacterSettings(userId, characterName).PinSet;
+                break;
+            case RobustOsCharSettingsAction.SetPin:
+                if (_net.TrySetPendingCharacterPin(userId, characterName, message.Value, out var pinError))
+                {
+                    response.Success = true;
+                    response.Error = pinError;
+                }
+                else
+                {
+                    response.Success = false;
+                    response.Error = pinError;
+                }
+                var (nn, pp) = _net.GetPendingCharacterSettings(userId, characterName);
+                response.Nickname = nn;
+                response.PinSet = pp;
+                break;
+        }
+
+        _netManager.ServerSendMessage(response, session.Channel);
     }
 
     #endregion
 
     #region State building
 
-    private void UpdateComputerUi(EntityUid uid, StationOsComputerComponent comp, EntityUid actor)
+    private void UpdateComputerUi(EntityUid uid, RobustOsComputerComponent comp, EntityUid actor)
     {
-        if (!_ui.IsUiOpen(uid, StationOsUiKey.Key, actor))
+        if (!_ui.IsUiOpen(uid, RobustOsUiKey.Key, actor))
             return;
 
         var state = BuildComputerState(uid, comp, actor);
-        if (state.Stage == StationOsStage.Desktop)
+        if (state.Stage == RobustOsStage.Desktop)
             RegisterOnline(actor, uid, false);
         else
             RemoveOnline(actor, uid);
-        _ui.SetUiState(uid, StationOsUiKey.Key, state);
+        _ui.SetUiState(uid, RobustOsUiKey.Key, state);
     }
 
-    private void UpdatePdaUi(EntityUid uid, StationOsPdaComponent comp, EntityUid actor)
+    private void UpdatePdaUi(EntityUid uid, RobustOsPdaComponent comp, EntityUid actor)
     {
-        if (!_ui.IsUiOpen(uid, StationOsUiKey.Key, actor))
+        if (!_ui.IsUiOpen(uid, RobustOsUiKey.Key, actor))
             return;
 
-        TryBindPdaToCardAccount(uid, comp);
+        if (comp.BoundAccountId is null && TryGetSession(actor, out var session))
+            TryBindPdaToCardAccount(uid, comp, session, actor);
 
         var state = BuildPdaState(uid, comp, actor);
-        if (state.Stage == StationOsStage.Desktop)
+        if (state.Stage == RobustOsStage.Desktop)
             RegisterOnline(actor, uid, true);
         else
             RemoveOnline(actor, uid);
-        _ui.SetUiState(uid, StationOsUiKey.Key, state);
+        _ui.SetUiState(uid, RobustOsUiKey.Key, state);
     }
 
-    private bool TryBindPdaToCardAccount(EntityUid uid, StationOsPdaComponent comp)
+    private bool TryBindPdaToCardAccount(EntityUid uid, RobustOsPdaComponent comp, ICommonSession session, EntityUid actor)
     {
         if (comp.BoundAccountId is not null)
             return false;
@@ -567,16 +634,22 @@ public sealed partial class StationOsSystem : EntitySystem
         if (!TryGetPdaCard(uid, out var cardUid))
             return false;
 
-        if (!TryComp<StationOsCardAccountComponent>(cardUid, out var cardAccount) ||
+        if (!TryComp<RobustOsCardAccountComponent>(cardUid, out var cardAccount) ||
             string.IsNullOrEmpty(cardAccount.AccountId))
             return false;
+
+        if (!CanUseAccount(cardAccount.AccountId, session.UserId, GetActorAccountNickname(actor)))
+        {
+            comp.Notice = "ID-карта привязана к другой учётной записи.";
+            return false;
+        }
 
         comp.BoundAccountId = cardAccount.AccountId;
         comp.Notice = "КПК привязан к ID-карте.";
         return true;
     }
 
-    private bool TryBindCardAccount(EntityUid uid, StationOsPdaComponent comp, ICommonSession session, bool roundOnly)
+    private bool TryBindCardAccount(EntityUid uid, RobustOsPdaComponent comp, ICommonSession session, bool roundOnly)
     {
         if (comp.BoundAccountId is not null)
         {
@@ -590,9 +663,16 @@ public sealed partial class StationOsSystem : EntitySystem
             return false;
         }
 
-        if (TryComp<StationOsCardAccountComponent>(cardUid, out var existing) &&
+        if (TryComp<RobustOsCardAccountComponent>(cardUid, out var existing) &&
             !string.IsNullOrEmpty(existing.AccountId))
         {
+            if (session.AttachedEntity is not { } pcActor ||
+                !CanUseAccount(existing.AccountId, session.UserId, GetActorAccountNickname(pcActor)))
+            {
+                comp.Notice = "ID-карта привязана к другой учётной записи.";
+                return false;
+            }
+
             comp.BoundAccountId = existing.AccountId;
             comp.Notice = "КПК привязан к ID-карте.";
             return true;
@@ -607,10 +687,11 @@ public sealed partial class StationOsSystem : EntitySystem
         else
         {
             accountId = MakeCharacterAccountId(session.UserId, nick);
-            _net.GetOrCreateCharacterAccount(accountId, session.UserId, nick);
+            var account = _net.GetOrCreateCharacterAccount(accountId, session.UserId, nick);
+            _net.ApplyPendingCharacterSettings(account, session.UserId, nick);
         }
 
-        var cardAccount = EnsureComp<StationOsCardAccountComponent>(cardUid);
+        var cardAccount = EnsureComp<RobustOsCardAccountComponent>(cardUid);
         cardAccount.AccountId = accountId;
         cardAccount.RoundOnly = roundOnly;
         comp.BoundAccountId = accountId;
@@ -682,17 +763,36 @@ public sealed partial class StationOsSystem : EntitySystem
 
     private string GetCharacterAccountId(EntityUid cardUid, NetUserId userId, string name)
     {
-        if (TryComp<StationOsCardAccountComponent>(cardUid, out var cardAccount) &&
-            !string.IsNullOrEmpty(cardAccount.AccountId))
+        if (TryComp<RobustOsCardAccountComponent>(cardUid, out var cardAccount) &&
+            !string.IsNullOrEmpty(cardAccount.AccountId) &&
+            CanUseAccount(cardAccount.AccountId, userId, name))
             return cardAccount.AccountId;
 
         return MakeCharacterAccountId(userId, name);
     }
 
     /// <summary>
+    /// An account can be used only by the player and the character it was created for.
+    /// </summary>
+    private bool CanUseAccount(string accountId, NetUserId userId, string characterName)
+    {
+        if (!_net.TryGetAccount(accountId, out var account))
+            return false;
+
+        if (account.UserId != userId.ToString())
+            return false;
+
+        if (!string.IsNullOrWhiteSpace(account.CharacterName) &&
+            !string.Equals(account.CharacterName.Trim(), characterName.Trim(), StringComparison.OrdinalIgnoreCase))
+            return false;
+
+        return true;
+    }
+
+    /// <summary>
     /// Returns the account of the character played by the session.
     /// </summary>
-    public StationOsAccount GetOrCreateActorAccount(ICommonSession session)
+    public RobustOsAccount GetOrCreateActorAccount(ICommonSession session)
     {
         if (session.AttachedEntity is { Valid: true } actor)
         {
@@ -704,11 +804,11 @@ public sealed partial class StationOsSystem : EntitySystem
         return _net.GetOrCreateCharacterAccount(fallbackId, session.UserId, session.Name);
     }
 
-    private StationOsUiState BuildComputerState(EntityUid uid, StationOsComputerComponent comp, EntityUid actor)
+    private RobustOsUiState BuildComputerState(EntityUid uid, RobustOsComputerComponent comp, EntityUid actor)
     {
-        var state = new StationOsUiState
+        var state = new RobustOsUiState
         {
-            Stage = StationOsStage.Fingerprint,
+            Stage = RobustOsStage.Fingerprint,
             IsPda = false,
             DeviceName = "Стационарный ПК",
             Notice = comp.Notice,
@@ -726,16 +826,16 @@ public sealed partial class StationOsSystem : EntitySystem
 
         var accountId = GetActorAccountId(actor, session.UserId);
         var account = _net.GetOrCreateCharacterAccount(accountId, session.UserId, GetActorAccountNickname(actor));
-        state.Stage = StationOsStage.Desktop;
+        state.Stage = RobustOsStage.Desktop;
         FillDesktopState(state, session.UserId, accountId, account, uid, actor, false);
         return state;
     }
 
-    private StationOsUiState BuildPdaState(EntityUid uid, StationOsPdaComponent comp, EntityUid actor)
+    private RobustOsUiState BuildPdaState(EntityUid uid, RobustOsPdaComponent comp, EntityUid actor)
     {
-        var state = new StationOsUiState
+        var state = new RobustOsUiState
         {
-            Stage = StationOsStage.BindCard,
+            Stage = RobustOsStage.BindCard,
             IsPda = true,
             DeviceName = "КПК",
             Notice = comp.Notice,
@@ -749,9 +849,17 @@ public sealed partial class StationOsSystem : EntitySystem
         if (comp.BoundAccountId is null)
         {
             if (hasCard &&
-                TryComp<StationOsCardAccountComponent>(cardUid, out var boundCard) &&
+                TryComp<RobustOsCardAccountComponent>(cardUid, out var boundCard) &&
                 !string.IsNullOrEmpty(boundCard.AccountId))
             {
+                if (!CanUseAccount(boundCard.AccountId, session.UserId, GetActorAccountNickname(actor)))
+                {
+                    state.HasIdCard = true;
+                    state.IdCardName = GetCardDisplayName(cardUid, uid);
+                    state.Notice = "ID-карта привязана к другой учётной записи.";
+                    return state;
+                }
+
                 comp.BoundAccountId = boundCard.AccountId;
             }
             else
@@ -773,32 +881,33 @@ public sealed partial class StationOsSystem : EntitySystem
 
         if (!hasCard)
         {
-            state.Stage = StationOsStage.NeedId;
+            state.Stage = RobustOsStage.NeedId;
             if (string.IsNullOrEmpty(state.Notice))
                 state.Notice = "Вставьте ID-карту.";
             return state;
         }
 
-        if (!TryComp<StationOsCardAccountComponent>(cardUid, out var cardAccount) ||
-            cardAccount.AccountId != comp.BoundAccountId)
+        if (!TryComp<RobustOsCardAccountComponent>(cardUid, out var cardAccount) ||
+            cardAccount.AccountId != comp.BoundAccountId ||
+            !CanUseAccount(comp.BoundAccountId, session.UserId, GetActorAccountNickname(actor)))
         {
-            state.Stage = StationOsStage.Locked;
+            state.Stage = RobustOsStage.Locked;
             state.Notice = "КПК привязан к другому аккаунту. Вставьте его ID-карту или отвяжите КПК на стационарном ПК.";
             return state;
         }
 
         var nick = GetCardDisplayName(cardUid, uid);
         var account = _net.GetOrCreateCharacterAccount(comp.BoundAccountId, session.UserId, nick);
-        state.Stage = StationOsStage.Desktop;
+        state.Stage = RobustOsStage.Desktop;
         FillDesktopState(state, session.UserId, comp.BoundAccountId, account, uid, actor, true);
         return state;
     }
 
     private void FillDesktopState(
-        StationOsUiState state,
+        RobustOsUiState state,
         NetUserId userId,
         string accountId,
-        StationOsAccount account,
+        RobustOsAccount account,
         EntityUid term,
         EntityUid actor,
         bool isPda)
@@ -849,7 +958,7 @@ public sealed partial class StationOsSystem : EntitySystem
     private int CountBoundPdas(string accountId)
     {
         var count = 0;
-        var query = EntityQueryEnumerator<StationOsPdaComponent>();
+        var query = EntityQueryEnumerator<RobustOsPdaComponent>();
         while (query.MoveNext(out _, out var pda))
         {
             if (pda.BoundAccountId == accountId)
@@ -859,9 +968,9 @@ public sealed partial class StationOsSystem : EntitySystem
         return count;
     }
 
-    private List<StationOsUserInfo> BuildOnlineUsers()
+    private List<RobustOsUserInfo> BuildOnlineUsers()
     {
-        var result = new List<StationOsUserInfo>();
+        var result = new List<RobustOsUserInfo>();
         foreach (var pair in _online.ToList())
         {
             var entry = pair.Value;
@@ -871,7 +980,7 @@ public sealed partial class StationOsSystem : EntitySystem
                 continue;
             }
 
-            if (!Exists(entry.Terminal) || !_ui.IsUiOpen(entry.Terminal, StationOsUiKey.Key))
+            if (!Exists(entry.Terminal) || !_ui.IsUiOpen(entry.Terminal, RobustOsUiKey.Key))
             {
                 _online.Remove(pair.Key);
                 continue;
@@ -889,7 +998,7 @@ public sealed partial class StationOsSystem : EntitySystem
             if (session.AttachedEntity is { } ent)
                 job = GetJobTitle(ent, entry.Terminal, entry.IsPda);
 
-            result.Add(new StationOsUserInfo
+            result.Add(new RobustOsUserInfo
             {
                 Id = entry.UserId.ToString(),
                 Nick = nick,

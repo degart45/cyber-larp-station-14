@@ -1,38 +1,38 @@
 using Robust.Shared.Serialization;
 
-namespace Content.Shared.StationOS;
+namespace Content.Shared.RobustOS;
 
 /// <summary>
 /// UI key used by the unified SpaceOS / Nanotrasen OS window on both PCs and PDAs.
 /// </summary>
 [Serializable, NetSerializable]
-public enum StationOsUiKey : byte
+public enum RobustOsUiKey : byte
 {
     Key
 }
 
 [Serializable, NetSerializable]
-public enum StationOsTerminalUiKey : byte
+public enum RobustOsTerminalUiKey : byte
 {
     Key
 }
 
 [Serializable, NetSerializable]
-public enum StationOsTerminalKind : byte
+public enum RobustOsTerminalKind : byte
 {
     Atm,
     FineTerminal
 }
 
 [Serializable, NetSerializable]
-public enum StationOsTerminalAction : byte
+public enum RobustOsTerminalAction : byte
 {
     Withdraw,
     PayOption
 }
 
 [Serializable, NetSerializable]
-public enum StationOsStage : byte
+public enum RobustOsStage : byte
 {
     /// <summary>Stationary PC waiting for a fingerprint scan.</summary>
     Fingerprint,
@@ -47,7 +47,7 @@ public enum StationOsStage : byte
 }
 
 [Serializable, NetSerializable]
-public enum StationOsAction : byte
+public enum RobustOsAction : byte
 {
     ScanFingerprint,
     UnbindPdas,
@@ -77,7 +77,7 @@ public enum StationOsAction : byte
 }
 
 [Serializable, NetSerializable]
-public sealed class StationOsGameInfo
+public sealed class RobustOsGameInfo
 {
     public string Id = string.Empty;
     public string Title = string.Empty;
@@ -88,7 +88,7 @@ public sealed class StationOsGameInfo
 }
 
 [Serializable, NetSerializable]
-public sealed class StationOsUserInfo
+public sealed class RobustOsUserInfo
 {
     public string Id = string.Empty;
     public string Nick = string.Empty;
@@ -97,7 +97,7 @@ public sealed class StationOsUserInfo
 }
 
 [Serializable, NetSerializable]
-public sealed class StationOsChatLine
+public sealed class RobustOsChatLine
 {
     public string Nick = string.Empty;
     public string Job = string.Empty;
@@ -107,7 +107,7 @@ public sealed class StationOsChatLine
 }
 
 [Serializable, NetSerializable]
-public sealed class StationOsDirectLine
+public sealed class RobustOsDirectLine
 {
     public string FromId = string.Empty;
     public string FromNick = string.Empty;
@@ -118,7 +118,7 @@ public sealed class StationOsDirectLine
 }
 
 [Serializable, NetSerializable]
-public sealed class StationOsCommentInfo
+public sealed class RobustOsCommentInfo
 {
     public string AuthorNick = string.Empty;
     public string Text = string.Empty;
@@ -126,7 +126,7 @@ public sealed class StationOsCommentInfo
 }
 
 [Serializable, NetSerializable]
-public sealed class StationOsPostInfo
+public sealed class RobustOsPostInfo
 {
     public int Id;
     public string AuthorId = string.Empty;
@@ -136,18 +136,18 @@ public sealed class StationOsPostInfo
     public string Time = string.Empty;
     public int Upvotes;
     public bool Voted;
-    public List<StationOsCommentInfo> Comments = new();
+    public List<RobustOsCommentInfo> Comments = new();
 }
 
 [Serializable, NetSerializable]
-public sealed class StationOsScoreInfo
+public sealed class RobustOsScoreInfo
 {
     public string Nick = string.Empty;
     public int Value;
 }
 
 [Serializable, NetSerializable]
-public sealed class StationOsSs15State
+public sealed class RobustOsSs15State
 {
     public bool Running;
     public int Rounds;
@@ -158,7 +158,7 @@ public sealed class StationOsSs15State
 /// An AI car shown in the Robust#OS vehicle app. Binding is runtime-only and never persists.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class StationOsVehicleInfo
+public sealed class RobustOsVehicleInfo
 {
     public string Id = string.Empty;
     public string Name = string.Empty;
@@ -172,7 +172,7 @@ public sealed class StationOsVehicleInfo
 /// An item in the Robust#OS marketplace, delivered by a drone from space.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class StationOsMarketItemInfo
+public sealed class RobustOsMarketItemInfo
 {
     public string Id = string.Empty;
     public string Name = string.Empty;
@@ -185,7 +185,7 @@ public sealed class StationOsMarketItemInfo
 /// A marketplace order that is on its way by drone.
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class StationOsDeliveryInfo
+public sealed class RobustOsDeliveryInfo
 {
     public string ItemName = string.Empty;
     public string BuyerName = string.Empty;
@@ -196,9 +196,9 @@ public sealed class StationOsDeliveryInfo
 /// Single state for the whole OS window (desktop, store, messenger, forum, mini-games).
 /// </summary>
 [Serializable, NetSerializable]
-public sealed class StationOsUiState : BoundUserInterfaceState
+public sealed class RobustOsUiState : BoundUserInterfaceState
 {
-    public StationOsStage Stage;
+    public RobustOsStage Stage;
     public bool IsPda;
     public string DeviceName = string.Empty;
     public string Notice = string.Empty;
@@ -224,25 +224,25 @@ public sealed class StationOsUiState : BoundUserInterfaceState
     public bool NicknameCustom;
     public bool RoundAccount;
     public string IdCardName = string.Empty;
-    public StationOsSs15State Ss15 = new();
-    public List<StationOsGameInfo> Store = new();
+    public RobustOsSs15State Ss15 = new();
+    public List<RobustOsGameInfo> Store = new();
     public List<string> Library = new();
-    public List<StationOsUserInfo> OnlineUsers = new();
-    public List<StationOsChatLine> RoundChat = new();
-    public List<StationOsDirectLine> DirectMessages = new();
-    public List<StationOsPostInfo> Posts = new();
-    public List<StationOsScoreInfo> ClickerScores = new();
-    public List<StationOsScoreInfo> MinesweeperScores = new();
-    public List<StationOsScoreInfo> Ss15Scores = new();
-    public List<StationOsScoreInfo> CoinScores = new();
-    public List<StationOsScoreInfo> GuessScores = new();
-    public List<StationOsVehicleInfo> Vehicles = new();
-    public List<StationOsMarketItemInfo> Market = new();
-    public List<StationOsDeliveryInfo> Deliveries = new();
+    public List<RobustOsUserInfo> OnlineUsers = new();
+    public List<RobustOsChatLine> RoundChat = new();
+    public List<RobustOsDirectLine> DirectMessages = new();
+    public List<RobustOsPostInfo> Posts = new();
+    public List<RobustOsScoreInfo> ClickerScores = new();
+    public List<RobustOsScoreInfo> MinesweeperScores = new();
+    public List<RobustOsScoreInfo> Ss15Scores = new();
+    public List<RobustOsScoreInfo> CoinScores = new();
+    public List<RobustOsScoreInfo> GuessScores = new();
+    public List<RobustOsVehicleInfo> Vehicles = new();
+    public List<RobustOsMarketItemInfo> Market = new();
+    public List<RobustOsDeliveryInfo> Deliveries = new();
 }
 
 [Serializable, NetSerializable]
-public sealed class StationOsTerminalOptionInfo
+public sealed class RobustOsTerminalOptionInfo
 {
     public string Id = string.Empty;
     public string Name = string.Empty;
@@ -251,9 +251,9 @@ public sealed class StationOsTerminalOptionInfo
 }
 
 [Serializable, NetSerializable]
-public sealed class StationOsTerminalState : BoundUserInterfaceState
+public sealed class RobustOsTerminalState : BoundUserInterfaceState
 {
-    public StationOsTerminalKind Kind;
+    public RobustOsTerminalKind Kind;
     public string Title = string.Empty;
     public string Notice = string.Empty;
     public string DepartmentName = string.Empty;
@@ -263,22 +263,22 @@ public sealed class StationOsTerminalState : BoundUserInterfaceState
     public int DepartmentBalance;
     public bool HasCard;
     public bool AccessDenied;
-    public List<StationOsTerminalOptionInfo> Options = new();
+    public List<RobustOsTerminalOptionInfo> Options = new();
 }
 
 [Serializable, NetSerializable]
-public sealed class StationOsTerminalMessage : BoundUserInterfaceMessage
+public sealed class RobustOsTerminalMessage : BoundUserInterfaceMessage
 {
-    public StationOsTerminalAction Action;
+    public RobustOsTerminalAction Action;
     public string Argument = string.Empty;
     public string Text = string.Empty;
     public int Value;
 
-    public StationOsTerminalMessage()
+    public RobustOsTerminalMessage()
     {
     }
 
-    public StationOsTerminalMessage(StationOsTerminalAction action, string argument = "", string text = "", int value = 0)
+    public RobustOsTerminalMessage(RobustOsTerminalAction action, string argument = "", string text = "", int value = 0)
     {
         Action = action;
         Argument = argument;
@@ -288,18 +288,18 @@ public sealed class StationOsTerminalMessage : BoundUserInterfaceMessage
 }
 
 [Serializable, NetSerializable]
-public sealed class StationOsUiMessage : BoundUserInterfaceMessage
+public sealed class RobustOsUiMessage : BoundUserInterfaceMessage
 {
-    public StationOsAction Action;
+    public RobustOsAction Action;
     public string Argument = string.Empty;
     public string Text = string.Empty;
     public int Value;
 
-    public StationOsUiMessage()
+    public RobustOsUiMessage()
     {
     }
 
-    public StationOsUiMessage(StationOsAction action, string argument = "", string text = "", int value = 0)
+    public RobustOsUiMessage(RobustOsAction action, string argument = "", string text = "", int value = 0)
     {
         Action = action;
         Argument = argument;

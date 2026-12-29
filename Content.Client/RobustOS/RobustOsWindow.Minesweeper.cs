@@ -1,12 +1,12 @@
 using System.Numerics;
-using Content.Shared.StationOS;
+using Content.Shared.RobustOS;
 using Robust.Client.UserInterface;
 using Robust.Client.UserInterface.Controls;
 using Robust.Shared.Maths;
 
-namespace Content.Client.StationOS;
+namespace Content.Client.RobustOS;
 
-public sealed partial class StationOsWindow
+public sealed partial class RobustOsWindow
 {
     private const int MineSize = 9;
     private const int MineCount = 10;
@@ -43,7 +43,7 @@ public sealed partial class StationOsWindow
         UpdateMineButtons();
     }
 
-    private Control BuildMinesweeper(StationOsUiState state)
+    private Control BuildMinesweeper(RobustOsUiState state)
     {
         var root = VBox(4);
 
@@ -268,7 +268,7 @@ public sealed partial class StationOsWindow
         if (!_mineSubmitted)
         {
             _mineSubmitted = true;
-            Send(StationOsAction.SubmitMinesweeper, value: seconds);
+            Send(RobustOsAction.SubmitMinesweeper, value: seconds);
         }
     }
 

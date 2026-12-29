@@ -132,6 +132,7 @@ public sealed partial class StandSystem : EntitySystem
         "ActionStandSummon",
         "ActionStandControl",
         "ActionStandTarget",
+        "ActionStandCancelTarget",
         "ActionStandBlock",
         "ActionStandGravityImpulse",
         "ActionStandGravityPull",
@@ -214,6 +215,8 @@ public sealed partial class StandSystem : EntitySystem
 
         SubscribeLocalEvent<StandOwnerComponent, StandTargetEvent>((uid, _, args) => HandleTarget(uid, args));
         SubscribeLocalEvent<StandComponent, StandTargetEvent>((uid, _, args) => HandleTarget(uid, args));
+        SubscribeLocalEvent<StandOwnerComponent, StandCancelTargetEvent>((uid, _, args) => HandleCancelTarget(uid, args));
+        SubscribeLocalEvent<StandComponent, StandCancelTargetEvent>((uid, _, args) => HandleCancelTarget(uid, args));
 
         SubscribeLocalEvent<StandOwnerComponent, StandBlockEvent>((uid, _, args) => HandleBlock(uid, args));
         SubscribeLocalEvent<StandComponent, StandBlockEvent>((uid, _, args) => HandleBlock(uid, args));
@@ -447,6 +450,7 @@ public sealed partial class StandSystem : EntitySystem
             "ActionStandSummon",
             "ActionStandControl",
             "ActionStandTarget",
+            "ActionStandCancelTarget",
             "ActionStandBlock",
         };
 
@@ -846,6 +850,23 @@ public sealed partial class StandSystem : EntitySystem
         comp.Target = args.Target;
         comp.AiTarget = false;
         _popup.PopupEntity($"Target set: {MetaData(args.Target).EntityName}", performer, performer);
+    }
+
+    private void HandleCancelTarget(EntityUid performer, StandCancelTargetEvent args)
+    {
+        args.Handled = true;
+        if (!TryResolve(performer, out _, out _, out _, out var comp) || comp == null)
+            return;
+
+        if (comp.Target == null)
+        {
+            _popup.PopupEntity("No target set.", performer, performer);
+            return;
+        }
+
+        comp.Target = null;
+        comp.AiTarget = false;
+        _popup.PopupEntity("Target cleared.", performer, performer);
     }
 
     private void HandleBlock(EntityUid performer, StandBlockEvent args)

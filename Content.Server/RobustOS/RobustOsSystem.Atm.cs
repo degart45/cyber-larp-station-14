@@ -8,20 +8,20 @@ using Content.Shared.Interaction;
 using Content.Shared.Mobs.Components;
 using Content.Shared.Popups;
 using Content.Shared.Stacks;
-using Content.Shared.StationOS;
+using Content.Shared.RobustOS;
 using Content.Shared.UserInterface;
 using Robust.Shared.Map;
 using Robust.Shared.Network;
 using Robust.Shared.Player;
 
-namespace Content.Server.StationOS;
+namespace Content.Server.RobustOS;
 
 /// <summary>
-/// StationOS terminals: ATMs (deposit cash, withdraw credits with PIN) and fine/service
+/// RobustOS terminals: ATMs (deposit cash, withdraw credits with PIN) and fine/service
 /// terminals whose payments go to the Security department budget. Department ATMs work
 /// only for employees of the matching department.
 /// </summary>
-public sealed partial class StationOsSystem
+public sealed partial class RobustOsSystem
 {
     [Dependency] private SharedStackSystem _stack = default!;
 
@@ -42,21 +42,21 @@ public sealed partial class StationOsSystem
 
     private void InitializeAtm()
     {
-        SubscribeLocalEvent<StationOsAtmComponent, InteractUsingEvent>(OnAtmInteractUsing);
+        SubscribeLocalEvent<RobustOsAtmComponent, InteractUsingEvent>(OnAtmInteractUsing);
         SubscribeLocalEvent<MobStateComponent, EntitySpokeEvent>(OnAtmSpoke);
 
-        SubscribeLocalEvent<StationOsAtmComponent, InteractHandEvent>(OnAtmInteractHand);
-        SubscribeLocalEvent<StationOsAtmComponent, BoundUIOpenedEvent>(OnAtmOpened);
-        SubscribeLocalEvent<StationOsAtmComponent, StationOsTerminalMessage>(OnAtmMessage);
+        SubscribeLocalEvent<RobustOsAtmComponent, InteractHandEvent>(OnAtmInteractHand);
+        SubscribeLocalEvent<RobustOsAtmComponent, BoundUIOpenedEvent>(OnAtmOpened);
+        SubscribeLocalEvent<RobustOsAtmComponent, RobustOsTerminalMessage>(OnAtmMessage);
 
-        SubscribeLocalEvent<StationOsFineTerminalComponent, InteractHandEvent>(OnFineInteractHand);
-        SubscribeLocalEvent<StationOsFineTerminalComponent, BoundUIOpenedEvent>(OnFineOpened);
-        SubscribeLocalEvent<StationOsFineTerminalComponent, StationOsTerminalMessage>(OnFineMessage);
+        SubscribeLocalEvent<RobustOsFineTerminalComponent, InteractHandEvent>(OnFineInteractHand);
+        SubscribeLocalEvent<RobustOsFineTerminalComponent, BoundUIOpenedEvent>(OnFineOpened);
+        SubscribeLocalEvent<RobustOsFineTerminalComponent, RobustOsTerminalMessage>(OnFineMessage);
     }
 
     #region ATM cash deposit
 
-    private void OnAtmInteractUsing(EntityUid uid, StationOsAtmComponent atm, InteractUsingEvent args)
+    private void OnAtmInteractUsing(EntityUid uid, RobustOsAtmComponent atm, InteractUsingEvent args)
     {
         if (args.Handled)
             return;
@@ -87,7 +87,7 @@ public sealed partial class StationOsSystem
             args.User,
             args.User);
         args.Handled = true;
-        if (_ui.IsUiOpen(uid, StationOsTerminalUiKey.Key, args.User))
+        if (_ui.IsUiOpen(uid, RobustOsTerminalUiKey.Key, args.User))
             UpdateAtmUi(uid, atm, args.User, string.Empty);
     }
 
@@ -103,7 +103,7 @@ public sealed partial class StationOsSystem
             return;
 
         var total = 0;
-        var query = EntityQueryEnumerator<StationOsAtmComponent>();
+        var query = EntityQueryEnumerator<RobustOsAtmComponent>();
         while (query.MoveNext(out _, out var atm))
         {
             if (!atm.Pending.TryGetValue(session.UserId, out var pending))
@@ -128,25 +128,25 @@ public sealed partial class StationOsSystem
 
     #region ATM UI
 
-    private void OnAtmInteractHand(EntityUid uid, StationOsAtmComponent comp, InteractHandEvent args)
+    private void OnAtmInteractHand(EntityUid uid, RobustOsAtmComponent comp, InteractHandEvent args)
     {
-        _ui.TryOpenUi(uid, StationOsTerminalUiKey.Key, args.User);
+        _ui.TryOpenUi(uid, RobustOsTerminalUiKey.Key, args.User);
     }
 
-    private void OnAtmOpened(EntityUid uid, StationOsAtmComponent comp, BoundUIOpenedEvent args)
+    private void OnAtmOpened(EntityUid uid, RobustOsAtmComponent comp, BoundUIOpenedEvent args)
     {
-        if (!args.UiKey.Equals(StationOsTerminalUiKey.Key))
+        if (!args.UiKey.Equals(RobustOsTerminalUiKey.Key))
             return;
         UpdateAtmUi(uid, comp, args.Actor, string.Empty);
     }
 
-    private void OnAtmMessage(EntityUid uid, StationOsAtmComponent comp, StationOsTerminalMessage msg)
+    private void OnAtmMessage(EntityUid uid, RobustOsAtmComponent comp, RobustOsTerminalMessage msg)
     {
         if (!TryGetSession(msg.Actor, out var session))
             return;
 
         var notice = string.Empty;
-        if (msg.Action == StationOsTerminalAction.Withdraw)
+        if (msg.Action == RobustOsTerminalAction.Withdraw)
         {
             var account = GetOrCreateActorAccount(session);
             notice = HandleWithdraw(uid, comp, account, msg);
@@ -155,7 +155,7 @@ public sealed partial class StationOsSystem
         UpdateAtmUi(uid, comp, msg.Actor, notice);
     }
 
-    private string HandleWithdraw(EntityUid uid, StationOsAtmComponent comp, StationOsAccount account, StationOsTerminalMessage msg)
+    private string HandleWithdraw(EntityUid uid, RobustOsAtmComponent comp, RobustOsAccount account, RobustOsTerminalMessage msg)
     {
         if (!TryGetCardAndDepartments(msg.Actor, out var cardName, out var departments))
             return "Приложите ID-карту к терминалу.";
@@ -187,12 +187,12 @@ public sealed partial class StationOsSystem
         return $"Снято {amount} кр. Баланс: {account.Money} кр. ({cardName})";
     }
 
-    private void UpdateAtmUi(EntityUid uid, StationOsAtmComponent comp, EntityUid actor, string notice)
+    private void UpdateAtmUi(EntityUid uid, RobustOsAtmComponent comp, EntityUid actor, string notice)
     {
-        if (!_ui.IsUiOpen(uid, StationOsTerminalUiKey.Key, actor))
+        if (!_ui.IsUiOpen(uid, RobustOsTerminalUiKey.Key, actor))
             return;
 
-        var state = BuildBaseTerminalState(actor, StationOsTerminalKind.Atm, "Банкомат", comp.Department, out var account, out var accessDenied);
+        var state = BuildBaseTerminalState(actor, RobustOsTerminalKind.Atm, "Банкомат", comp.Department, out var account, out var accessDenied);
         if (account != null && TryGetSession(actor, out var session))
         {
             comp.Pending.TryGetValue(session.UserId, out var pending);
@@ -203,32 +203,32 @@ public sealed partial class StationOsSystem
         if (string.IsNullOrEmpty(notice) && accessDenied)
             notice = "Банкомат обслуживает только сотрудников этого отдела.";
         state.Notice = notice;
-        _ui.SetUiState(uid, StationOsTerminalUiKey.Key, state);
+        _ui.SetUiState(uid, RobustOsTerminalUiKey.Key, state);
     }
 
     #endregion
 
     #region Fine / service terminal
 
-    private void OnFineInteractHand(EntityUid uid, StationOsFineTerminalComponent comp, InteractHandEvent args)
+    private void OnFineInteractHand(EntityUid uid, RobustOsFineTerminalComponent comp, InteractHandEvent args)
     {
-        _ui.TryOpenUi(uid, StationOsTerminalUiKey.Key, args.User);
+        _ui.TryOpenUi(uid, RobustOsTerminalUiKey.Key, args.User);
     }
 
-    private void OnFineOpened(EntityUid uid, StationOsFineTerminalComponent comp, BoundUIOpenedEvent args)
+    private void OnFineOpened(EntityUid uid, RobustOsFineTerminalComponent comp, BoundUIOpenedEvent args)
     {
-        if (!args.UiKey.Equals(StationOsTerminalUiKey.Key))
+        if (!args.UiKey.Equals(RobustOsTerminalUiKey.Key))
             return;
         UpdateFineUi(uid, args.Actor, string.Empty);
     }
 
-    private void OnFineMessage(EntityUid uid, StationOsFineTerminalComponent comp, StationOsTerminalMessage msg)
+    private void OnFineMessage(EntityUid uid, RobustOsFineTerminalComponent comp, RobustOsTerminalMessage msg)
     {
         if (!TryGetSession(msg.Actor, out var session))
             return;
 
         var notice = string.Empty;
-        if (msg.Action == StationOsTerminalAction.PayOption)
+        if (msg.Action == RobustOsTerminalAction.PayOption)
         {
             var account = GetOrCreateActorAccount(session);
             notice = HandleFinePayment(account, msg);
@@ -237,7 +237,7 @@ public sealed partial class StationOsSystem
         UpdateFineUi(uid, msg.Actor, notice);
     }
 
-    private string HandleFinePayment(StationOsAccount account, StationOsTerminalMessage msg)
+    private string HandleFinePayment(RobustOsAccount account, RobustOsTerminalMessage msg)
     {
         var option = FineOptions.FirstOrDefault(o => o.Id == msg.Argument);
         if (option == null)
@@ -263,16 +263,16 @@ public sealed partial class StationOsSystem
 
     private void UpdateFineUi(EntityUid uid, EntityUid actor, string notice)
     {
-        if (!_ui.IsUiOpen(uid, StationOsTerminalUiKey.Key, actor))
+        if (!_ui.IsUiOpen(uid, RobustOsTerminalUiKey.Key, actor))
             return;
 
-        var state = BuildBaseTerminalState(actor, StationOsTerminalKind.FineTerminal, "Терминал штрафов и услуг", string.Empty, out var account, out _);
+        var state = BuildBaseTerminalState(actor, RobustOsTerminalKind.FineTerminal, "Терминал штрафов и услуг", string.Empty, out var account, out _);
         if (account != null)
             state.Balance = account.Money;
         state.DepartmentBalance = _net.GetDepartmentBalance(StationNetSystem.SecurityDepartment);
         foreach (var option in FineOptions)
         {
-            state.Options.Add(new StationOsTerminalOptionInfo
+            state.Options.Add(new RobustOsTerminalOptionInfo
             {
                 Id = option.Id,
                 Name = option.Name,
@@ -283,24 +283,24 @@ public sealed partial class StationOsSystem
         if (string.IsNullOrEmpty(notice))
             notice = state.Notice;
         state.Notice = notice;
-        _ui.SetUiState(uid, StationOsTerminalUiKey.Key, state);
+        _ui.SetUiState(uid, RobustOsTerminalUiKey.Key, state);
     }
 
     #endregion
 
     #region Helpers
 
-    private StationOsTerminalState BuildBaseTerminalState(
+    private RobustOsTerminalState BuildBaseTerminalState(
         EntityUid actor,
-        StationOsTerminalKind kind,
+        RobustOsTerminalKind kind,
         string title,
         string department,
-        out StationOsAccount? account,
+        out RobustOsAccount? account,
         out bool accessDenied)
     {
         account = null;
         accessDenied = false;
-        var state = new StationOsTerminalState
+        var state = new RobustOsTerminalState
         {
             Kind = kind,
             Title = title,
@@ -331,7 +331,7 @@ public sealed partial class StationOsSystem
         return state;
     }
 
-    private bool HasAtmAccess(StationOsAtmComponent atm, EntityUid actor, out string error)
+    private bool HasAtmAccess(RobustOsAtmComponent atm, EntityUid actor, out string error)
     {
         error = string.Empty;
         if (string.IsNullOrEmpty(atm.Department))

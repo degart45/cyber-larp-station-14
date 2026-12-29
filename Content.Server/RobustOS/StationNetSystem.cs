@@ -3,13 +3,13 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Content.Shared.GameTicking;
-using Content.Shared.StationOS;
+using Content.Shared.RobustOS;
 using Robust.Shared.ContentPack;
 using Robust.Shared.Network;
 using Robust.Shared.Random;
 using Robust.Shared.Utility;
 
-namespace Content.Server.StationOS;
+namespace Content.Server.RobustOS;
 
 /// <summary>
 /// Global persistent service for SpaceOS: accounts, StationSteam library, forum,
@@ -29,7 +29,7 @@ public sealed partial class StationNetSystem : EntitySystem
 
     public static readonly string[] Themes = { "classic", "nt", "dark" };
 
-    private static readonly ResPath DbPath = new("/stationos.json");
+    private static readonly ResPath DbPath = new("/robustos.json");
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         WriteIndented = true,
@@ -51,10 +51,10 @@ public sealed partial class StationNetSystem : EntitySystem
         public string Time = string.Empty;
     }
 
-    private StationOsDatabase _db = new();
+    private RobustOsDatabase _db = new();
     private readonly Dictionary<string, BindingEntry> _bindingCodes = new();
     private readonly List<RoundChatEntry> _roundChat = new();
-    private readonly Dictionary<string, StationOsSs15State> _ss15Runs = new();
+    private readonly Dictionary<string, RobustOsSs15State> _ss15Runs = new();
     private readonly Dictionary<string, int> _coinStreaks = new();
     private readonly Dictionary<string, GuessRun> _guessRuns = new();
     private readonly Dictionary<string, int> _departmentBudgets = new();
@@ -89,22 +89,23 @@ public sealed partial class StationNetSystem : EntitySystem
                 return;
 
             var json = _resources.UserData.ReadAllText(DbPath);
-            var loaded = JsonSerializer.Deserialize<StationOsDatabase>(json, JsonOptions);
+            var loaded = JsonSerializer.Deserialize<RobustOsDatabase>(json, JsonOptions);
             if (loaded != null)
                 _db = loaded;
         }
         catch (Exception e)
         {
-            Log.Error($"Failed to load StationOS database: {e}");
-            _db = new StationOsDatabase();
+            Log.Error($"Failed to load RobustOS database: {e}");
+            _db = new RobustOsDatabase();
         }
 
-        _db.Accounts ??= new Dictionary<string, StationOsAccount>();
+        _db.Accounts ??= new Dictionary<string, RobustOsAccount>();
+        _db.PendingCharacterSettings ??= new Dictionary<string, RobustOsPendingCharSettings>();
         // Round-only accounts never survive a restart.
         foreach (var accountId in _db.Accounts.Where(p => p.Value.RoundOnly).Select(p => p.Key).ToList())
             _db.Accounts.Remove(accountId);
-        _db.Posts ??= new List<StationOsPostData>();
-        _db.DirectMessages ??= new List<StationOsDirectData>();
+        _db.Posts ??= new List<RobustOsPostData>();
+        _db.DirectMessages ??= new List<RobustOsDirectData>();
         if (_db.NextPostId < 1)
             _db.NextPostId = 1;
     }
@@ -118,7 +119,7 @@ public sealed partial class StationNetSystem : EntitySystem
         }
         catch (Exception e)
         {
-            Log.Error($"Failed to save StationOS database: {e}");
+            Log.Error($"Failed to save RobustOS database: {e}");
         }
     }
 
@@ -162,17 +163,17 @@ public sealed partial class StationNetSystem : EntitySystem
         return Convert.ToHexString(hash);
     }
 
-    public bool TryGetAccount(string accountId, out StationOsAccount account)
+    public bool TryGetAccount(string accountId, out RobustOsAccount account)
     {
         return _db.Accounts.TryGetValue(accountId, out account!);
     }
 
-    public StationOsAccount GetOrCreateAccount(string accountId, string ownerId = "")
+    public RobustOsAccount GetOrCreateAccount(string accountId, string ownerId = "")
     {
         if (_db.Accounts.TryGetValue(accountId, out var account))
             return account;
 
-        account = new StationOsAccount { AccountId = accountId, UserId = ownerId };
+        account = new RobustOsAccount { AccountId = accountId, UserId = ownerId };
         _db.Accounts[accountId] = account;
         Save();
         return account;
@@ -182,7 +183,7 @@ public sealed partial class StationNetSystem : EntitySystem
     /// Returns the persistent account of a character. A legacy account keyed by the player id
     /// is moved to the first character account so old credits are not lost.
     /// </summary>
-    public StationOsAccount GetOrCreateCharacterAccount(string accountId, NetUserId owner, string nickname)
+    public RobustOsAccount GetOrCreateCharacterAccount(string accountId, NetUserId owner, string nickname)
     {
         if (!_db.Accounts.ContainsKey(accountId) &&
             _db.Accounts.TryGetValue(owner.ToString(), out var legacy) &&
@@ -194,6 +195,8 @@ public sealed partial class StationNetSystem : EntitySystem
         }
 
         var account = GetOrCreateAccount(accountId, owner.ToString());
+        if (string.IsNullOrWhiteSpace(account.CharacterName) && !string.IsNullOrWhiteSpace(nickname))
+            account.CharacterName = nickname.Trim();
         SetAccountNickname(account, nickname);
         Save();
         return account;
@@ -202,14 +205,15 @@ public sealed partial class StationNetSystem : EntitySystem
     /// <summary>
     /// Creates an account that lives only for the current round. It is removed on round restart.
     /// </summary>
-    public StationOsAccount CreateRoundAccount(NetUserId owner, string nickname)
+    public RobustOsAccount CreateRoundAccount(NetUserId owner, string nickname)
     {
         var accountId = $"round:{Guid.NewGuid():N}";
-        var account = new StationOsAccount
+        var account = new RobustOsAccount
         {
             AccountId = accountId,
             UserId = owner.ToString(),
             RoundOnly = true,
+            CharacterName = nickname.Trim(),
             Nickname = nickname.Trim()
         };
         _db.Accounts[accountId] = account;
@@ -217,7 +221,7 @@ public sealed partial class StationNetSystem : EntitySystem
         return account;
     }
 
-    public void SetAccountNickname(StationOsAccount account, string nickname)
+    public void SetAccountNickname(RobustOsAccount account, string nickname)
     {
         // A nickname chosen by the player is unique and must not be overwritten by the character name.
         if (account.CustomNickname)
@@ -233,7 +237,7 @@ public sealed partial class StationNetSystem : EntitySystem
     /// <summary>
     /// Sets a unique nickname chosen by the player. Nicknames are compared case-insensitively.
     /// </summary>
-    public bool TrySetNickname(StationOsAccount account, string nickname, out string error)
+    public bool TrySetNickname(RobustOsAccount account, string nickname, out string error)
     {
         error = string.Empty;
         nickname = nickname.Trim();
@@ -270,6 +274,113 @@ public sealed partial class StationNetSystem : EntitySystem
         Save();
         error = "Никнейм сохранён.";
         return true;
+    }
+
+    private static string PendingKey(NetUserId userId, string characterName)
+    {
+        return $"{userId}:{(characterName ?? string.Empty).Trim().ToLowerInvariant()}";
+    }
+
+    public (string Nickname, bool PinSet) GetPendingCharacterSettings(NetUserId userId, string characterName)
+    {
+        if (string.IsNullOrWhiteSpace(characterName))
+            return (string.Empty, false);
+
+        if (!_db.PendingCharacterSettings.TryGetValue(PendingKey(userId, characterName), out var pending))
+            return (string.Empty, false);
+
+        return (pending.Nickname ?? string.Empty, !string.IsNullOrEmpty(pending.Pin));
+    }
+
+    public bool TrySetPendingCharacterNickname(NetUserId userId, string characterName, string nickname, out string error)
+    {
+        error = string.Empty;
+        nickname = (nickname ?? string.Empty).Trim();
+
+        if (string.IsNullOrWhiteSpace(characterName))
+        {
+            error = "Имя персонажа не указано.";
+            return false;
+        }
+
+        if (nickname.Length > 0)
+        {
+            if (nickname.Length < 2 || nickname.Length > 16)
+            {
+                error = "Никнейм должен быть от 2 до 16 символов.";
+                return false;
+            }
+
+            foreach (var c in nickname)
+            {
+                if (!char.IsLetterOrDigit(c) && c != '_' && c != '-')
+                {
+                    error = "В никнейме допустимы только буквы, цифры, _ и -.";
+                    return false;
+                }
+            }
+
+            foreach (var pair in _db.Accounts)
+            {
+                if (string.Equals(pair.Value.Nickname, nickname, StringComparison.OrdinalIgnoreCase))
+                {
+                    error = "Этот никнейм уже занят. Выберите другой.";
+                    return false;
+                }
+            }
+        }
+
+        var key = PendingKey(userId, characterName);
+        if (!_db.PendingCharacterSettings.TryGetValue(key, out var pending))
+        {
+            pending = new RobustOsPendingCharSettings();
+            _db.PendingCharacterSettings[key] = pending;
+        }
+
+        pending.Nickname = nickname;
+        Save();
+        error = nickname.Length == 0 ? "Никнейм сброшен." : "Никнейм сохранён.";
+        return true;
+    }
+
+    public bool TrySetPendingCharacterPin(NetUserId userId, string characterName, string pin, out string error)
+    {
+        error = string.Empty;
+        if (!StationNetSystem.TryValidatePin(pin, out error))
+            return false;
+
+        if (string.IsNullOrWhiteSpace(characterName))
+        {
+            error = "Имя персонажа не указано.";
+            return false;
+        }
+
+        var key = PendingKey(userId, characterName);
+        if (!_db.PendingCharacterSettings.TryGetValue(key, out var pending))
+        {
+            pending = new RobustOsPendingCharSettings();
+            _db.PendingCharacterSettings[key] = pending;
+        }
+
+        pending.Pin = pin.Trim();
+        Save();
+        error = "PIN-код сохранён.";
+        return true;
+    }
+
+    public void ApplyPendingCharacterSettings(RobustOsAccount account, NetUserId userId, string characterName)
+    {
+        if (string.IsNullOrWhiteSpace(characterName))
+            return;
+
+        if (!_db.PendingCharacterSettings.TryGetValue(PendingKey(userId, characterName), out var pending))
+            return;
+
+        if (!string.IsNullOrWhiteSpace(pending.Nickname) && !account.CustomNickname)
+            TrySetNickname(account, pending.Nickname, out _);
+
+        if (!string.IsNullOrEmpty(pending.Pin) && string.IsNullOrEmpty(account.Pin))
+            SetPin(account, pending.Pin, out _);
     }
 
     #endregion
@@ -339,9 +450,9 @@ public sealed partial class StationNetSystem : EntitySystem
 
     #region Store and library
 
-    public List<StationOsGameInfo> GetStore(StationOsAccount account)
+    public List<RobustOsGameInfo> GetStore(RobustOsAccount account)
     {
-        return new List<StationOsGameInfo>
+        return new List<RobustOsGameInfo>
         {
             new()
             {
@@ -391,12 +502,12 @@ public sealed partial class StationNetSystem : EntitySystem
         };
     }
 
-    public bool IsOwned(StationOsAccount account, string gameId)
+    public bool IsOwned(RobustOsAccount account, string gameId)
     {
         return account.OwnedGames.Contains(gameId);
     }
 
-    public bool BuyGame(StationOsAccount account, string gameId, out string error)
+    public bool BuyGame(RobustOsAccount account, string gameId, out string error)
     {
         error = string.Empty;
         if (account.OwnedGames.Contains(gameId))
@@ -442,8 +553,14 @@ public sealed partial class StationNetSystem : EntitySystem
         return true;
     }
 
-    public bool SetPin(StationOsAccount account, string pin, out string error)
+    public bool SetPin(RobustOsAccount account, string pin, out string error)
     {
+        if (!string.IsNullOrEmpty(account.Pin))
+        {
+            error = "PIN-код уже задан. Изменить его нельзя.";
+            return false;
+        }
+
         pin = pin.Trim();
         if (!TryValidatePin(pin, out error))
             return false;
@@ -454,7 +571,7 @@ public sealed partial class StationNetSystem : EntitySystem
         return true;
     }
 
-    public bool VerifyPin(StationOsAccount account, string pin)
+    public bool VerifyPin(RobustOsAccount account, string pin)
     {
         return !string.IsNullOrEmpty(account.Pin) && account.Pin == pin.Trim();
     }
@@ -476,7 +593,7 @@ public sealed partial class StationNetSystem : EntitySystem
         }
 
         toNickname = toNickname.Trim();
-        StationOsAccount? toAccount = null;
+        RobustOsAccount? toAccount = null;
         foreach (var pair in _db.Accounts)
         {
             if (pair.Key == fromAccountId)
@@ -518,7 +635,7 @@ public sealed partial class StationNetSystem : EntitySystem
 
     #region Round chat and direct messages
 
-    public void AddMoney(StationOsAccount account, int amount)
+    public void AddMoney(RobustOsAccount account, int amount)
     {
         account.Money += amount;
         Save();
@@ -545,9 +662,9 @@ public sealed partial class StationNetSystem : EntitySystem
             _roundChat.RemoveAt(0);
     }
 
-    public List<StationOsChatLine> GetRoundChat()
+    public List<RobustOsChatLine> GetRoundChat()
     {
-        return _roundChat.Select(l => new StationOsChatLine
+        return _roundChat.Select(l => new RobustOsChatLine
         {
             Nick = l.Nick,
             Job = l.Job,
@@ -581,7 +698,7 @@ public sealed partial class StationNetSystem : EntitySystem
         if (text.Length > 300)
             text = text[..300];
 
-        _db.DirectMessages.Add(new StationOsDirectData
+        _db.DirectMessages.Add(new RobustOsDirectData
         {
             FromId = from.ToString(),
             FromNick = fromNick,
@@ -598,12 +715,12 @@ public sealed partial class StationNetSystem : EntitySystem
         return true;
     }
 
-    public List<StationOsDirectLine> GetDirectMessages(NetUserId userId)
+    public List<RobustOsDirectLine> GetDirectMessages(NetUserId userId)
     {
         var uid = userId.ToString();
         return _db.DirectMessages
             .Where(m => m.FromId == uid || m.ToId == uid)
-            .Select(m => new StationOsDirectLine
+            .Select(m => new RobustOsDirectLine
             {
                 FromId = m.FromId,
                 FromNick = m.FromNick,
@@ -618,12 +735,12 @@ public sealed partial class StationNetSystem : EntitySystem
 
     #region RediStation forum
 
-    public List<StationOsPostInfo> GetPosts(NetUserId viewerId)
+    public List<RobustOsPostInfo> GetPosts(NetUserId viewerId)
     {
         var uid = viewerId.ToString();
         return _db.Posts
             .OrderByDescending(p => p.Id)
-            .Select(p => new StationOsPostInfo
+            .Select(p => new RobustOsPostInfo
             {
                 Id = p.Id,
                 AuthorId = p.AuthorId,
@@ -633,7 +750,7 @@ public sealed partial class StationNetSystem : EntitySystem
                 Time = p.Time,
                 Upvotes = p.UpvotedBy.Count,
                 Voted = p.UpvotedBy.Contains(uid),
-                Comments = p.Comments.Select(c => new StationOsCommentInfo
+                Comments = p.Comments.Select(c => new RobustOsCommentInfo
                 {
                     AuthorNick = c.AuthorNick,
                     Text = c.Text,
@@ -662,7 +779,7 @@ public sealed partial class StationNetSystem : EntitySystem
         if (string.IsNullOrWhiteSpace(authorNick))
             authorNick = author.ToString();
 
-        _db.Posts.Add(new StationOsPostData
+        _db.Posts.Add(new RobustOsPostData
         {
             Id = _db.NextPostId++,
             AuthorId = author.ToString(),
@@ -700,7 +817,7 @@ public sealed partial class StationNetSystem : EntitySystem
         if (string.IsNullOrWhiteSpace(authorNick))
             authorNick = author.ToString();
 
-        post.Comments.Add(new StationOsCommentData
+        post.Comments.Add(new RobustOsCommentData
         {
             AuthorId = author.ToString(),
             AuthorNick = authorNick,
@@ -729,17 +846,17 @@ public sealed partial class StationNetSystem : EntitySystem
 
     #region Mini-games
 
-    public StationOsSs15State GetSs15State(string accountId)
+    public RobustOsSs15State GetSs15State(string accountId)
     {
         if (!_ss15Runs.TryGetValue(accountId, out var run))
-            return new StationOsSs15State();
+            return new RobustOsSs15State();
 
         return CloneSs15(run);
     }
 
-    private static StationOsSs15State CloneSs15(StationOsSs15State run)
+    private static RobustOsSs15State CloneSs15(RobustOsSs15State run)
     {
-        return new StationOsSs15State
+        return new RobustOsSs15State
         {
             Running = run.Running,
             Rounds = run.Rounds,
@@ -747,11 +864,11 @@ public sealed partial class StationNetSystem : EntitySystem
         };
     }
 
-    public StationOsSs15State ApplySs15Action(string accountId, string action)
+    public RobustOsSs15State ApplySs15Action(string accountId, string action)
     {
         if (!_ss15Runs.TryGetValue(accountId, out var run))
         {
-            run = new StationOsSs15State();
+            run = new RobustOsSs15State();
             _ss15Runs[accountId] = run;
         }
 
@@ -849,13 +966,13 @@ public sealed partial class StationNetSystem : EntitySystem
         return _coinStreaks.TryGetValue(accountId, out var streak) ? streak : 0;
     }
 
-    public List<StationOsScoreInfo> GetCoinScores()
+    public List<RobustOsScoreInfo> GetCoinScores()
     {
         return _db.Accounts.Values
             .Where(a => a.CoinBest > 0)
             .OrderByDescending(a => a.CoinBest)
             .Take(10)
-            .Select(a => new StationOsScoreInfo { Nick = a.Nickname, Value = a.CoinBest })
+            .Select(a => new RobustOsScoreInfo { Nick = a.Nickname, Value = a.CoinBest })
             .ToList();
     }
 
@@ -896,13 +1013,13 @@ public sealed partial class StationNetSystem : EntitySystem
         return true;
     }
 
-    public List<StationOsScoreInfo> GetGuessScores()
+    public List<RobustOsScoreInfo> GetGuessScores()
     {
         return _db.Accounts.Values
             .Where(a => a.GuessBest > 0)
             .OrderBy(a => a.GuessBest)
             .Take(10)
-            .Select(a => new StationOsScoreInfo { Nick = a.Nickname, Value = a.GuessBest })
+            .Select(a => new RobustOsScoreInfo { Nick = a.Nickname, Value = a.GuessBest })
             .ToList();
     }
 
@@ -921,33 +1038,33 @@ public sealed partial class StationNetSystem : EntitySystem
         return true;
     }
 
-    public List<StationOsScoreInfo> GetClickerScores()
+    public List<RobustOsScoreInfo> GetClickerScores()
     {
         return _db.Accounts.Values
             .Where(a => a.ClickerBest > 0)
             .OrderByDescending(a => a.ClickerBest)
             .Take(10)
-            .Select(a => new StationOsScoreInfo { Nick = a.Nickname, Value = a.ClickerBest })
+            .Select(a => new RobustOsScoreInfo { Nick = a.Nickname, Value = a.ClickerBest })
             .ToList();
     }
 
-    public List<StationOsScoreInfo> GetMinesweeperScores()
+    public List<RobustOsScoreInfo> GetMinesweeperScores()
     {
         return _db.Accounts.Values
             .Where(a => a.MinesweeperBest > 0)
             .OrderBy(a => a.MinesweeperBest)
             .Take(10)
-            .Select(a => new StationOsScoreInfo { Nick = a.Nickname, Value = a.MinesweeperBest })
+            .Select(a => new RobustOsScoreInfo { Nick = a.Nickname, Value = a.MinesweeperBest })
             .ToList();
     }
 
-    public List<StationOsScoreInfo> GetSs15Scores()
+    public List<RobustOsScoreInfo> GetSs15Scores()
     {
         return _db.Accounts.Values
             .Where(a => a.Ss15Rounds > 0)
             .OrderByDescending(a => a.Ss15Rounds)
             .Take(10)
-            .Select(a => new StationOsScoreInfo { Nick = a.Nickname, Value = a.Ss15Rounds })
+            .Select(a => new RobustOsScoreInfo { Nick = a.Nickname, Value = a.Ss15Rounds })
             .ToList();
     }
 

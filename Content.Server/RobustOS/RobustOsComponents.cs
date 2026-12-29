@@ -5,13 +5,13 @@ using Robust.Shared.Maths;
 using Robust.Shared.Network;
 using Robust.Shared.ViewVariables;
 
-namespace Content.Server.StationOS;
+namespace Content.Server.RobustOS;
 
 /// <summary>
 /// Marks a stationary computer as a SpaceOS terminal.
 /// </summary>
 [RegisterComponent]
-public sealed partial class StationOsComputerComponent : Component
+public sealed partial class RobustOsComputerComponent : Component
 {
     [ViewVariables]
     public NetUserId? LoggedInUser;
@@ -31,7 +31,7 @@ public sealed partial class StationOsComputerComponent : Component
 /// Runtime binding state of a PDA to a character SpaceOS account.
 /// </summary>
 [RegisterComponent]
-public sealed partial class StationOsPdaComponent : Component
+public sealed partial class RobustOsPdaComponent : Component
 {
     [ViewVariables]
     public string? BoundAccountId;
@@ -48,7 +48,7 @@ public sealed partial class StationOsPdaComponent : Component
 /// between rounds, while a round-only account is removed on round restart.
 /// </summary>
 [RegisterComponent]
-public sealed partial class StationOsCardAccountComponent : Component
+public sealed partial class RobustOsCardAccountComponent : Component
 {
     [ViewVariables]
     public string AccountId = string.Empty;
@@ -61,7 +61,7 @@ public sealed partial class StationOsCardAccountComponent : Component
 /// PDA cartridge program that launches the Robust#OS desktop window.
 /// </summary>
 [RegisterComponent]
-public sealed partial class StationOsCartridgeComponent : Component
+public sealed partial class RobustOsCartridgeComponent : Component
 {
 }
 
@@ -70,7 +70,7 @@ public sealed partial class StationOsCartridgeComponent : Component
 /// The binding lives only in this component and is never saved to the JSON database.
 /// </summary>
 [RegisterComponent]
-public sealed partial class StationOsAiCarComponent : Component
+public sealed partial class RobustOsAiCarComponent : Component
 {
     [ViewVariables]
     public NetUserId? BoundUser;
@@ -83,11 +83,11 @@ public sealed partial class StationOsAiCarComponent : Component
 }
 
 /// <summary>
-/// An ATM that accepts cash. The inserted money is credited to the StationOS account
+/// An ATM that accepts cash. The inserted money is credited to the RobustOS account
 /// after the player says "перевести".
 /// </summary>
 [RegisterComponent]
-public sealed partial class StationOsAtmComponent : Component
+public sealed partial class RobustOsAtmComponent : Component
 {
     [DataField]
     [ViewVariables]
@@ -101,7 +101,7 @@ public sealed partial class StationOsAtmComponent : Component
 /// A terminal that accepts fines and service payments. The money goes to the Security department budget.
 /// </summary>
 [RegisterComponent]
-public sealed partial class StationOsFineTerminalComponent : Component
+public sealed partial class RobustOsFineTerminalComponent : Component
 {
 }
 
@@ -110,7 +110,7 @@ public sealed partial class StationOsFineTerminalComponent : Component
 /// Runtime only.
 /// </summary>
 [RegisterComponent]
-public sealed partial class StationOsDeliveryDroneComponent : Component
+public sealed partial class RobustOsDeliveryDroneComponent : Component
 {
     [ViewVariables]
     public NetUserId BuyerId;
@@ -141,7 +141,7 @@ public sealed partial class StationOsDeliveryDroneComponent : Component
 /// A delivered parcel that can be opened only with the ID card of the buyer name.
 /// </summary>
 [RegisterComponent]
-public sealed partial class StationOsDeliveryParcelComponent : Component
+public sealed partial class RobustOsDeliveryParcelComponent : Component
 {
     [ViewVariables]
     public NetUserId OwnerId;

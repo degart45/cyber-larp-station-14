@@ -7,7 +7,7 @@ using Content.Shared.Popups;
 using Robust.Server.Player;
 using Robust.Shared.Console;
 
-namespace Content.Server.StationOS;
+namespace Content.Server.RobustOS;
 
 [AdminCommand(AdminFlags.Admin)]
 public sealed partial class CcMoneyCommand : IConsoleCommand
@@ -41,7 +41,7 @@ public sealed partial class CcMoneyCommand : IConsoleCommand
         }
 
         var net = _entManager.System<StationNetSystem>();
-        var account = _entManager.System<StationOsSystem>().GetOrCreateActorAccount(session);
+        var account = _entManager.System<RobustOsSystem>().GetOrCreateActorAccount(session);
         net.AddMoney(account, amount);
 
         var reason = args.Length > 2 ? string.Join(' ', args[2..]) : string.Empty;

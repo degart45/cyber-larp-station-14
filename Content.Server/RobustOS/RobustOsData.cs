@@ -1,20 +1,23 @@
-namespace Content.Server.StationOS;
+namespace Content.Server.RobustOS;
 
 /// <summary>
 /// Persistent data root stored as JSON in user data.
 /// </summary>
-public sealed class StationOsDatabase
+public sealed class RobustOsDatabase
 {
-    public Dictionary<string, StationOsAccount> Accounts { get; set; } = new();
-    public List<StationOsPostData> Posts { get; set; } = new();
-    public List<StationOsDirectData> DirectMessages { get; set; } = new();
+    public Dictionary<string, RobustOsAccount> Accounts { get; set; } = new();
+    public Dictionary<string, RobustOsPendingCharSettings> PendingCharacterSettings { get; set; } = new();
+    public List<RobustOsPostData> Posts { get; set; } = new();
+    public List<RobustOsDirectData> DirectMessages { get; set; } = new();
     public int NextPostId { get; set; } = 1;
 }
 
-public sealed class StationOsAccount
+public sealed class RobustOsAccount
 {
     public string AccountId { get; set; } = string.Empty;
     public string UserId { get; set; } = string.Empty;
+    /// <summary>Name of the character the account was created for.</summary>
+    public string CharacterName { get; set; } = string.Empty;
     /// <summary>Account that lives only for the current round.</summary>
     public bool RoundOnly { get; set; }
     public string Nickname { get; set; } = string.Empty;
@@ -31,7 +34,13 @@ public sealed class StationOsAccount
     public string? Pin { get; set; }
 }
 
-public sealed class StationOsPostData
+public sealed class RobustOsPendingCharSettings
+{
+    public string Nickname { get; set; } = string.Empty;
+    public string? Pin { get; set; }
+}
+
+public sealed class RobustOsPostData
 {
     public int Id { get; set; }
     public string AuthorId { get; set; } = string.Empty;
@@ -40,10 +49,10 @@ public sealed class StationOsPostData
     public string Text { get; set; } = string.Empty;
     public string Time { get; set; } = string.Empty;
     public List<string> UpvotedBy { get; set; } = new();
-    public List<StationOsCommentData> Comments { get; set; } = new();
+    public List<RobustOsCommentData> Comments { get; set; } = new();
 }
 
-public sealed class StationOsCommentData
+public sealed class RobustOsCommentData
 {
     public string AuthorId { get; set; } = string.Empty;
     public string AuthorNick { get; set; } = string.Empty;
@@ -51,7 +60,7 @@ public sealed class StationOsCommentData
     public string Time { get; set; } = string.Empty;
 }
 
-public sealed class StationOsDirectData
+public sealed class RobustOsDirectData
 {
     public string FromId { get; set; } = string.Empty;
     public string FromNick { get; set; } = string.Empty;
