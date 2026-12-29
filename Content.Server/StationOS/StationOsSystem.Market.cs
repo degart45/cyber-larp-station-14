@@ -95,7 +95,7 @@ public sealed partial class StationOsSystem
         return result;
     }
 
-    private void HandleMarketAction(EntityUid term, bool isPda, StationOsUiMessage msg, ICommonSession session, EntityUid actor)
+    private void HandleMarketAction(EntityUid term, bool isPda, StationOsUiMessage msg, ICommonSession session, EntityUid actor, string accountId)
     {
         var entry = MarketEntries.FirstOrDefault(e => e.Id == msg.Argument);
         if (entry == null)
@@ -110,7 +110,7 @@ public sealed partial class StationOsSystem
             return;
         }
 
-        var account = _net.GetOrCreateAccount(session.UserId);
+        var account = _net.GetOrCreateAccount(accountId);
         if (account.Money < entry.Price)
         {
             SetNotice(term, isPda, $"Недостаточно денег. Нужно {entry.Price}, есть {account.Money}.");

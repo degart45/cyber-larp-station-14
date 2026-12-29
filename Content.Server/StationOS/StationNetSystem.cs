@@ -23,6 +23,9 @@ public sealed partial class StationNetSystem : EntitySystem
     public const string GameSs15 = "ss15";
     public const string GameMinesweeper = "minesweeper";
     public const string GameClicker = "clicker";
+    public const string GameCoin = "coin";
+    public const string GameGuess = "guess";
+    public const string SecurityDepartment = "Security";
 
     public static readonly string[] Themes = { "classic", "nt", "dark" };
 
@@ -51,7 +54,16 @@ public sealed partial class StationNetSystem : EntitySystem
     private StationOsDatabase _db = new();
     private readonly Dictionary<string, BindingEntry> _bindingCodes = new();
     private readonly List<RoundChatEntry> _roundChat = new();
-    private readonly Dictionary<NetUserId, StationOsSs15State> _ss15Runs = new();
+    private readonly Dictionary<string, StationOsSs15State> _ss15Runs = new();
+    private readonly Dictionary<string, int> _coinStreaks = new();
+    private readonly Dictionary<string, GuessRun> _guessRuns = new();
+    private readonly Dictionary<string, int> _departmentBudgets = new();
+
+    private sealed class GuessRun
+    {
+        public int Secret;
+        public int Tries;
+    }
 
     public override void Initialize()
     {
@@ -88,6 +100,9 @@ public sealed partial class StationNetSystem : EntitySystem
         }
 
         _db.Accounts ??= new Dictionary<string, StationOsAccount>();
+        // Round-only accounts never survive a restart.
+        foreach (var accountId in _db.Accounts.Where(p => p.Value.RoundOnly).Select(p => p.Key).ToList())
+            _db.Accounts.Remove(accountId);
         _db.Posts ??= new List<StationOsPostData>();
         _db.DirectMessages ??= new List<StationOsDirectData>();
         if (_db.NextPostId < 1)
@@ -112,7 +127,29 @@ public sealed partial class StationNetSystem : EntitySystem
         _roundChat.Clear();
         _bindingCodes.Clear();
         _ss15Runs.Clear();
+        _coinStreaks.Clear();
+        _guessRuns.Clear();
+        _departmentBudgets.Clear();
+
+        // Round-only accounts are deleted; character credits and salaries persist between rounds.
+        foreach (var accountId in _db.Accounts.Where(p => p.Value.RoundOnly).Select(p => p.Key).ToList())
+            _db.Accounts.Remove(accountId);
+
         Save();
+    }
+
+    public void AddDepartmentBalance(string department, int amount)
+    {
+        if (amount == 0)
+            return;
+        _departmentBudgets.TryGetValue(department, out var current);
+        _departmentBudgets[department] = current + amount;
+        Save();
+    }
+
+    public int GetDepartmentBalance(string department)
+    {
+        return _departmentBudgets.TryGetValue(department, out var value) ? value : 0;
     }
 
     #endregion
@@ -125,19 +162,57 @@ public sealed partial class StationNetSystem : EntitySystem
         return Convert.ToHexString(hash);
     }
 
-    public bool TryGetAccount(NetUserId userId, out StationOsAccount account)
+    public bool TryGetAccount(string accountId, out StationOsAccount account)
     {
-        return _db.Accounts.TryGetValue(userId.ToString(), out account!);
+        return _db.Accounts.TryGetValue(accountId, out account!);
     }
 
-    public StationOsAccount GetOrCreateAccount(NetUserId userId)
+    public StationOsAccount GetOrCreateAccount(string accountId, string ownerId = "")
     {
-        var key = userId.ToString();
-        if (_db.Accounts.TryGetValue(key, out var account))
+        if (_db.Accounts.TryGetValue(accountId, out var account))
             return account;
 
-        account = new StationOsAccount { UserId = key };
-        _db.Accounts[key] = account;
+        account = new StationOsAccount { AccountId = accountId, UserId = ownerId };
+        _db.Accounts[accountId] = account;
+        Save();
+        return account;
+    }
+
+    /// <summary>
+    /// Returns the persistent account of a character. A legacy account keyed by the player id
+    /// is moved to the first character account so old credits are not lost.
+    /// </summary>
+    public StationOsAccount GetOrCreateCharacterAccount(string accountId, NetUserId owner, string nickname)
+    {
+        if (!_db.Accounts.ContainsKey(accountId) &&
+            _db.Accounts.TryGetValue(owner.ToString(), out var legacy) &&
+            !legacy.RoundOnly)
+        {
+            _db.Accounts.Remove(owner.ToString());
+            legacy.AccountId = accountId;
+            _db.Accounts[accountId] = legacy;
+        }
+
+        var account = GetOrCreateAccount(accountId, owner.ToString());
+        SetAccountNickname(account, nickname);
+        Save();
+        return account;
+    }
+
+    /// <summary>
+    /// Creates an account that lives only for the current round. It is removed on round restart.
+    /// </summary>
+    public StationOsAccount CreateRoundAccount(NetUserId owner, string nickname)
+    {
+        var accountId = $"round:{Guid.NewGuid():N}";
+        var account = new StationOsAccount
+        {
+            AccountId = accountId,
+            UserId = owner.ToString(),
+            RoundOnly = true,
+            Nickname = nickname.Trim()
+        };
+        _db.Accounts[accountId] = account;
         Save();
         return account;
     }
@@ -180,7 +255,7 @@ public sealed partial class StationNetSystem : EntitySystem
 
         foreach (var pair in _db.Accounts)
         {
-            if (pair.Key == account.UserId)
+            if (ReferenceEquals(pair.Value, account))
                 continue;
 
             if (string.Equals(pair.Value.Nickname, nickname, StringComparison.OrdinalIgnoreCase))
@@ -274,7 +349,7 @@ public sealed partial class StationNetSystem : EntitySystem
                 Title = "Space Station 15",
                 Tag = "Хит продаж / Ранний доступ",
                 Description = "Симулятор выживания на станции. Чини сингулярность, воруй диски капитана и не поскользнись на банане.",
-                Price = 0,
+                Price = 799,
                 Owned = account.OwnedGames.Contains(GameSs15)
             },
             new()
@@ -282,8 +357,8 @@ public sealed partial class StationNetSystem : EntitySystem
                 Id = GameMinesweeper,
                 Title = "Сапёр",
                 Tag = "Классика",
-                Description = "Классический сапёр. Таблица рекордов по времени сохраняется между раундами.",
-                Price = 5,
+                Description = "Классический сапёр. Таблица рекордов по времени.",
+                Price = 199,
                 Owned = account.OwnedGames.Contains(GameMinesweeper)
             },
             new()
@@ -292,8 +367,26 @@ public sealed partial class StationNetSystem : EntitySystem
                 Title = "Кликер клоуна",
                 Tag = "Аркада",
                 Description = "Жми по клоуну и бей глобальный рекорд. HONK!",
-                Price = 15,
+                Price = 299,
                 Owned = account.OwnedGames.Contains(GameClicker)
+            },
+            new()
+            {
+                Id = GameCoin,
+                Title = "Орёл или решка",
+                Tag = "Азарт",
+                Description = "Угадай сторону монеты и набей серию побед. Рекорд — самая длинная серия.",
+                Price = 149,
+                Owned = account.OwnedGames.Contains(GameCoin)
+            },
+            new()
+            {
+                Id = GameGuess,
+                Title = "Угадай число",
+                Tag = "Логика",
+                Description = "Сервер загадал число от 1 до 100. Угадай его за меньшее число попыток.",
+                Price = 249,
+                Owned = account.OwnedGames.Contains(GameGuess)
             }
         };
     }
@@ -321,7 +414,7 @@ public sealed partial class StationNetSystem : EntitySystem
 
         if (account.Money < game.Price)
         {
-            error = $"Недостаточно денег. Нужно {game.Price}, есть {account.Money}.";
+            error = $"Недостаточно кредитов. Нужно {game.Price}, есть {account.Money}.";
             return false;
         }
 
@@ -330,6 +423,95 @@ public sealed partial class StationNetSystem : EntitySystem
         Save();
         error = game.Price == 0 ? "Игра добавлена в библиотеку." : "Покупка совершена.";
         return true;
+    }
+
+    #endregion
+
+    #region Bank
+
+    public static bool TryValidatePin(string pin, out string error)
+    {
+        error = string.Empty;
+        pin = pin.Trim();
+        if (pin.Length != 4 || pin.Any(c => !char.IsDigit(c)))
+        {
+            error = "PIN-код должен состоять из 4 цифр.";
+            return false;
+        }
+
+        return true;
+    }
+
+    public bool SetPin(StationOsAccount account, string pin, out string error)
+    {
+        pin = pin.Trim();
+        if (!TryValidatePin(pin, out error))
+            return false;
+
+        account.Pin = pin;
+        Save();
+        error = "PIN-код сохранён.";
+        return true;
+    }
+
+    public bool VerifyPin(StationOsAccount account, string pin)
+    {
+        return !string.IsNullOrEmpty(account.Pin) && account.Pin == pin.Trim();
+    }
+
+    public bool TransferMoney(string fromAccountId, string toNickname, int amount, out string error)
+    {
+        error = string.Empty;
+        if (amount <= 0)
+        {
+            error = "Сумма перевода должна быть больше нуля.";
+            return false;
+        }
+
+        var fromAccount = GetOrCreateAccount(fromAccountId);
+        if (fromAccount.Money < amount)
+        {
+            error = $"Недостаточно кредитов. Есть {fromAccount.Money}.";
+            return false;
+        }
+
+        toNickname = toNickname.Trim();
+        StationOsAccount? toAccount = null;
+        foreach (var pair in _db.Accounts)
+        {
+            if (pair.Key == fromAccountId)
+                continue;
+            if (string.Equals(pair.Value.Nickname, toNickname, StringComparison.OrdinalIgnoreCase))
+            {
+                toAccount = pair.Value;
+                break;
+            }
+        }
+
+        if (toAccount == null)
+        {
+            error = "Получатель с таким никнеймом не найден.";
+            return false;
+        }
+
+        fromAccount.Money -= amount;
+        toAccount.Money += amount;
+        Save();
+        error = $"Переведено {amount} кр. игроку {toAccount.Nickname}.";
+        return true;
+    }
+
+    public static int SalaryForJob(string jobProto)
+    {
+        return jobProto switch
+        {
+            "Captain" => 300,
+            "HeadOfPersonnel" or "ChiefEngineer" or "ChiefMedicalOfficer" or "ResearchDirector" or "HeadOfSecurity" => 250,
+            "Quartermaster" or "Warden" => 200,
+            "SecurityOfficer" or "Detective" or "SecurityCadet" or "Brigmedic" => 180,
+            "StationEngineer" or "AtmosphericTechnician" or "MedicalDoctor" or "Chemist" or "Scientist" or "Paramedic" or "Roboticist" or "CargoTechnician" or "SalvageSpecialist" => 110,
+            _ => 100
+        };
     }
 
     #endregion
@@ -375,7 +557,7 @@ public sealed partial class StationNetSystem : EntitySystem
         }).ToList();
     }
 
-    public bool SendDirect(NetUserId from, NetUserId to, string text, out string error)
+    public bool SendDirect(NetUserId from, NetUserId to, string fromNick, string toNick, string text, out string error)
     {
         error = string.Empty;
         text = text.Trim();
@@ -391,11 +573,10 @@ public sealed partial class StationNetSystem : EntitySystem
             return false;
         }
 
-        if (!TryGetAccount(from, out var fromAccount) || !TryGetAccount(to, out var toAccount))
-        {
-            error = "Получатель не найден.";
-            return false;
-        }
+        if (string.IsNullOrWhiteSpace(fromNick))
+            fromNick = from.ToString();
+        if (string.IsNullOrWhiteSpace(toNick))
+            toNick = to.ToString();
 
         if (text.Length > 300)
             text = text[..300];
@@ -403,9 +584,9 @@ public sealed partial class StationNetSystem : EntitySystem
         _db.DirectMessages.Add(new StationOsDirectData
         {
             FromId = from.ToString(),
-            FromNick = fromAccount.Nickname,
+            FromNick = fromNick,
             ToId = to.ToString(),
-            ToNick = toAccount.Nickname,
+            ToNick = toNick,
             Text = text,
             Time = DateTime.Now.ToString("dd.MM HH:mm")
         });
@@ -461,7 +642,7 @@ public sealed partial class StationNetSystem : EntitySystem
             }).ToList();
     }
 
-    public bool CreatePost(NetUserId author, string title, string text, out string error)
+    public bool CreatePost(NetUserId author, string authorNick, string title, string text, out string error)
     {
         error = string.Empty;
         title = title.Trim();
@@ -478,12 +659,14 @@ public sealed partial class StationNetSystem : EntitySystem
         if (text.Length > 2000)
             text = text[..2000];
 
-        var account = GetOrCreateAccount(author);
+        if (string.IsNullOrWhiteSpace(authorNick))
+            authorNick = author.ToString();
+
         _db.Posts.Add(new StationOsPostData
         {
             Id = _db.NextPostId++,
             AuthorId = author.ToString(),
-            AuthorNick = account.Nickname,
+            AuthorNick = authorNick,
             Title = title,
             Text = text,
             Time = DateTime.Now.ToString("dd.MM HH:mm")
@@ -493,7 +676,7 @@ public sealed partial class StationNetSystem : EntitySystem
         return true;
     }
 
-    public bool AddComment(NetUserId author, int postId, string text, out string error)
+    public bool AddComment(NetUserId author, string authorNick, int postId, string text, out string error)
     {
         error = string.Empty;
         text = text.Trim();
@@ -514,11 +697,13 @@ public sealed partial class StationNetSystem : EntitySystem
         if (text.Length > 500)
             text = text[..500];
 
-        var account = GetOrCreateAccount(author);
+        if (string.IsNullOrWhiteSpace(authorNick))
+            authorNick = author.ToString();
+
         post.Comments.Add(new StationOsCommentData
         {
             AuthorId = author.ToString(),
-            AuthorNick = account.Nickname,
+            AuthorNick = authorNick,
             Text = text,
             Time = DateTime.Now.ToString("dd.MM HH:mm")
         });
@@ -544,9 +729,9 @@ public sealed partial class StationNetSystem : EntitySystem
 
     #region Mini-games
 
-    public StationOsSs15State GetSs15State(NetUserId userId)
+    public StationOsSs15State GetSs15State(string accountId)
     {
-        if (!_ss15Runs.TryGetValue(userId, out var run))
+        if (!_ss15Runs.TryGetValue(accountId, out var run))
             return new StationOsSs15State();
 
         return CloneSs15(run);
@@ -562,12 +747,12 @@ public sealed partial class StationNetSystem : EntitySystem
         };
     }
 
-    public StationOsSs15State ApplySs15Action(NetUserId userId, string action)
+    public StationOsSs15State ApplySs15Action(string accountId, string action)
     {
-        if (!_ss15Runs.TryGetValue(userId, out var run))
+        if (!_ss15Runs.TryGetValue(accountId, out var run))
         {
             run = new StationOsSs15State();
-            _ss15Runs[userId] = run;
+            _ss15Runs[accountId] = run;
         }
 
         if (!run.Running)
@@ -605,7 +790,7 @@ public sealed partial class StationNetSystem : EntitySystem
                 return CloneSs15(run);
         }
 
-        var account = GetOrCreateAccount(userId);
+        var account = GetOrCreateAccount(accountId);
         if (survived)
         {
             run.Rounds++;
@@ -626,12 +811,12 @@ public sealed partial class StationNetSystem : EntitySystem
         return CloneSs15(run);
     }
 
-    public bool SubmitMinesweeper(NetUserId userId, int seconds)
+    public bool SubmitMinesweeper(string accountId, int seconds)
     {
         if (seconds < 3 || seconds > 3600)
             return false;
 
-        var account = GetOrCreateAccount(userId);
+        var account = GetOrCreateAccount(accountId);
         if (account.MinesweeperBest == 0 || seconds < account.MinesweeperBest)
         {
             account.MinesweeperBest = seconds;
@@ -641,12 +826,92 @@ public sealed partial class StationNetSystem : EntitySystem
         return true;
     }
 
-    public bool SubmitClicker(NetUserId userId, int score)
+    public bool SubmitCoin(string accountId, bool heads, out bool win, out int streak)
+    {
+        win = _random.Next(2) == (heads ? 0 : 1);
+        _coinStreaks.TryGetValue(accountId, out var current);
+        current = win ? current + 1 : 0;
+        _coinStreaks[accountId] = current;
+        streak = current;
+
+        var account = GetOrCreateAccount(accountId);
+        if (current > account.CoinBest)
+        {
+            account.CoinBest = current;
+            Save();
+        }
+
+        return win;
+    }
+
+    public int GetCoinStreak(string accountId)
+    {
+        return _coinStreaks.TryGetValue(accountId, out var streak) ? streak : 0;
+    }
+
+    public List<StationOsScoreInfo> GetCoinScores()
+    {
+        return _db.Accounts.Values
+            .Where(a => a.CoinBest > 0)
+            .OrderByDescending(a => a.CoinBest)
+            .Take(10)
+            .Select(a => new StationOsScoreInfo { Nick = a.Nickname, Value = a.CoinBest })
+            .ToList();
+    }
+
+    public bool SubmitGuess(string accountId, int guess, out bool correct, out int tries, out string message)
+    {
+        correct = false;
+        message = string.Empty;
+        if (guess < 1 || guess > 100)
+        {
+            tries = 0;
+            message = "Введите число от 1 до 100.";
+            return false;
+        }
+
+        if (!_guessRuns.TryGetValue(accountId, out var run))
+        {
+            run = new GuessRun { Secret = _random.Next(1, 101) };
+            _guessRuns[accountId] = run;
+        }
+
+        run.Tries++;
+        tries = run.Tries;
+        if (guess == run.Secret)
+        {
+            correct = true;
+            var account = GetOrCreateAccount(accountId);
+            if (account.GuessBest == 0 || run.Tries < account.GuessBest)
+                account.GuessBest = run.Tries;
+            Save();
+            message = $"Верно! Число {run.Secret} угадано за {run.Tries} попыток. Загадано новое число.";
+            _guessRuns.Remove(accountId);
+            return true;
+        }
+
+        message = guess < run.Secret
+            ? $"Попытка {run.Tries}: {guess} — больше."
+            : $"Попытка {run.Tries}: {guess} — меньше.";
+        return true;
+    }
+
+    public List<StationOsScoreInfo> GetGuessScores()
+    {
+        return _db.Accounts.Values
+            .Where(a => a.GuessBest > 0)
+            .OrderBy(a => a.GuessBest)
+            .Take(10)
+            .Select(a => new StationOsScoreInfo { Nick = a.Nickname, Value = a.GuessBest })
+            .ToList();
+    }
+
+    public bool SubmitClicker(string accountId, int score)
     {
         if (score < 0 || score > 100000)
             return false;
 
-        var account = GetOrCreateAccount(userId);
+        var account = GetOrCreateAccount(accountId);
         if (score > account.ClickerBest)
         {
             account.ClickerBest = score;

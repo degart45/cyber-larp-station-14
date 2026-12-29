@@ -10,6 +10,7 @@
         <pda:PdaNavigationButton Name="ForumTab" MinWidth="105" LabelText="РедиСтанция"/>
         <pda:PdaNavigationButton Name="CarsTab" MinWidth="105" LabelText="Автопарк"/>
         <pda:PdaNavigationButton Name="MarketTab" MinWidth="110" LabelText="Маркетплейс"/>
+        <pda:PdaNavigationButton Name="BankTab" MinWidth="105" LabelText="Банк"/>
         <pda:PdaNavigationButton HorizontalExpand="True"/>
     </BoxContainer>
     <BoxContainer Orientation="Vertical" VerticalExpand="True" HorizontalExpand="True" Margin="8" SeparationOverride="4">

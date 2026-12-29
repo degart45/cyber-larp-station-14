@@ -26,7 +26,7 @@ public sealed partial class StationOsWindow
             _steamTab = "library";
             RedrawDeferred();
         }));
-        top.AddChild(MakeLabel($"Деньги: {state.Money} $", null, false));
+        top.AddChild(MakeLabel($"Кредиты: {state.Money} кр.", null, false));
         root.AddChild(top);
 
         var scroll = new ScrollContainer
@@ -46,7 +46,7 @@ public sealed partial class StationOsWindow
                 AddWrappedText(card, game.Description, 100);
 
                 var row = HBox(6);
-                var priceText = game.Price <= 0 ? "Бесплатно" : $"{game.Price} $";
+                var priceText = $"{game.Price} кр.";
                 row.AddChild(MakeLabel(priceText, null, false));
 
                 if (game.Owned)
@@ -57,7 +57,7 @@ public sealed partial class StationOsWindow
                 else
                 {
                     row.AddChild(MakeButton(
-                        game.Price <= 0 ? "Получить бесплатно" : $"Купить за {game.Price}",
+                        $"Купить за {game.Price} кр.",
                         () => Send(StationOsAction.BuyGame, game.Id)));
                 }
 
@@ -98,7 +98,6 @@ public sealed partial class StationOsWindow
             state.HasIdCard ? Color.FromHex("#9be89b") : Color.FromHex("#ff9a8a"),
             false));
         root.AddChild(top);
-        root.AddChild(MakeLabel("Привязка действует только до конца раунда и не сохраняется.", null, false));
 
         var scroll = new ScrollContainer
         {
@@ -153,7 +152,7 @@ public sealed partial class StationOsWindow
         var top = HBox(6);
         top.AddChild(MakeButton("← Рабочий стол", () => OpenApp("desktop")));
         top.AddChild(MakeLabel("Маркетплейс — доставка дронами из космоса", Color.FromHex("#9fd3ff"), false));
-        top.AddChild(MakeLabel($"Деньги: {state.Money} $", Color.FromHex("#ffe98a"), false));
+        top.AddChild(MakeLabel($"Кредиты: {state.Money} кр.", Color.FromHex("#ffe98a"), false));
         top.AddChild(MakeLabel(
             string.IsNullOrEmpty(state.IdCardName) ? "Вставьте ID-карту" : $"ID доступа: {state.IdCardName}",
             string.IsNullOrEmpty(state.IdCardName) ? Color.FromHex("#ff9a8a") : Color.FromHex("#9be89b"),
@@ -185,7 +184,7 @@ public sealed partial class StationOsWindow
             AddWrappedText(card, item.Description, 100);
 
             var row = HBox(6);
-            row.AddChild(MakeLabel($"{item.Price} $", null, false));
+            row.AddChild(MakeLabel($"{item.Price} кр.", null, false));
             row.AddChild(MakeButton($"Купить и заказать доставку", () => Send(StationOsAction.BuyMarketItem, item.Id), !state.HasIdCard));
             card.AddChild(row);
             list.AddChild(card);
@@ -390,7 +389,7 @@ public sealed partial class StationOsWindow
 
         if (!state.Library.Contains("ss15"))
         {
-            root.AddChild(MakeLabel("Игра не установлена. Заберите её бесплатно в «СтанцСтиме»."));
+            root.AddChild(MakeLabel("Игра не установлена. Купите её в «СтанцСтиме»."));
             return root;
         }
 
@@ -483,6 +482,151 @@ public sealed partial class StationOsWindow
         columns.AddChild(right);
 
         root.AddChild(columns);
+        return root;
+    }
+
+    private Control BuildBank(StationOsUiState state)
+    {
+        var root = VBox(6);
+
+        var top = HBox(6);
+        top.AddChild(MakeButton("← Рабочий стол", () => OpenApp("desktop")));
+        top.AddChild(MakeLabel("Банк Robust#OS", Color.FromHex("#9fd3ff"), false));
+        top.AddChild(MakeLabel($"Баланс: {state.Money} кр.", Color.FromHex("#ffe98a"), false));
+        root.AddChild(top);
+
+        root.AddChild(MakeLabel($"Должность: {(string.IsNullOrEmpty(state.JobTitle) ? "—" : state.JobTitle)}   |   Отдел: {state.DepartmentName}", null, false));
+
+        var pinBox = VBox(2);
+        pinBox.AddChild(MakeLabel($"PIN-код: {(state.PinSet ? "задан" : "не задан")}", Color.FromHex("#ffe98a")));
+        var pinRow = HBox(6);
+        pinRow.AddChild(MakeLineEdit(_pinDraft, v => _pinDraft = v, "Новый PIN (4 цифры)"));
+        pinRow.AddChild(MakeButton("Задать PIN", () =>
+        {
+            var pin = _pinDraft.Trim();
+            if (pin.Length == 0)
+                return;
+            _pinDraft = string.Empty;
+            Send(StationOsAction.SetPin, argument: pin);
+        }));
+        pinBox.AddChild(pinRow);
+        root.AddChild(pinBox);
+
+        var transferBox = VBox(2);
+        transferBox.AddChild(MakeLabel("Перевод игроку", Color.FromHex("#ffe98a")));
+        var transferRow = HBox(6);
+        transferRow.AddChild(MakeLineEdit(_transferNickDraft, v => _transferNickDraft = v, "Никнейм получателя"));
+        transferRow.AddChild(MakeLineEdit(_transferAmountDraft, v => _transferAmountDraft = v, "Сумма, кр."));
+        transferRow.AddChild(MakeButton("Перевести", () =>
+        {
+            var nick = _transferNickDraft.Trim();
+            if (nick.Length == 0 || !int.TryParse(_transferAmountDraft.Trim(), out var amount) || amount <= 0)
+                return;
+            _transferNickDraft = string.Empty;
+            _transferAmountDraft = string.Empty;
+            Send(StationOsAction.TransferMoney, argument: nick, value: amount);
+        }));
+        transferBox.AddChild(transferRow);
+        root.AddChild(transferBox);
+
+        root.AddChild(MakeLabel("Онлайн-игроки", Color.FromHex("#ffe98a")));
+        var scroll = new ScrollContainer
+        {
+            VerticalExpand = true,
+            HorizontalExpand = true,
+            HScrollEnabled = false
+        };
+        var list = VBox(2);
+        if (state.OnlineUsers.Count == 0)
+            list.AddChild(MakeLabel("Онлайн-игроков нет."));
+        foreach (var user in state.OnlineUsers)
+        {
+            if (user.Id == state.MyId)
+                continue;
+            var nick = user.Nick;
+            var row = HBox(6);
+            row.AddChild(MakeLabel($"{user.Nick} — {user.Job}"));
+            row.AddChild(MakeButton("Получатель", () =>
+            {
+                _transferNickDraft = nick;
+                RedrawDeferred();
+            }));
+            list.AddChild(row);
+        }
+        scroll.AddChild(list);
+        root.AddChild(scroll);
+        return root;
+    }
+
+    private Control BuildCoin(StationOsUiState state)
+    {
+        var root = VBox(6);
+
+        var top = HBox(6);
+        top.AddChild(MakeButton("← Рабочий стол", () => OpenApp("desktop")));
+        top.AddChild(MakeButton("← СтанцСтим", () => OpenApp("steam")));
+        top.AddChild(MakeLabel("Орёл или решка", Color.FromHex("#9fd3ff"), false));
+        root.AddChild(top);
+
+        if (!state.Library.Contains("coin"))
+        {
+            root.AddChild(MakeLabel("Игра не установлена. Купите её в «СтанцСтиме»."));
+            return root;
+        }
+
+        root.AddChild(MakeLabel($"Текущая серия: {state.CoinStreak}   |   Лучшая серия: {state.MyCoinBest}", Color.FromHex("#ffe98a")));
+        var actions = HBox(6);
+        actions.AddChild(MakeButton("Орёл", () => Send(StationOsAction.SubmitCoin, "heads")));
+        actions.AddChild(MakeButton("Решка", () => Send(StationOsAction.SubmitCoin, "tails")));
+        root.AddChild(actions);
+        if (!string.IsNullOrEmpty(state.CoinLog))
+            AddWrappedText(root, state.CoinLog, 90);
+
+        var scores = VBox(2);
+        scores.AddChild(MakeLabel("Лучшие серии", Color.FromHex("#ffe98a")));
+        AddScoreList(scores, state.CoinScores, "побед подряд");
+        root.AddChild(scores);
+        return root;
+    }
+
+    private Control BuildGuess(StationOsUiState state)
+    {
+        var root = VBox(6);
+
+        var top = HBox(6);
+        top.AddChild(MakeButton("← Рабочий стол", () => OpenApp("desktop")));
+        top.AddChild(MakeButton("← СтанцСтим", () => OpenApp("steam")));
+        top.AddChild(MakeLabel("Угадай число", Color.FromHex("#9fd3ff"), false));
+        root.AddChild(top);
+
+        if (!state.Library.Contains("guess"))
+        {
+            root.AddChild(MakeLabel("Игра не установлена. Купите её в «СтанцСтиме»."));
+            return root;
+        }
+
+        root.AddChild(MakeLabel($"Лучший результат: {(state.MyGuessBest > 0 ? $"{state.MyGuessBest} попыток" : "—")}", Color.FromHex("#ffe98a")));
+        root.AddChild(MakeLabel("Сервер загадал число от 1 до 100. Введите догадку."));
+
+        var row = HBox(6);
+        row.AddChild(MakeLineEdit(_guessDraft, v => _guessDraft = v, "Число от 1 до 100"));
+        row.AddChild(MakeButton("Проверить", () =>
+        {
+            var guess = _guessDraft.Trim();
+            if (guess.Length == 0)
+                return;
+            _guessDraft = string.Empty;
+            Send(StationOsAction.SubmitGuess, guess);
+        }));
+        root.AddChild(row);
+
+        if (!string.IsNullOrEmpty(state.GuessLog))
+            AddWrappedText(root, state.GuessLog, 90);
+
+        var scores = VBox(2);
+        scores.AddChild(MakeLabel("Лучшие результаты", Color.FromHex("#ffe98a")));
+        AddScoreList(scores, state.GuessScores, "попыток");
+        root.AddChild(scores);
         return root;
     }
 }

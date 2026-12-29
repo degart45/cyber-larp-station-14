@@ -21,22 +21,40 @@ public sealed partial class StationOsComputerComponent : Component
 
     [ViewVariables]
     public string Notice = string.Empty;
+
+    [DataField]
+    [ViewVariables]
+    public string Department = string.Empty;
 }
 
 /// <summary>
-/// Runtime binding state of a PDA to a persistent SpaceOS account.
+/// Runtime binding state of a PDA to a character SpaceOS account.
 /// </summary>
 [RegisterComponent]
 public sealed partial class StationOsPdaComponent : Component
 {
     [ViewVariables]
-    public NetUserId? BoundUser;
+    public string? BoundAccountId;
 
     [ViewVariables]
     public EntityUid? Viewer;
 
     [ViewVariables]
     public string Notice = string.Empty;
+}
+
+/// <summary>
+/// Binds an ID card to a SpaceOS account. An account on a character card persists
+/// between rounds, while a round-only account is removed on round restart.
+/// </summary>
+[RegisterComponent]
+public sealed partial class StationOsCardAccountComponent : Component
+{
+    [ViewVariables]
+    public string AccountId = string.Empty;
+
+    [ViewVariables]
+    public bool RoundOnly;
 }
 
 /// <summary>
@@ -71,8 +89,20 @@ public sealed partial class StationOsAiCarComponent : Component
 [RegisterComponent]
 public sealed partial class StationOsAtmComponent : Component
 {
+    [DataField]
+    [ViewVariables]
+    public string Department = string.Empty;
+
     [ViewVariables]
     public Dictionary<NetUserId, int> Pending = new();
+}
+
+/// <summary>
+/// A terminal that accepts fines and service payments. The money goes to the Security department budget.
+/// </summary>
+[RegisterComponent]
+public sealed partial class StationOsFineTerminalComponent : Component
+{
 }
 
 /// <summary>

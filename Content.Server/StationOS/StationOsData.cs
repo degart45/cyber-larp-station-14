@@ -13,7 +13,10 @@ public sealed class StationOsDatabase
 
 public sealed class StationOsAccount
 {
+    public string AccountId { get; set; } = string.Empty;
     public string UserId { get; set; } = string.Empty;
+    /// <summary>Account that lives only for the current round.</summary>
+    public bool RoundOnly { get; set; }
     public string Nickname { get; set; } = string.Empty;
     public bool CustomNickname { get; set; }
     public string? BiometricHash { get; set; }
@@ -23,6 +26,9 @@ public sealed class StationOsAccount
     public int Ss15Rounds { get; set; }
     public int MinesweeperBest { get; set; }
     public int ClickerBest { get; set; }
+    public int CoinBest { get; set; }
+    public int GuessBest { get; set; }
+    public string? Pin { get; set; }
 }
 
 public sealed class StationOsPostData

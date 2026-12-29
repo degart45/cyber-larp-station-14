@@ -12,6 +12,26 @@ public enum StationOsUiKey : byte
 }
 
 [Serializable, NetSerializable]
+public enum StationOsTerminalUiKey : byte
+{
+    Key
+}
+
+[Serializable, NetSerializable]
+public enum StationOsTerminalKind : byte
+{
+    Atm,
+    FineTerminal
+}
+
+[Serializable, NetSerializable]
+public enum StationOsTerminalAction : byte
+{
+    Withdraw,
+    PayOption
+}
+
+[Serializable, NetSerializable]
 public enum StationOsStage : byte
 {
     /// <summary>Stationary PC waiting for a fingerprint scan.</summary>
@@ -47,7 +67,13 @@ public enum StationOsAction : byte
     UnbindVehicle,
     ToggleVehicleAi,
     SetNickname,
-    BuyMarketItem
+    BuyMarketItem,
+    SetPin,
+    TransferMoney,
+    SubmitCoin,
+    SubmitGuess,
+    UseCharacterAccount,
+    CreateRoundAccount
 }
 
 [Serializable, NetSerializable]
@@ -186,8 +212,17 @@ public sealed class StationOsUiState : BoundUserInterfaceState
     public int MySs15Rounds;
     public int MyMinesweeperBest;
     public int MyClickerBest;
+    public int MyCoinBest;
+    public int MyGuessBest;
+    public int CoinStreak;
+    public string CoinLog = string.Empty;
+    public string GuessLog = string.Empty;
+    public string JobTitle = string.Empty;
+    public string DepartmentName = string.Empty;
+    public bool PinSet;
     public bool HasIdCard;
     public bool NicknameCustom;
+    public bool RoundAccount;
     public string IdCardName = string.Empty;
     public StationOsSs15State Ss15 = new();
     public List<StationOsGameInfo> Store = new();
@@ -199,9 +234,57 @@ public sealed class StationOsUiState : BoundUserInterfaceState
     public List<StationOsScoreInfo> ClickerScores = new();
     public List<StationOsScoreInfo> MinesweeperScores = new();
     public List<StationOsScoreInfo> Ss15Scores = new();
+    public List<StationOsScoreInfo> CoinScores = new();
+    public List<StationOsScoreInfo> GuessScores = new();
     public List<StationOsVehicleInfo> Vehicles = new();
     public List<StationOsMarketItemInfo> Market = new();
     public List<StationOsDeliveryInfo> Deliveries = new();
+}
+
+[Serializable, NetSerializable]
+public sealed class StationOsTerminalOptionInfo
+{
+    public string Id = string.Empty;
+    public string Name = string.Empty;
+    public string Description = string.Empty;
+    public int Price;
+}
+
+[Serializable, NetSerializable]
+public sealed class StationOsTerminalState : BoundUserInterfaceState
+{
+    public StationOsTerminalKind Kind;
+    public string Title = string.Empty;
+    public string Notice = string.Empty;
+    public string DepartmentName = string.Empty;
+    public string CardName = string.Empty;
+    public int Balance;
+    public int Pending;
+    public int DepartmentBalance;
+    public bool HasCard;
+    public bool AccessDenied;
+    public List<StationOsTerminalOptionInfo> Options = new();
+}
+
+[Serializable, NetSerializable]
+public sealed class StationOsTerminalMessage : BoundUserInterfaceMessage
+{
+    public StationOsTerminalAction Action;
+    public string Argument = string.Empty;
+    public string Text = string.Empty;
+    public int Value;
+
+    public StationOsTerminalMessage()
+    {
+    }
+
+    public StationOsTerminalMessage(StationOsTerminalAction action, string argument = "", string text = "", int value = 0)
+    {
+        Action = action;
+        Argument = argument;
+        Text = text;
+        Value = value;
+    }
 }
 
 [Serializable, NetSerializable]

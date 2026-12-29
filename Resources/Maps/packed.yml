@@ -107143,5 +107143,132 @@ entities:
     - type: Transform
       parent: 2
       pos: 13.5,23.5
+- proto: ComputerStationOsCargo
+  entities:
+  - uid: 20002
+    components:
+    - type: Transform
+      parent: 2
+      pos: 9.5,21.5
+- proto: StationOsAtmCargo
+  entities:
+  - uid: 20003
+    components:
+    - type: Transform
+      parent: 2
+      pos: 11.5,21.5
+- proto: ComputerStationOsMedical
+  entities:
+  - uid: 20004
+    components:
+    - type: Transform
+      parent: 2
+      pos: 56.5,-11.5
+- proto: StationOsAtmMedical
+  entities:
+  - uid: 20005
+    components:
+    - type: Transform
+      parent: 2
+      pos: 58.5,-11.5
+- proto: ComputerStationOsScience
+  entities:
+  - uid: 20006
+    components:
+    - type: Transform
+      parent: 2
+      pos: 53.5,20.5
+- proto: StationOsAtmScience
+  entities:
+  - uid: 20007
+    components:
+    - type: Transform
+      parent: 2
+      pos: 55.5,20.5
+- proto: ComputerStationOsEngineering
+  entities:
+  - uid: 20008
+    components:
+    - type: Transform
+      parent: 2
+      pos: 22.5,-23.5
+- proto: StationOsAtmEngineering
+  entities:
+  - uid: 20009
+    components:
+    - type: Transform
+      parent: 2
+      pos: 24.5,-23.5
+- proto: ComputerStationOsCommand
+  entities:
+  - uid: 20010
+    components:
+    - type: Transform
+      parent: 2
+      pos: 15.5,23.5
+- proto: StationOsAtmCommand
+  entities:
+  - uid: 20011
+    components:
+    - type: Transform
+      parent: 2
+      pos: 17.5,23.5
+- proto: ComputerStationOsSecurity
+  entities:
+  - uid: 20012
+    components:
+    - type: Transform
+      parent: 2
+      pos: 19.5,23.5
+- proto: StationOsAtmSecurity
+  entities:
+  - uid: 20013
+    components:
+    - type: Transform
+      parent: 2
+      pos: 21.5,23.5
+- proto: ComputerStationOsService
+  entities:
+  - uid: 20014
+    components:
+    - type: Transform
+      parent: 2
+      pos: 11.5,19.5
+- proto: StationOsAtmService
+  entities:
+  - uid: 20015
+    components:
+    - type: Transform
+      parent: 2
+      pos: 13.5,19.5
+- proto: StationOsAtm
+  entities:
+  - uid: 20016
+    components:
+    - type: Transform
+      parent: 2
+      pos: 13.5,22.5
+- proto: StationOsFineTerminal
+  entities:
+  - uid: 20017
+    components:
+    - type: Transform
+      parent: 2
+      pos: 15.5,22.5
+  - uid: 20018
+    components:
+    - type: Transform
+      parent: 2
+      pos: 57.5,-12.5
+  - uid: 20019
+    components:
+    - type: Transform
+      parent: 2
+      pos: 54.5,22.5
+  - uid: 20020
+    components:
+    - type: Transform
+      parent: 2
+      pos: 10.5,23.5
 
 ...

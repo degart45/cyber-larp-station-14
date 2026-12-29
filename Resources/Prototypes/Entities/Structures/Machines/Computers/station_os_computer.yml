@@ -14,3 +14,59 @@
         type: StationOsBoundUserInterface
       enum.WiresUiKey.Key:
         type: WiresBoundUserInterface
+
+- type: entity
+  parent: ComputerStationOs
+  id: ComputerStationOsCargo
+  name: station OS computer (cargo)
+  components:
+  - type: StationOsComputer
+    department: Cargo
+
+- type: entity
+  parent: ComputerStationOs
+  id: ComputerStationOsMedical
+  name: station OS computer (medical)
+  components:
+  - type: StationOsComputer
+    department: Medical
+
+- type: entity
+  parent: ComputerStationOs
+  id: ComputerStationOsScience
+  name: station OS computer (science)
+  components:
+  - type: StationOsComputer
+    department: Science
+
+- type: entity
+  parent: ComputerStationOs
+  id: ComputerStationOsEngineering
+  name: station OS computer (engineering)
+  components:
+  - type: StationOsComputer
+    department: Engineering
+
+- type: entity
+  parent: ComputerStationOs
+  id: ComputerStationOsSecurity
+  name: station OS computer (security)
+  components:
+  - type: StationOsComputer
+    department: Security
+
+- type: entity
+  parent: ComputerStationOs
+  id: ComputerStationOsCommand
+  name: station OS computer (command)
+  components:
+  - type: StationOsComputer
+    department: Command
+
+- type: entity
+  parent: ComputerStationOs
+  id: ComputerStationOsService
+  name: station OS computer (service)
+  components:
+  - type: StationOsComputer
+    department: Service

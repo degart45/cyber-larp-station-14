@@ -33,6 +33,10 @@ public sealed partial class StationOsWindow : PdaWindow
     private string _postTitleDraft = string.Empty;
     private string _postTextDraft = string.Empty;
     private string _nickDraft = string.Empty;
+    private string _pinDraft = string.Empty;
+    private string _transferNickDraft = string.Empty;
+    private string _transferAmountDraft = string.Empty;
+    private string _guessDraft = string.Empty;
     private readonly Dictionary<int, string> _commentDrafts = new();
 
     private int _clickerScore;
@@ -52,6 +56,7 @@ public sealed partial class StationOsWindow : PdaWindow
         ForumTab.OnPressed += _ => OpenApp("redistation");
         CarsTab.OnPressed += _ => OpenApp("cars");
         MarketTab.OnPressed += _ => OpenApp("market");
+        BankTab.OnPressed += _ => OpenApp("bank");
         InitMinesweeper();
     }
 
@@ -116,7 +121,9 @@ public sealed partial class StationOsWindow : PdaWindow
             .Append(state.Theme).Append('|').Append(state.FingerprintBound).Append('|').Append(state.BoundPdaCount)
             .Append('|').Append(state.Money).Append('|')
             .Append(state.Clock).Append('|').Append(state.MySs15Rounds).Append('|').Append(state.MyMinesweeperBest)
-            .Append('|').Append(state.MyClickerBest).Append('|');
+            .Append('|')            .Append(state.MyClickerBest).Append('|').Append(state.MyCoinBest).Append('|').Append(state.MyGuessBest)
+            .Append('|').Append(state.CoinStreak).Append('|').Append(state.CoinLog).Append('|').Append(state.GuessLog)
+            .Append('|').Append(state.JobTitle).Append('|').Append(state.DepartmentName).Append('|').Append(state.PinSet).Append('|');
         sb.Append(state.Ss15.Running).Append('|').Append(state.Ss15.Rounds).Append('|').Append(state.Ss15.Log).Append('|');
 
         foreach (var game in state.Store)
@@ -151,7 +158,13 @@ public sealed partial class StationOsWindow : PdaWindow
         sb.Append('|');
         foreach (var score in state.Ss15Scores)
             sb.Append(score.Nick).Append(',').Append(score.Value).Append(';');
-        sb.Append('|').Append(state.HasIdCard).Append('|').Append(state.NicknameCustom).Append('|');
+        sb.Append('|');
+        foreach (var score in state.CoinScores)
+            sb.Append(score.Nick).Append(',').Append(score.Value).Append(';');
+        sb.Append('|');
+        foreach (var score in state.GuessScores)
+            sb.Append(score.Nick).Append(',').Append(score.Value).Append(';');
+        sb            .Append('|').Append(state.HasIdCard).Append('|').Append(state.NicknameCustom).Append('|').Append(state.RoundAccount).Append('|');
         foreach (var car in state.Vehicles)
         {
             sb.Append(car.Id).Append(',').Append(car.Name).Append(',').Append(car.Bound).Append(',').Append(car.BoundToMe)
@@ -175,7 +188,7 @@ public sealed partial class StationOsWindow : PdaWindow
         ClockLabel.Text = state.Clock;
         DeviceLabel.Text = state.DeviceName;
         UserLabel.Text = string.IsNullOrEmpty(state.Nickname) ? "—" : state.Nickname;
-        PointsLabel.Text = $"Деньги: {state.Money} $";
+        PointsLabel.Text = $"Кредиты: {state.Money} кр.";
         NoticeLabel.Text = state.Notice;
         LogoutButton.Visible = state.Stage == StationOsStage.Desktop;
         FooterDeviceLabel.Text = state.DeviceName;
@@ -236,9 +249,19 @@ public sealed partial class StationOsWindow : PdaWindow
         root.Margin = new Thickness(24);
 
         root.AddChild(MakeLabel("Robust#OS — привязка КПК", Color.FromHex("#9fd3ff"), false));
-        root.AddChild(MakeLabel("Вставьте ID-карту в КПК.", Color.FromHex("#ffe98a"), false));
-        root.AddChild(MakeLabel("КПК привяжется к учётной записи по ID-карте.", null, false));
-        root.AddChild(MakeButton("Проверить", () => Send(StationOsAction.Refresh)));
+        if (!state.HasIdCard)
+        {
+            root.AddChild(MakeLabel("Вставьте ID-карту в КПК.", Color.FromHex("#ffe98a"), false));
+            root.AddChild(MakeLabel("КПК привяжется к аккаунту, выбранному для ID-карты.", null, false));
+            root.AddChild(MakeButton("Проверить", () => Send(StationOsAction.Refresh)));
+        }
+        else
+        {
+            root.AddChild(MakeLabel($"ID-карта: {state.IdCardName}", Color.FromHex("#ffe98a"), false));
+            root.AddChild(MakeLabel("Выберите тип аккаунта. Он будет привязан к этой ID-карте.", null, false));
+            root.AddChild(MakeButton("Аккаунт персонажа", () => Send(StationOsAction.UseCharacterAccount)));
+            root.AddChild(MakeButton("Создать аккаунт на 1 раунд", () => Send(StationOsAction.CreateRoundAccount)));
+        }
 
         ScreenHost.AddChild(root);
     }
@@ -305,6 +328,7 @@ public sealed partial class StationOsWindow : PdaWindow
         box.AddChild(MakeLabel($"Пользователь: {state.Nickname}   |   ID: {state.MyId}", Color.FromHex("#9fd3ff")));
         box.AddChild(MakeLabel($"Отпечаток пальца: {(state.FingerprintBound ? "привязан" : "не привязан")}   |   Привязано КПК: {state.BoundPdaCount}"));
         box.AddChild(MakeLabel($"Никнейм: {state.Nickname} {(state.NicknameCustom ? "(уникальный)" : "(по умолчанию)")}", Color.FromHex("#ffe98a")));
+        box.AddChild(MakeLabel($"Тип аккаунта: {(state.RoundAccount ? "на 1 раунд" : "персонажа")}", Color.FromHex("#ffe98a")));
 
         var nickRow = HBox(6);
         nickRow.AddChild(MakeLineEdit(string.IsNullOrEmpty(_nickDraft) ? state.Nickname : _nickDraft, v => _nickDraft = v, "Уникальный никнейм (2–16 символов)"));
@@ -347,6 +371,9 @@ public sealed partial class StationOsWindow : PdaWindow
             "ss15" => BuildSs15(state),
             "minesweeper" => BuildMinesweeper(state),
             "clicker" => BuildClicker(state),
+            "coin" => BuildCoin(state),
+            "guess" => BuildGuess(state),
+            "bank" => BuildBank(state),
             "cars" => BuildCars(state),
             "market" => BuildMarketplace(state),
             _ => BuildDesktopIcons(state)
@@ -362,15 +389,16 @@ public sealed partial class StationOsWindow : PdaWindow
     {
         var current = _currentApp switch
         {
-            "steam" or "ss15" or "minesweeper" or "clicker" => SteamTab,
+            "steam" or "ss15" or "minesweeper" or "clicker" or "coin" or "guess" => SteamTab,
             "quacker" => QuackerTab,
             "redistation" => ForumTab,
             "cars" => CarsTab,
             "market" => MarketTab,
+            "bank" => BankTab,
             _ => HomeTab
         };
 
-        foreach (var tab in new[] { HomeTab, SteamTab, QuackerTab, ForumTab, CarsTab, MarketTab })
+        foreach (var tab in new[] { HomeTab, SteamTab, QuackerTab, ForumTab, CarsTab, MarketTab, BankTab })
             tab.IsCurrent = tab == current;
     }
 
@@ -386,6 +414,7 @@ public sealed partial class StationOsWindow : PdaWindow
         grid.AddChild(MakeAppButton("РедиСтанция", "Форум станции", () => OpenApp("redistation")));
         grid.AddChild(MakeAppButton("Автопарк", "Привязка машин с ИИ к ID-карте", () => OpenApp("cars")));
         grid.AddChild(MakeAppButton("Маркетплейс", "Товары с доставкой дронами из космоса", () => OpenApp("market")));
+        grid.AddChild(MakeAppButton("Банк", "Баланс, PIN-код и переводы игрокам", () => OpenApp("bank")));
 
         foreach (var id in state.Library)
         {

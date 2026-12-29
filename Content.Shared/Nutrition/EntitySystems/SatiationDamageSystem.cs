@@ -32,8 +32,12 @@ public sealed partial class SatiationDamageSystem :
             comp.NextDamageTime = _timing.CurTime + comp.Frequency;
             DirtyField(ent, comp, nameof(SatiationDamageComponent.NextDamageTime));
 
-            foreach (var (_, thresholds) in comp.Satiations)
+            foreach (var (type, thresholds) in comp.Satiations)
             {
+                // Hunger only slows the character down; it must never deal damage or kill.
+                if (type == SatiationSystem.Hunger)
+                    continue;
+
                 if (thresholds.Current is not { } damage)
                     continue;
 
